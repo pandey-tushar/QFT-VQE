@@ -1,0 +1,53 @@
+# ============================================================
+# Full benchmark config
+# 5 models × 5 sizes × 3 ansatze × 3 optimizers × 4 methods × 5 seeds
+# = 4500 runs  |  expected wall time: several hours
+#
+# Recommended: run with --hpc on a SLURM cluster, or overnight locally.
+# ============================================================
+
+experiment:
+  name: full_benchmark
+
+device: default.qubit
+# Device guide (see PERFORMANCE.md):
+#   default.qubit   — best for <= 12 qubits, works with any worker count
+#   lightning.qubit — only worth it at 16+ qubits (15-20s startup per worker process)
+#   lightning.gpu   — 20+ qubits, requires CUDA 12+
+
+vqe:
+  reps: 2
+  max_iter: 400
+  seeds: [0, 1, 2, 3, 4]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - XYModel
+  - XXZModel
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+  - EfficientSU2_circular
+  - RealAmplitudes
+
+optimizers:
+  - COBYLA
+  - SPSA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+
+chain_sizes: [4, 6, 8, 10]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

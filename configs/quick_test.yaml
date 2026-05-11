@@ -1,0 +1,45 @@
+# ============================================================
+# Quick smoke-test config  (~40 runs, < 3 min on a laptop)
+# Use this to verify the pipeline works before the full run.
+# ============================================================
+
+experiment:
+  name: quick_test
+
+device: default.qubit
+# Device guide (see PERFORMANCE.md):
+#   default.qubit   — best for <= 12 qubits, works with any worker count
+#   lightning.qubit — only worth it at 16+ qubits (15-20s startup per worker process)
+#   lightning.gpu   — 20+ qubits, requires CUDA 12+
+
+vqe:
+  reps: 1
+  max_iter: 80
+  seeds: [0, 1, 2, 3, 4]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+
+ansatze:
+  - EfficientSU2_linear
+  - RealAmplitudes
+
+optimizers:
+  - COBYLA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+
+chain_sizes: [4, 6]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

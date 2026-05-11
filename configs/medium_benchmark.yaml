@@ -1,0 +1,45 @@
+# ============================================================
+# Medium benchmark  (~450 runs, ~30-60 min locally)
+# Good for iterating on a subset before committing to full run.
+# ============================================================
+
+experiment:
+  name: medium_benchmark
+
+device: default.qubit
+# Device guide (see PERFORMANCE.md):
+#   default.qubit   — best for <= 12 qubits, works with any worker count
+#   lightning.qubit — only worth it at 16+ qubits (15-20s startup per worker process)
+
+vqe:
+  reps: 2
+  max_iter: 200
+  seeds: [0, 1, 2, 3, 4]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+  - RealAmplitudes
+
+optimizers:
+  - COBYLA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+
+chain_sizes: [4, 6, 8]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

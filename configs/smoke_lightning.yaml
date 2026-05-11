@@ -1,0 +1,27 @@
+# Smoke test for lightning.qubit — 4 runs only
+experiment:
+  name: smoke_lightning
+
+device: lightning.qubit
+
+vqe:
+  reps: 1
+  max_iter: 50
+  seeds: [0, 1]
+
+models:
+  - TightBinding
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - L_BFGS_B
+
+methods:
+  - Standard
+
+chain_sizes: [4]
+
+hamiltonian_params:
+  TightBinding: {t: 1.0}

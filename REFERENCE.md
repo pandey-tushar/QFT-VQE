@@ -1,0 +1,183 @@
+# QFT-Sandwich VQE — Research Reference
+
+## What This Experiment Tests
+
+We benchmark four circuit structures for the Variational Quantum Eigensolver (VQE):
+
+| Method | Circuit | Interpretation |
+|---|---|---|
+| **Standard** | Ansatz | Site-basis optimization |
+| **QFT-Sandwich** | QFT → Ansatz → QFT† | Ansatz operates entirely in momentum space |
+| **QFT-Only-Before** | QFT → Ansatz | Prepare from momentum-space; ansatz in mixed basis |
+| **QFT-Only-After** | Ansatz → QFT† | Build site-space correlations, then project to momentum basis |
+
+The core question: **does operating in (or projecting to) momentum space improve ground-state approximation accuracy, especially for lattice models with translational invariance?**
+
+---
+
+## Theoretical Motivation
+
+### Why QFT might help
+
+All five Hamiltonians in this benchmark have (approximate) translational invariance. Their low-energy eigenstates are therefore **plane-wave superpositions** — magnons, spinons, and Bloch states — with definite crystal momentum $k = 2\pi j/N$.
+
+The Quantum Fourier Transform maps the computational (site) basis to the Fourier (momentum) basis:
+
+$$\text{QFT}|j\rangle = \frac{1}{\sqrt{N}} \sum_{k=0}^{N-1} e^{2\pi i jk/N} |k\rangle$$
+
+**QFT-Sandwich** makes the ansatz operate directly in $k$-space. A shallow EfficientSU2 in $k$-space may need far fewer layers to approximate a momentum eigenstate than the same ansatz in site-space. Intuitively: in site space, expressing a plane wave $e^{ikx}$ requires a global superposition that demands deep circuits; in $k$-space, it is a single computational basis state.
+
+**QFT-Only-After** is the most physically motivated: the ansatz builds nearest-neighbour entanglement in site space (matching the Hamiltonian's locality), then QFT† projects the state into the momentum basis. This is analogous to computing the structure factor after a real-space simulation.
+
+### Fourier structure of variational circuits
+
+Nemkov et al. (2023) showed that VQC output functions are finite Fourier sums over circuit parameters. The set of representable Fourier frequencies is fixed by the gate alphabet. A QFT layer effectively changes the *basis in which those frequencies are expressed* — it allows the same shallow circuit to represent momentum-space correlations that would require exponentially more depth in position space.
+
+### Connection to barren plateaus
+
+The 2025 Nature Reviews Physics survey on barren plateaus notes that expressibility mismatched to the Hamiltonian's symmetry structure is a root cause. For translationally invariant Hamiltonians, a site-basis ansatz explores the full unitary group U(2^N) even though the relevant subspace (fixed momentum sector) is exponentially smaller. The QFT projects the ansatz into a more relevant subspace, potentially sharpening gradients.
+
+**Expected pattern**: QFT benefit should be strongest for TightBinding, Heisenberg, XY, and XXZ (strong translational invariance), and weakest for TransverseIsing at large h (the transverse field explicitly breaks the Z₂ invariance structure that QFT exploits).
+
+---
+
+## When and Why QFT-Sandwich Helps: Detailed Analysis
+
+### The basis-rotation equivalence
+
+The fundamental insight is algebraic. Writing the QFT-Sandwich expectation value out:
+
+```
+min_θ ⟨0| QFT† U(θ) QFT · H · QFT† U(θ)† QFT |0⟩
+     = min_θ ⟨0| U(θ) · H' · U(θ)† |0⟩
+```
+
+where `H' = QFT H QFT†` is the **momentum-space Hamiltonian**. So QFT-Sandwich is not a new algorithm — it is standard VQE applied to a different (rotated) problem. Whether it helps depends entirely on whether `H'` is *easier* for the chosen ansatz than `H`.
+
+### Per-model analysis
+
+| Model | Structure of H' = QFT H QFT† | Expected QFT gain |
+|---|---|---|
+| **TightBinding** | `H' = Σ_k ε_k n_k` — exactly diagonal in momentum basis (`ε_k = -2t cos k`) | **Highest**: ground state is a single Fock state in $k$-space; any ansatz trivially finds it |
+| **HeisenbergXXX** | Not diagonal, but ground state sits in the total-momentum-zero sector; QFT aligns the Hilbert space split with this sector | **Moderate**: reduces the effective search space |
+| **XY / XXZ** | Similar to Heisenberg — U(1) symmetry means good quantum number is total $S^z$; QFT helps index the excitation spectrum | **Moderate** |
+| **TransverseIsing (h=3)** | Deep in paramagnetic phase; ground state ≈ `|+⟩^⊗n` in X-basis, not momentum basis; QFT scrambles rather than simplifies | **Low / harmful**: adds O(n²) gate overhead with no landscape benefit |
+
+### Per-ansatz analysis
+
+| Ansatz | Site-basis expressibility | After QFT wrapping | Expected gain |
+|---|---|---|---|
+| **EfficientSU2_linear** | Limited: nearest-neighbour CNOTs only; entanglement grows linearly with depth | QFT turns each local gate into an effective global operation in site space — dramatically expands reachable states | **Highest**: shallow linear circuits benefit most from the global reach QFT provides |
+| **RealAmplitudes** | Real amplitudes only; cannot represent states with nontrivial phases | QFT wrapping introduces complex phases naturally; the rotated problem may have real-valued ground state in $k$-space | **High**: expressibility barrier is lifted for momentum-eigenstate models |
+| **EfficientSU2_circular** | Already has ring connectivity; higher expressibility than linear | Less marginal gain — already reaches states that QFT would expose for linear | **Lower**: diminishing returns |
+
+### Why QFT-Only variants differ
+
+- **QFT-Only-Before** (`QFT → Ansatz`): The ansatz starts from the momentum-basis vacuum and optimizes in a mixed site/momentum basis. Geometrically, it's equivalent to `min_θ ⟨k=0| U(θ) H U(θ)† |k=0⟩` — same Hamiltonian, different initial state. Helps when the ground state is near a low-$k$ momentum eigenstate (TightBinding at half-filling).
+- **QFT-Only-After** (`Ansatz → QFT†`): Builds site-space correlations matching the Hamiltonian's locality, then projects to $k$-space for measurement. Equivalent to measuring in the Fourier basis. Useful if the observable (energy) is diagonal there, but the ansatz still navigates the site-basis landscape — a weaker version of the full sandwich.
+- **Full Sandwich**: Both effects combined — the ansatz navigates a rotated landscape *and* the initial state and measurement are in $k$-space.
+
+### Barren plateau angle
+
+For a translationally invariant Hamiltonian, the relevant ground state lies in a single momentum sector (total $k = 0$ for even chains with periodic boundary conditions). An unconstrained site-basis ansatz explores a space of dimension $2^N$ even though the $k=0$ sector has dimension $\sim 2^N / N$. The QFT implicitly focuses the optimization on this smaller subspace, which Ragone et al. (2025) identify as the key mechanism for avoiding exponential gradient decay.
+
+**Summary rule of thumb**: QFT-Sandwich is most valuable when (a) the Hamiltonian has translational symmetry, (b) the ansatz is shallow or locally connected, and (c) the model is not in a strongly symmetry-broken phase.
+
+---
+
+## Key Literature
+
+### Directly Validates the QFT-Sandwich Approach
+
+**Quasiparticle Variational Quantum Eigensolver**  
+Velury & Wang · arXiv:2511.16721 · November 2025  
+Proposes a Fermionic Fast Fourier Transform (FFFT) + HVA + FFFT† sandwich for VQE targeting quasiparticle excitations. Benchmarked on the **XXZ Hamiltonian**, results match Bethe ansatz exactly. The FFFT is the fermionic analogue of QFT; this paper is the closest published precedent to the QFT-Sandwich design tested here.  
+→ **Supports hypothesis**: momentum-space ansatz works on XXZ.
+
+---
+
+### Fourier Analysis of VQCs (Theoretical Foundation)
+
+**Fourier expansion in variational quantum algorithms**  
+Nemkov, Kiktenko, Fedorov · arXiv:2304.03787 · 2023  
+Proves that VQC outputs are sparse finite Fourier sums; provides algorithms to compute them for Clifford+Pauli circuits. Key implication: a QFT layer changes which Fourier modes the circuit can efficiently represent. The output landscape in the QFT-transformed basis may have a coarser, more navigable structure for momentum-eigenstate Hamiltonians.  
+→ **Theoretical grounding** for why basis choice matters.
+
+---
+
+### Optimizer Landscape for Lattice Models
+
+**Benchmarking a wide range of optimisers for solving the Fermi-Hubbard model using VQE**  
+arXiv:2411.13742 · 2025  
+Tests 30 optimizers on 372 VQE instances (Hamiltonian Variational Ansatz on Fermi-Hubbard). Key finding: L-BFGS-B and BFGS consistently outperform gradient-free methods for small systems; COBYLA is competitive only at very small qubit counts; SPSA underperforms gradient-based methods when analytic gradients are unavailable.  
+→ **Calibrate optimizer expectations** in your results.
+
+---
+
+### Adaptive VQE for Lattice Models
+
+**Slice-Wise Initial State Optimization to Improve Cost and Accuracy of VQE on Lattice Models**  
+arXiv:2509.13034 · September 2025  
+Adaptive ansatz construction for 1D/2D Heisenberg and Hubbard up to 20 qubits. Improves fidelity by starting from physics-inspired initial states. Good as a baseline comparison: their non-QFT approach for Heisenberg sets the bar your QFT-Sandwich should beat (or at least match).  
+→ **Comparison baseline** for Heisenberg results.
+
+---
+
+### Barren Plateau Landscape
+
+**Barren plateaus in variational quantum computing**  
+Ragone et al. · Nature Reviews Physics · 2025  
+Comprehensive review of how ansatz expressibility, initial state, observable choice, and noise all contribute to barren plateaus. Relevant conclusion: basis changes that align the circuit with the Hamiltonian's symmetry sector reduce exponential gradient decay.  
+→ **Explains** why QFT-Sandwich might improve trainability.
+
+**Investigating Different Barren Plateau Mitigation Strategies in VQE**  
+arXiv:2512.11171 · December 2025  
+Benchmarks four mitigation strategies (Local-Global, Adiabatic, State Efficient Ansatz, Pretrained VQE) on molecular systems up to 14 qubits. None of them test QFT-based basis change, leaving that as an open niche your benchmark directly fills.  
+→ **Gap in literature** your work addresses.
+
+---
+
+### Symmetry-Enhanced VQE
+
+**Eigenstate solutions of the Fermi-Hubbard model via symmetry-enhanced VQE**  
+arXiv:2501.15903 · January 2025  
+Incorporates particle-number and momentum symmetries directly into the circuit and loss function; large gains for both ground and excited states. Closely related motivation to QFT-Sandwich (QFT is a symmetry-exploiting transform).  
+→ **Related direction**: combining QFT with explicit symmetry projectors could be a next step.
+
+---
+
+## What Your Results Should Show
+
+| Observation | Interpretation |
+|---|---|
+| QFT-Sandwich < Standard on TightBinding/Heisenberg | QFT encodes translational symmetry; momentum-space shallow ansatz sufficient |
+| QFT-Sandwich ≈ Standard on TransverseIsing_h3 | Large field breaks momentum structure; QFT neutral or harmful |
+| QFT-Only-After < Standard | Even partial projection to $k$-space helps; asymmetric benefit |
+| std_error(QFT-Sandwich) < std_error(Standard) | Momentum-basis landscapes are smoother → less seed sensitivity |
+| L-BFGS-B + QFT-Sandwich best overall | Gradient information in $k$-space is sharper |
+| Benefit increases with n_sites | Momentum structure becomes more pronounced at scale |
+
+---
+
+## Possible Extensions
+
+1. **Partial QFT**: Apply QFT only to a subset of qubits (momentum-sector targeting).
+2. **QFT + symmetry projection**: Combine QFT with explicit projection onto fixed-momentum sectors.
+3. **Other basis transforms**: Hadamard (Hadamard basis ≈ flat-spectrum QFT), FFFT (fermionic).
+4. **Non-uniform QFT**: Replace the uniform phase factors with physics-inspired ones (e.g., cosine transform for open boundary conditions).
+5. **Hardware-efficient QFT approximation**: Truncate QFT to log(N) layers for near-term devices.
+
+---
+
+## Quick Glossary
+
+| Term | Meaning |
+|---|---|
+| QFT | Quantum Fourier Transform — maps site basis → momentum basis |
+| QFT† | Inverse QFT (adjoint) — maps momentum basis → site basis |
+| VQE | Variational Quantum Eigensolver |
+| HVA | Hamiltonian Variational Ansatz — layers match Hamiltonian terms |
+| EfficientSU2 | Hardware-efficient ansatz: alternating RY/RZ layers + CNOTs |
+| RealAmplitudes | Ansatz with only RY rotations (real-valued amplitudes) |
+| Barren plateau | Exponentially vanishing gradient variance in parameter landscape |
+| rel\_error\_pct | `|E_VQE - E_exact| / |E_exact| × 100` |

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+results/*.csv
+results/convergence/
+plots/*.png
+plots/*.pdf
+*.egg-info/
+.ipynb_checkpoints/
