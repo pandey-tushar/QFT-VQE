@@ -1,0 +1,3 @@
+run_key,model,n_sites,ansatz,method,optimizer,seed,reps,max_iter,n_params,final_energy,exact_energy,abs_error,rel_error_pct,n_steps,wall_time_s,success,error_msg,pennylane_version
+TightBinding__4q__EfficientSU2_linear__L_BFGS_B__Standard__seed1,TightBinding,4,EfficientSU2_linear,Standard,L_BFGS_B,1,1,50,16,-2.1180339887498487,-2.23606797749979,0.11803398874994109,5.278640450006273,40,3.8818392753601074,True,,0.44.1
+TightBinding__4q__EfficientSU2_linear__L_BFGS_B__Standard__seed0,TightBinding,4,EfficientSU2_linear,Standard,L_BFGS_B,0,1,50,16,-1.9999999999999836,-2.23606797749979,0.23606797749980624,10.557280900009152,32,6.059185266494751,True,,0.44.1
