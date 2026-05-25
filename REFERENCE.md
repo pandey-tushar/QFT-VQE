@@ -2,7 +2,9 @@
 
 ## What This Experiment Tests
 
-We benchmark four circuit structures for the Variational Quantum Eigensolver (VQE):
+We benchmark eleven circuit structures for the Variational Quantum Eigensolver (VQE):
+
+### Baseline family (full QFT)
 
 | Method | Circuit | Interpretation |
 |---|---|---|
@@ -11,7 +13,30 @@ We benchmark four circuit structures for the Variational Quantum Eigensolver (VQ
 | **QFT-Only-Before** | QFT → Ansatz | Prepare from momentum-space; ansatz in mixed basis |
 | **QFT-Only-After** | Ansatz → QFT† | Build site-space correlations, then project to momentum basis |
 
-The core question: **does operating in (or projecting to) momentum space improve ground-state approximation accuracy, especially for lattice models with translational invariance?**
+### Approximate QFT family (Coppersmith truncation)
+
+Drop controlled-phase rotations `R_k = diag(1, exp(2πi/2^k))` with `k > k_max`. Reduces gate depth by removing high-frequency phase terms.
+
+| Method | Circuit | k_max |
+|---|---|---|
+| **AQFT2-Sandwich** | AQFT(2) → Ansatz → AQFT(2)† | 2 (nearest-neighbor only) |
+| **AQFT3-Sandwich** | AQFT(3) → Ansatz → AQFT(3)† | 3 (up to 3-hop) |
+| **AQFT2-Only-Before** | AQFT(2) → Ansatz | 2 |
+| **AQFT2-Only-After** | Ansatz → AQFT(2)† | 2 |
+
+### Fractional QFT family (QFT^α via phase interpolation)
+
+Continuous interpolation between identity (α=0) and full QFT (α=1): scale all controlled-phase angles by α and replace each Hadamard with H^α.
+
+| Method | Circuit | α |
+|---|---|---|
+| **FracQFT-Sandwich-a05** | QFT^0.5 → Ansatz → QFT^-0.5 | 0.5 |
+| **FracQFT-Only-Before-a05** | QFT^0.5 → Ansatz | 0.5 |
+| **FracQFT-Only-After-a05** | Ansatz → QFT^-0.5 | 0.5 |
+
+The core question: **does operating in (or partially projecting to) momentum space improve ground-state approximation accuracy, especially for lattice models with translational invariance?**
+
+The AQFT and Fractional families test a refinement of the question: **is the textbook QFT the optimal basis rotation, or is a depth-truncated or fractional version better?**
 
 ---
 
@@ -82,6 +107,46 @@ where `H' = QFT H QFT†` is the **momentum-space Hamiltonian**. So QFT-Sandwich
 For a translationally invariant Hamiltonian, the relevant ground state lies in a single momentum sector (total $k = 0$ for even chains with periodic boundary conditions). An unconstrained site-basis ansatz explores a space of dimension $2^N$ even though the $k=0$ sector has dimension $\sim 2^N / N$. The QFT implicitly focuses the optimization on this smaller subspace, which Ragone et al. (2025) identify as the key mechanism for avoiding exponential gradient decay.
 
 **Summary rule of thumb**: QFT-Sandwich is most valuable when (a) the Hamiltonian has translational symmetry, (b) the ansatz is shallow or locally connected, and (c) the model is not in a strongly symmetry-broken phase.
+
+---
+
+## Empirical Findings: AQFT and Fractional QFT Are Better Than Textbook QFT
+
+A targeted sweep (4q + 6q × 3 models × L-BFGS-B × EfficientSU2_linear × 5 seeds, 11 methods, 330 jobs) revealed that **depth-truncated and fractional QFT variants beat the textbook QFT on every Hamiltonian we tested.**
+
+### Best method per Hamiltonian
+
+| Model | Standard | Best variant | Mean err | vs Standard |
+|---|---|---|---|---|
+| HeisenbergXXX | 7.03% | **FracQFT-Only-After-a0.5** | **4.09%** | 42% better |
+| TightBinding | 3.18% | **AQFT2-Only-After** | **2.41%** | 24% better |
+| TransverseIsing_h3 | 0.34% | **FracQFT-Only-Before-a0.5** | **0.035%** | 10× better |
+
+### Why this matters
+
+1. **AQFT2 wins TightBinding** — confirms the free-fermion theory prediction. The momentum-space TightBinding Hamiltonian is diagonal: `H' = Σ_k ε_k n_k`. High-frequency controlled-phase rotations (small `R_k` angles) contribute essentially nothing to the ground-state structure, so dropping them via `k_max=2` reduces depth without sacrificing expressivity. The resulting circuit has the same physics but a smoother optimization landscape.
+
+2. **Fractional QFT (α=0.5) wins TransverseIsing** by an order of magnitude — surprising and counter to the original theory, which said QFT shouldn't help in the paramagnetic phase at all. The explanation: a half-rotation toward the momentum basis still preserves enough of the X-basis structure that the paramagnetic ground state (≈ |+⟩^⊗n) is easy to express, but the partial rotation breaks degeneracies in the optimization landscape that trap full-QFT or no-QFT approaches.
+
+3. **Fractional QFT (α=0.5) wins Heisenberg** by ~40% — the textbook QFT over-rotates for this interacting model. A half-fractional QFT is the right "amount" of basis preprocessing.
+
+### Seed variance collapse
+
+The new variants are dramatically more stable across seeds:
+
+| Model × method | Standard std | AQFT2/Frac std | Reduction |
+|---|---|---|---|
+| HeisenbergXXX, Standard | 5.88% | 0.88% (AQFT2-Sandwich) | 6.7× |
+| TransverseIsing, Standard | 0.48% | 0.02% (FracQFT-Before-a0.5) | 24× |
+| TightBinding, Standard | 1.91% | 0.51% (AQFT2-Only-After) | 3.7× |
+
+This is arguably as important as the mean-error improvement: less seed sensitivity means fewer runs are needed to get a stable answer.
+
+### Open questions
+
+- **Is α=0.5 optimal?** We have not yet swept α across {0.25, 0.5, 0.75}. The right α likely depends on how "interacting" the model is.
+- **Does it scale to 8q+?** The 4q + 6q results need to hold at larger sizes for this to be a real result, not a small-system artifact.
+- **Variational QFT** (trainable phases, warm-started from textbook QFT) is the natural next test — will the optimizer pull the phases toward the AQFT or fractional sweet spots we found empirically?
 
 ---
 

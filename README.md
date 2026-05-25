@@ -10,7 +10,10 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 - **5 chain sizes**: 4, 6, 8, 10, 12 qubits
 - **3 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes
 - **3 optimizers**: COBYLA, SPSA, L-BFGS-B
-- **4 circuit methods**: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
+- **11 circuit methods**:
+  - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
+  - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
+  - Fractional QFT^α (α=0.5): FracQFT-Sandwich-a05, FracQFT-Only-Before-a05, FracQFT-Only-After-a05
 - **5 random seeds** per configuration (statistics with mean ± std)
 
 Up to 4,500 independent VQE runs per full sweep.
@@ -46,6 +49,7 @@ qft_vqe/                  Core library
 
 configs/                  YAML experiment configs
   quick_test.yaml         320 runs, ~3 min
+  aqft_quick.yaml         330 runs, ~30 min — extended methods (AQFT, FracQFT)
   medium_benchmark.yaml   720 runs, ~30-60 min
   full_benchmark.yaml     ~4500 runs, several hours
 
@@ -64,7 +68,9 @@ PERFORMANCE.md            Device/parallelism notes (default.qubit vs lightning.q
 - **HPC mode**: `--hpc` flag for sequential execution inside SLURM array jobs
 - **Reproducible**: random seeds control initial parameters; SPSA seed is fixed independently for reproducible perturbations
 
-## Headline results (from full_benchmark)
+## Headline results
+
+### Baseline 4-method full sweep (3,769 runs, all sizes 4–10q, full grid)
 
 Mean relative error (%) by method × model, averaged over all sizes/ansatze/optimizers/seeds:
 
@@ -75,14 +81,37 @@ Mean relative error (%) by method × model, averaged over all sizes/ansatze/opti
 | QFT-Only-Before | 15.72 | **25.26** | **20.89** | **23.11** | 27.55 |
 | QFT-Only-After | 15.49 | 29.27 | 24.99 | 27.17 | 28.18 |
 
-**Findings:**
-- **QFT-Only-Before** beats Standard on 53% of matched configurations — the most consistent QFT variant
-- **QFT-Sandwich** wins on TightBinding (free-fermion model, diagonal in momentum basis), as theory predicts
-- **Standard** wins on TransverseIsing at h=3 — the paramagnetic phase breaks the translational structure QFT exploits
-- **L-BFGS-B + EfficientSU2_linear** is the best optimizer/ansatz combo for nearly every (model, n_sites)
-- QFT methods add 1.4×–22× wall-time overhead depending on size; the speed/accuracy tradeoff is plotted in `plots/`
+- **QFT-Only-Before** beats Standard on 53% of matched configurations
+- **QFT-Sandwich** wins TightBinding (free fermions → diagonal in momentum basis)
+- **Standard** wins TransverseIsing(h=3) — paramagnetic phase breaks momentum structure
+- **L-BFGS-B + EfficientSU2_linear** is the best optimizer/ansatz combo
 
-See [REFERENCE.md](REFERENCE.md) for the theoretical analysis and literature, and `plots/full_benchmark/` for all visualizations.
+### Extended sweep with AQFT and Fractional QFT (4q + 6q, L-BFGS-B + EfficientSU2_linear)
+
+Mean rel error (%) — best per model, all methods compared:
+
+| Model | Standard | Best new method | Mean err | vs Standard |
+|---|---|---|---|---|
+| HeisenbergXXX | 7.03 | **FracQFT-Only-After-a0.5** | **4.09** | 42% better |
+| TightBinding | 3.18 | **AQFT2-Only-After** | **2.41** | 24% better |
+| TransverseIsing_h3 | 0.34 | **FracQFT-Only-Before-a0.5** | **0.035** | **10× better** |
+
+Best per (model, n_sites):
+
+| Model | n | Winner | Mean err (%) | Std |
+|---|---|---|---|---|
+| TightBinding | 4 | AQFT2-Only-After | 0.90 | 0.10 |
+| TightBinding | 6 | AQFT2-Only-After | 3.91 | 0.93 |
+| HeisenbergXXX | 4 | QFT-Sandwich | 1.83 | 1.12 |
+| HeisenbergXXX | 6 | FracQFT-Only-After-a0.5 | 5.32 | 1.69 |
+| TransverseIsing_h3 | 4 | **AQFT2-Only-Before** | **0.004** | 0.003 |
+| TransverseIsing_h3 | 6 | **FracQFT-Only-Before-a0.5** | **0.05** | 0.02 |
+
+- **AQFT2 (Coppersmith-truncated)** wins TightBinding — confirms theory: free-fermion problems don't need high-frequency phases
+- **Fractional QFT^0.5 Only-Before** crushes TransverseIsing: 10× better than Standard, std collapses from 0.48 to 0.02
+- **Std error shrinks dramatically** with AQFT/Frac variants — much less seed-sensitive than full QFT
+
+See [REFERENCE.md](REFERENCE.md) for theory, `plots/full_benchmark/` and `plots/aqft_quick/` for visualizations.
 
 ## Configuration
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+import numpy as np
 import pennylane as qml
 from .ansatze import apply_ansatz
 
@@ -8,15 +10,109 @@ SUPPORTED_METHODS: list[str] = [
     "QFT-Sandwich",
     "QFT-Only-Before",
     "QFT-Only-After",
+    # AQFT variants (Coppersmith truncation: drop controlled-phase R_k for k > k_max)
+    "AQFT2-Sandwich",
+    "AQFT3-Sandwich",
+    "AQFT2-Only-Before",
+    "AQFT2-Only-After",
+    # Fractional QFT^alpha (phase-interpolation method)
+    "FracQFT-Sandwich-a05",
+    "FracQFT-Only-Before-a05",
+    "FracQFT-Only-After-a05",
 ]
 
 METHOD_DESCRIPTIONS: dict[str, str] = {
-    "Standard":        "Ansatz only (no QFT)",
-    "QFT-Sandwich":    "QFT → Ansatz → QFT†  (ansatz in momentum space)",
-    "QFT-Only-Before": "QFT → Ansatz          (enter momentum space)",
-    "QFT-Only-After":  "Ansatz → QFT†         (project to momentum space)",
+    "Standard":                "Ansatz only (no QFT)",
+    "QFT-Sandwich":            "QFT -> Ansatz -> QFT^dag",
+    "QFT-Only-Before":         "QFT -> Ansatz",
+    "QFT-Only-After":          "Ansatz -> QFT^dag",
+    "AQFT2-Sandwich":          "AQFT(k_max=2) -> Ansatz -> AQFT(k_max=2)^dag",
+    "AQFT3-Sandwich":          "AQFT(k_max=3) -> Ansatz -> AQFT(k_max=3)^dag",
+    "AQFT2-Only-Before":       "AQFT(k_max=2) -> Ansatz",
+    "AQFT2-Only-After":        "Ansatz -> AQFT(k_max=2)^dag",
+    "FracQFT-Sandwich-a05":    "QFT^0.5 -> Ansatz -> QFT^-0.5",
+    "FracQFT-Only-Before-a05": "QFT^0.5 -> Ansatz",
+    "FracQFT-Only-After-a05":  "Ansatz -> QFT^-0.5",
 }
 
+
+# -----------------------------------------------------------------------------
+# Custom QFT variants (ported from qft_vqe_bench, Oussama)
+# -----------------------------------------------------------------------------
+
+def _swap_layer(wires) -> None:
+    n = len(wires)
+    for i in range(n // 2):
+        qml.SWAP(wires=[wires[i], wires[n - 1 - i]])
+
+
+def _aqft_unswapped(wires, k_max: int) -> None:
+    """Approximate QFT — drops controlled-phase rotations with k = j-i+1 > k_max."""
+    n = len(wires)
+    for i in range(n):
+        qml.Hadamard(wires=wires[i])
+        for j in range(i + 1, n):
+            k = j - i + 1
+            if k > k_max:
+                continue
+            angle = np.pi / (2 ** (j - i))
+            qml.ControlledPhaseShift(angle, wires=[wires[j], wires[i]])
+
+
+def aqft(wires, k_max: int, inverse: bool = False) -> None:
+    wires = list(wires)
+    if inverse:
+        _swap_layer(wires)
+        qml.adjoint(_aqft_unswapped)(wires, k_max=k_max)
+    else:
+        _aqft_unswapped(wires, k_max=k_max)
+        _swap_layer(wires)
+
+
+def _h_alpha_matrix(alpha: float) -> np.ndarray:
+    """H^alpha via eigendecomposition + SVD reprojection."""
+    H = (1.0 / np.sqrt(2.0)) * np.array([[1, 1], [1, -1]], dtype=complex)
+    if abs(alpha - 1.0) < 1e-12:
+        return H
+    if abs(alpha) < 1e-12:
+        return np.eye(2, dtype=complex)
+    w, V = np.linalg.eig(H)
+    w_alpha = np.exp(1j * alpha * np.angle(w))
+    Ua = V @ np.diag(w_alpha) @ np.linalg.inv(V)
+    Vu, _, Wu = np.linalg.svd(Ua)
+    return Vu @ Wu
+
+
+def fractional_qft(wires, alpha: float, inverse: bool = False) -> None:
+    """QFT^alpha via phase-interpolation: scale all controlled-phase angles by alpha,
+    replace Hadamards with H^alpha. inverse=True flips sign of alpha."""
+    wires = list(wires)
+    n = len(wires)
+    a = -alpha if inverse else alpha
+
+    if inverse and abs(a) > 0.05:
+        _swap_layer(wires)
+
+    for i in range(n):
+        if abs(a) > 1e-12:
+            if abs(a - 1.0) < 1e-12:
+                qml.Hadamard(wires=wires[i])
+            elif abs(a + 1.0) < 1e-12:
+                qml.Hadamard(wires=wires[i])  # H is self-adjoint
+            else:
+                qml.QubitUnitary(_h_alpha_matrix(a), wires=wires[i])
+        for j in range(i + 1, n):
+            angle = a * np.pi / (2 ** (j - i))
+            if abs(angle) > 1e-12:
+                qml.ControlledPhaseShift(angle, wires=[wires[j], wires[i]])
+
+    if (not inverse) and abs(a) > 0.05:
+        _swap_layer(wires)
+
+
+# -----------------------------------------------------------------------------
+# QNode builder
+# -----------------------------------------------------------------------------
 
 def build_qnode(
     n_qubits: int,
@@ -26,7 +122,6 @@ def build_qnode(
     reps: int,
     device_name: str = "default.qubit",
 ) -> qml.QNode:
-    """Return a compiled QNode for the given method/ansatz combination."""
     if method not in SUPPORTED_METHODS:
         raise ValueError(f"Unknown method: {method!r}. Choose from {SUPPORTED_METHODS}")
 
@@ -34,16 +129,41 @@ def build_qnode(
 
     @qml.qnode(dev, interface="numpy")
     def circuit(params):
+        wires = range(n_qubits)
         if method == "QFT-Sandwich":
-            qml.QFT(wires=range(n_qubits))
+            qml.QFT(wires=wires)
             apply_ansatz(params, n_qubits, reps, ansatz_name)
-            qml.adjoint(qml.QFT)(wires=range(n_qubits))
+            qml.adjoint(qml.QFT)(wires=wires)
         elif method == "QFT-Only-Before":
-            qml.QFT(wires=range(n_qubits))
+            qml.QFT(wires=wires)
             apply_ansatz(params, n_qubits, reps, ansatz_name)
         elif method == "QFT-Only-After":
             apply_ansatz(params, n_qubits, reps, ansatz_name)
-            qml.adjoint(qml.QFT)(wires=range(n_qubits))
+            qml.adjoint(qml.QFT)(wires=wires)
+        elif method == "AQFT2-Sandwich":
+            aqft(wires, k_max=2, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            aqft(wires, k_max=2, inverse=True)
+        elif method == "AQFT3-Sandwich":
+            aqft(wires, k_max=3, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            aqft(wires, k_max=3, inverse=True)
+        elif method == "AQFT2-Only-Before":
+            aqft(wires, k_max=2, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+        elif method == "AQFT2-Only-After":
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            aqft(wires, k_max=2, inverse=True)
+        elif method == "FracQFT-Sandwich-a05":
+            fractional_qft(wires, alpha=0.5, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            fractional_qft(wires, alpha=0.5, inverse=True)
+        elif method == "FracQFT-Only-Before-a05":
+            fractional_qft(wires, alpha=0.5, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+        elif method == "FracQFT-Only-After-a05":
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            fractional_qft(wires, alpha=0.5, inverse=True)
         else:  # Standard
             apply_ansatz(params, n_qubits, reps, ansatz_name)
         return qml.expval(hamiltonian)

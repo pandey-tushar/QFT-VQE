@@ -1,0 +1,45 @@
+# Quick AQFT/Fractional-QFT comparison sweep
+# 3 models x 2 sizes x 1 ansatz x 1 optimizer x 6 methods x 5 seeds = 180 jobs
+# Target: < 1 hour with 8 workers
+experiment:
+  name: aqft_quick
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+  - AQFT2-Sandwich
+  - AQFT3-Sandwich
+  - AQFT2-Only-Before
+  - AQFT2-Only-After
+  - FracQFT-Sandwich-a05
+  - FracQFT-Only-Before-a05
+  - FracQFT-Only-After-a05
+
+chain_sizes: [4, 6]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

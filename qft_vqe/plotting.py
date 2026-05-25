@@ -15,18 +15,39 @@ import seaborn as sns
 # ---------------------------------------------------------------------------
 
 METHOD_COLORS = {
-    "Standard":        "#3498db",
-    "QFT-Sandwich":    "#e74c3c",
-    "QFT-Only-Before": "#2ecc71",
-    "QFT-Only-After":  "#f39c12",
+    "Standard":                "#3498db",
+    "QFT-Sandwich":            "#e74c3c",
+    "QFT-Only-Before":         "#2ecc71",
+    "QFT-Only-After":          "#f39c12",
+    # AQFT family — purples
+    "AQFT2-Sandwich":          "#9b59b6",
+    "AQFT3-Sandwich":          "#8e44ad",
+    "AQFT2-Only-Before":       "#af7ac5",
+    "AQFT2-Only-After":        "#7d3c98",
+    # Fractional QFT family — teals
+    "FracQFT-Sandwich-a05":    "#1abc9c",
+    "FracQFT-Only-Before-a05": "#16a085",
+    "FracQFT-Only-After-a05":  "#0e6655",
 }
 METHOD_MARKERS = {
-    "Standard":        "o",
-    "QFT-Sandwich":    "s",
-    "QFT-Only-Before": "^",
-    "QFT-Only-After":  "D",
+    "Standard":                "o",
+    "QFT-Sandwich":            "s",
+    "QFT-Only-Before":         "^",
+    "QFT-Only-After":          "D",
+    "AQFT2-Sandwich":          "p",
+    "AQFT3-Sandwich":          "P",
+    "AQFT2-Only-Before":       "v",
+    "AQFT2-Only-After":        "<",
+    "FracQFT-Sandwich-a05":    "h",
+    "FracQFT-Only-Before-a05": ">",
+    "FracQFT-Only-After-a05":  "X",
 }
-QFT_METHODS = ["QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+QFT_METHODS = [
+    "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After",
+    "AQFT2-Sandwich", "AQFT3-Sandwich", "AQFT2-Only-Before", "AQFT2-Only-After",
+    "FracQFT-Sandwich-a05", "FracQFT-Only-Before-a05", "FracQFT-Only-After-a05",
+]
+ALL_METHODS_ORDERED = ["Standard"] + QFT_METHODS
 
 sns.set_theme(style="whitegrid", font_scale=1.1)
 
@@ -84,7 +105,7 @@ def plot_scaling(
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
     chain_sizes = sorted(df["n_sites"].unique())
 
@@ -183,7 +204,7 @@ def plot_optimizer_comparison(
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
     chain_sizes = sorted(df["n_sites"].unique())
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
     optimizers = sorted(df["optimizer"].unique())
 
@@ -230,7 +251,7 @@ def plot_error_distribution(
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
     df_seed = expand_to_per_seed(df)
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df_seed["method"].unique()]
     palette = {m: METHOD_COLORS[m] for m in methods}
 
@@ -378,7 +399,7 @@ def plot_seed_variance(
     df: pd.DataFrame,
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
     models = sorted(df["model"].unique())
 
@@ -414,8 +435,7 @@ def plot_method_model_heatmap(
     df: pd.DataFrame,
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
-    methods = ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
-    methods = [m for m in methods if m in df["method"].unique()]
+    methods = [m for m in ALL_METHODS_ORDERED if m in df["method"].unique()]
     models = sorted(df["model"].unique())
 
     pivot = df.groupby(["method", "model"])["mean_rel_error"].mean().unstack("model")
@@ -458,7 +478,7 @@ def plot_convergence_curves(
     if n_sites_filter is not None:
         sub = sub[sub["n_sites"] == n_sites_filter]
 
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in sub["method"].unique()]
     ansatze = sorted(sub["ansatz"].unique())
     optimizers = sorted(sub["optimizer"].unique())
@@ -537,7 +557,7 @@ def plot_ansatz_scaling(
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
     ansatze = sorted(df["ansatz"].unique())
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
     chain_sizes = sorted(df["n_sites"].unique())
 
@@ -585,7 +605,7 @@ def plot_comparison_overview(
     chain_sizes = sorted(df["n_sites"].unique())
     ansatze = sorted(df["ansatz"].unique())
     optimizers = sorted(df["optimizer"].unique())
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
 
     configs = [(a, o) for a in ansatze for o in optimizers]
@@ -664,7 +684,7 @@ def plot_walltime_scaling(
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
     chain_sizes = sorted(df["n_sites"].unique())
 
@@ -706,7 +726,7 @@ def plot_speed_accuracy_tradeoff(
     df: pd.DataFrame,
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
-    methods = [m for m in ["Standard", "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After"]
+    methods = [m for m in ALL_METHODS_ORDERED
                if m in df["method"].unique()]
 
     fig, ax = plt.subplots(figsize=(9, 6))
