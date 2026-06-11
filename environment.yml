@@ -1,0 +1,15 @@
+# Conda environment for QFT-VQE (one env per project).
+# Palmetto setup:
+#   module load anaconda3
+#   conda env create -f environment.yml
+#   source activate qft-vqe
+# GPU extra (A100 nodes only, after activating):
+#   pip install "pennylane-lightning[gpu]"
+name: qft-vqe
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements.txt

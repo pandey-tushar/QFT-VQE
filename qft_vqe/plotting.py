@@ -28,6 +28,19 @@ METHOD_COLORS = {
     "FracQFT-Sandwich-a05":    "#1abc9c",
     "FracQFT-Only-Before-a05": "#16a085",
     "FracQFT-Only-After-a05":  "#0e6655",
+    # Controls — greys/browns
+    "Hadamard-Before":             "#7f8c8d",
+    "Hadamard-Sandwich":           "#95a5a6",
+    "RandomEntangler-Before":      "#a04000",
+    "RandomEntangler-Sandwich":    "#ca6f1e",
+    # Fermionic FT family — blues
+    "FFT-Sandwich":                "#1f618d",
+    "FFT-Only-Before":             "#2980b9",
+    "FFT-Only-After":              "#5499c7",
+    # True fractional QFT family — pinks
+    "TrueFracQFT-Sandwich-a05":    "#c0392b",
+    "TrueFracQFT-Only-Before-a05": "#e6699f",
+    "TrueFracQFT-Only-After-a05":  "#922b6c",
 }
 METHOD_MARKERS = {
     "Standard":                "o",
@@ -41,11 +54,26 @@ METHOD_MARKERS = {
     "FracQFT-Sandwich-a05":    "h",
     "FracQFT-Only-Before-a05": ">",
     "FracQFT-Only-After-a05":  "X",
+    "Hadamard-Before":             "1",
+    "Hadamard-Sandwich":           "2",
+    "RandomEntangler-Before":      "3",
+    "RandomEntangler-Sandwich":    "4",
+    "FFT-Sandwich":                "*",
+    "FFT-Only-Before":             "d",
+    "FFT-Only-After":              "H",
+    "TrueFracQFT-Sandwich-a05":    "8",
+    "TrueFracQFT-Only-Before-a05": "x",
+    "TrueFracQFT-Only-After-a05":  "+",
 }
 QFT_METHODS = [
     "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After",
     "AQFT2-Sandwich", "AQFT3-Sandwich", "AQFT2-Only-Before", "AQFT2-Only-After",
     "FracQFT-Sandwich-a05", "FracQFT-Only-Before-a05", "FracQFT-Only-After-a05",
+    "Hadamard-Before", "Hadamard-Sandwich",
+    "RandomEntangler-Before", "RandomEntangler-Sandwich",
+    "FFT-Sandwich", "FFT-Only-Before", "FFT-Only-After",
+    "TrueFracQFT-Sandwich-a05", "TrueFracQFT-Only-Before-a05",
+    "TrueFracQFT-Only-After-a05",
 ]
 ALL_METHODS_ORDERED = ["Standard"] + QFT_METHODS
 

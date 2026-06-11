@@ -68,12 +68,17 @@ def execute_single_run(spec: RunSpec) -> dict:
         term_list = HAMILTONIAN_BUILDERS[spec.model](spec.n_sites, **spec.ham_params)
         H = build_pl_hamiltonian(spec.n_sites, term_list)
 
-        n_params = count_params(spec.ansatz, spec.n_sites, spec.reps)
-        # Seed controls only initial parameters
-        init_params = np.random.default_rng(spec.seed).uniform(-np.pi, np.pi, n_params)
+        n_params = count_params(spec.ansatz, spec.n_sites, spec.reps, model=spec.model)
+        # Seed controls only initial parameters. HVA starts near its reference
+        # state by design (small angles); other ansaetze keep the legacy +-pi.
+        init_scale = 0.01 * np.pi if spec.ansatz == "HVA" else np.pi
+        init_params = np.random.default_rng(spec.seed).uniform(
+            -init_scale, init_scale, n_params
+        )
 
         circuit = build_qnode(
-            spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name
+            spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
+            model=spec.model,
         )
         opt = run_optimization(circuit, init_params, spec.optimizer, spec.max_iter)
 
@@ -108,7 +113,7 @@ def execute_single_run(spec: RunSpec) -> dict:
         }
 
     except Exception as exc:
-        n_params = count_params(spec.ansatz, spec.n_sites, spec.reps)
+        n_params = count_params(spec.ansatz, spec.n_sites, spec.reps, model=spec.model)
         return {
             "run_key": spec.run_key,
             "model": spec.model,
@@ -370,7 +375,9 @@ def run_experiment(
                         "ansatz": spec.ansatz, "method": spec.method,
                         "optimizer": spec.optimizer, "seed": spec.seed,
                         "reps": spec.reps, "max_iter": spec.max_iter,
-                        "n_params": count_params(spec.ansatz, spec.n_sites, spec.reps),
+                        "n_params": count_params(
+                            spec.ansatz, spec.n_sites, spec.reps, model=spec.model
+                        ),
                         "final_energy": float("nan"), "exact_energy": spec.exact_energy,
                         "abs_error": float("nan"), "rel_error_pct": float("nan"),
                         "n_steps": 0, "wall_time_s": 0.0,

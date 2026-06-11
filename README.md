@@ -7,16 +7,23 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 ## What's tested
 
 - **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3)
-- **5 chain sizes**: 4, 6, 8, 10, 12 qubits
-- **3 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes
+- **Chain sizes**: 4–12 qubits dense; up to **20 qubits** with sparse exact energies + `lightning.qubit`/`lightning.gpu`
+- **4 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
 - **3 optimizers**: COBYLA, SPSA, L-BFGS-B
-- **11 circuit methods**:
+- **21 circuit methods**:
   - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
   - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
-  - Fractional QFT^α (α=0.5): FracQFT-Sandwich-a05, FracQFT-Only-Before-a05, FracQFT-Only-After-a05
-- **5 random seeds** per configuration (statistics with mean ± std)
+  - Fractional QFT^α (α=0.5, gate-angle interpolation): FracQFT-Sandwich-a05, FracQFT-Only-Before-a05, FracQFT-Only-After-a05
+  - **Controls**: Hadamard-Before, Hadamard-Sandwich, RandomEntangler-Before, RandomEntangler-Sandwich
+  - **Fermionic Fourier transform** (DST-I Givens network): FFT-Sandwich, FFT-Only-Before, FFT-Only-After
+  - **True fractional QFT** (matrix power, ≤ 12 qubits): TrueFracQFT-Sandwich-a05, TrueFracQFT-Only-Before-a05, TrueFracQFT-Only-After-a05
+- **Seeds** per configuration (statistics with mean ± std)
 
-Up to 4,500 independent VQE runs per full sweep.
+The controls make the causal question falsifiable: `QFT|0…0⟩ = |+⟩^⊗n` *exactly*, so
+`Hadamard-Before` must tie `QFT-Only-Before` seed-for-seed; `RandomEntangler-*` asks
+whether any fixed entangling layer does the same job; the `FFT-*` methods are the
+physically correct momentum transform for the free-fermion chains (see
+[PAPERS.md](PAPERS.md) and [REFERENCE.md](REFERENCE.md)).
 
 ## Quick start
 
@@ -40,9 +47,10 @@ python plot_results.py --results results/full_benchmark.csv
 
 ```
 qft_vqe/                  Core library
-  hamiltonians.py         Pauli term builders + exact diagonalization for all 5 models
-  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes
-  circuits.py             QNode builder; wraps ansatz with QFT for each method
+  hamiltonians.py         Pauli term builders + exact diagonalization (dense ≤12q, sparse eigsh to 20q)
+  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HVA
+  circuits.py             QNode builder; method dispatch (QFT/AQFT/FracQFT/controls/FFT/TrueFracQFT)
+  transforms.py           Fermionic Fourier transform: DST-I Givens network (Jordan-Wigner)
   optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
   runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
   plotting.py             12 plot types: scaling, win-rate, distributions, tradeoffs, ...
@@ -52,12 +60,17 @@ configs/                  YAML experiment configs
   aqft_quick.yaml         330 runs, ~30 min — extended methods (AQFT, FracQFT)
   medium_benchmark.yaml   720 runs, ~30-60 min
   full_benchmark.yaml     ~4500 runs, several hours
+  controls.yaml           controls + HVA + FFT + TrueFracQFT causal-attribution sweep
 
 run_experiment.py         CLI entry point for running experiments
 plot_results.py           CLI entry point for generating plots
+run.sh / run_gpu.sh       SLURM single-node scripts (Palmetto): CPU 192-core / A100
+environment.yml           Conda env (qft-vqe) for the cluster
 
 REFERENCE.md              Theoretical motivation, literature, predictions
+PAPERS.md                 Source-verified literature collection (2016–2026)
 PERFORMANCE.md            Device/parallelism notes (default.qubit vs lightning.qubit)
+CHANGELOG.md              Change audit trail
 ```
 
 ## Key features
@@ -82,11 +95,25 @@ Mean relative error (%) by method × model, averaged over all sizes/ansatze/opti
 | QFT-Only-After | 15.49 | 29.27 | 24.99 | 27.17 | 28.18 |
 
 - **QFT-Only-Before** beats Standard on 53% of matched configurations
+  - ⚠️ **Interpretation caveat:** `QFT|0…0⟩ = |+⟩^⊗n` exactly, so QFT-Only-Before is
+    gate-for-gate a single Hadamard layer — this number measures the value of |+⟩^n
+    *initialization*, not Fourier structure. The `Hadamard-Before` control now in the
+    method set tests this directly (it must tie QFT-Only-Before per seed).
 - **QFT-Sandwich** wins TightBinding (free fermions → diagonal in momentum basis)
 - **Standard** wins TransverseIsing(h=3) — paramagnetic phase breaks momentum structure
 - **L-BFGS-B + EfficientSU2_linear** is the best optimizer/ansatz combo
 
 ### Extended sweep with AQFT and Fractional QFT (4q + 6q, L-BFGS-B + EfficientSU2_linear)
+
+> ⚠️ **DEPRECATED — pending rerun.** The `fractional_qft(inverse=True)` used for these
+> tables was **not** the adjoint of the forward transform (it negated the angles but kept
+> the forward gate order; numerically ‖F_inv·F − I‖ ≈ 0.33–0.45 instead of ~1e-15). All
+> `FracQFT-Sandwich-a05` and `FracQFT-Only-After-a05` rows below were therefore computed
+> with a mislabeled unitary. The bug is fixed in `qft_vqe/circuits.py`; these rows stand
+> only as a historical record until the corrected rerun. Forward-only
+> `FracQFT-Only-Before-a05` rows are unaffected (and the 10× TransverseIsing claim is
+> additionally subject to the |+⟩^n-initialization caveat above, since
+> `FracQFT-Only-Before` on |0…0⟩ likewise prepares a product state).
 
 Mean rel error (%) — best per model, all methods compared:
 
@@ -111,7 +138,8 @@ Best per (model, n_sites):
 - **Fractional QFT^0.5 Only-Before** crushes TransverseIsing: 10× better than Standard, std collapses from 0.48 to 0.02
 - **Std error shrinks dramatically** with AQFT/Frac variants — much less seed-sensitive than full QFT
 
-See [REFERENCE.md](REFERENCE.md) for theory, `plots/full_benchmark/` and `plots/aqft_quick/` for visualizations.
+See [REFERENCE.md](REFERENCE.md) for theory, [PAPERS.md](PAPERS.md) for the verified
+literature collection, `plots/full_benchmark/` and `plots/aqft_quick/` for visualizations.
 
 ## Configuration
 
@@ -129,9 +157,9 @@ vqe:
   seeds: [0, 1, 2, 3, 4]
 
 models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3]
-ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes]
+ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HVA]
 optimizers: [COBYLA, SPSA, L_BFGS_B]
-methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]
+methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]   # any of the 21 (see configs/controls.yaml)
 chain_sizes: [4, 6, 8, 10, 12]
 
 hamiltonian_params:
@@ -152,6 +180,41 @@ python run_experiment.py \
   --hpc                                   # sequential mode for SLURM
   --dry-run                               # list jobs without running
 ```
+
+## HPC (Palmetto / SLURM) and scaling to 20 qubits
+
+One-time setup on the cluster:
+
+```bash
+module load anaconda3
+conda env create -f environment.yml          # creates env "qft-vqe"
+# A100 path only (CUDA 12+):
+source activate qft-vqe && pip install "pennylane-lightning[gpu]"
+```
+
+Submitting campaigns (every knob is an env-var override; see script headers):
+
+```bash
+sbatch run.sh                                              # full 21-method grid, 4-12q, 192-core node
+EXP_NAME=controls CONFIG_NAME=configs/controls.yaml sbatch run.sh
+EXP_NAME=scaling20 DEVICE=lightning.qubit CHAIN_SIZES="14 16 18 20" \
+    METHODS="Standard QFT-Sandwich QFT-Only-Before Hadamard-Before FFT-Sandwich" sbatch run.sh
+EXP_NAME=gpu20 CHAIN_SIZES="18 20" sbatch run_gpu.sh       # A100, sequential, recommended for 18-20q
+```
+
+Notes for large sizes:
+
+- **Exact energies** switch automatically from dense `eigvalsh` (≤ 12 qubits) to sparse
+  Lanczos `eigsh` above 12 — validated against the analytic TightBinding energy at 18q.
+  The dense path at 16q would need 68 GB; never raise `sparse_threshold` past ~14.
+- **TrueFracQFT-`*`** methods build a dense 2^n unitary and deliberately **raise above
+  12 qubits** — exclude them from `METHODS` for `CHAIN_SIZES > 12` (the scripts'
+  examples already do).
+- **Results isolation:** the SLURM scripts write to `results/$EXP_NAME/` so existing
+  CSVs and `results/convergence/` files are never overwritten. Resume after timeout or
+  preemption by resubmitting the **same** `EXP_NAME` — completed `run_key`s are skipped.
+- One A100 simulates one statevector at a time (`run_gpu.sh` uses `--hpc` sequential
+  mode); the 192-core CPU node is far faster for ≤ 12q sweeps.
 
 ## Output schema
 

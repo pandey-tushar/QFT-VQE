@@ -1,0 +1,82 @@
+# ============================================================
+# Controls + baselines: the causal-attribution experiment.
+#
+# What each method family is for:
+#   1. Hadamard-Before vs QFT-Only-Before: MUST tie per seed — QFT|0...0>
+#      equals |+>^n exactly, so any difference is statistical noise. This is
+#      the in-data check that the "QFT before" effect is initialization.
+#   2. RandomEntangler-*: does ANY fixed entangling layer help, or is the
+#      Fourier structure special?
+#   3. FFT-* (DST-I Givens network): the physically correct momentum
+#      transform for the free-fermion chains (TightBinding, XY) — the honest
+#      comparator for every qubit-QFT claim.
+#   4. HVA: the standard physics-motivated ansatz baseline
+#      (Wiersema et al., PRX Quantum 1, 020319 (2020)).
+#   5. TrueFracQFT-* vs FracQFT-*: true matrix power QFT^0.5 vs the
+#      gate-interpolated heuristic.
+#
+# Size: 21 methods x 5 models x 3 sizes x 4 ansatze x 3 optimizers x 10 seeds
+#       = 37,800 runs. Trim knobs if needed: seeds -> [0..4] halves it;
+#       drop SPSA -> x2/3; drop EfficientSU2_circular -> x3/4.
+# Run on Palmetto:  EXP_NAME=controls CONFIG_NAME=configs/controls.yaml sbatch run.sh
+# ============================================================
+
+experiment:
+  name: controls
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 400
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - XYModel
+  - XXZModel
+  - TransverseIsing_h3
+
+chain_sizes: [4, 6, 8]
+
+ansatze:
+  - EfficientSU2_linear
+  - EfficientSU2_circular
+  - RealAmplitudes
+  - HVA
+
+optimizers:
+  - COBYLA
+  - SPSA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+  - AQFT2-Sandwich
+  - AQFT3-Sandwich
+  - AQFT2-Only-Before
+  - AQFT2-Only-After
+  - FracQFT-Sandwich-a05
+  - FracQFT-Only-Before-a05
+  - FracQFT-Only-After-a05
+  - Hadamard-Before
+  - Hadamard-Sandwich
+  - RandomEntangler-Before
+  - RandomEntangler-Sandwich
+  - FFT-Sandwich
+  - FFT-Only-Before
+  - FFT-Only-After
+  - TrueFracQFT-Sandwich-a05
+  - TrueFracQFT-Only-Before-a05
+  - TrueFracQFT-Only-After-a05
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

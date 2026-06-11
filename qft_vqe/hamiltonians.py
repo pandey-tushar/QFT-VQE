@@ -96,7 +96,53 @@ def build_pl_hamiltonian(
     return qml.Hamiltonian(coeffs, ops)
 
 
-def exact_ground_state_energy(term_list: list[tuple[str, float]], n: int) -> float:
-    H = build_pl_hamiltonian(n, term_list)
-    mat = qml.matrix(H, wire_order=range(n))
-    return float(np.linalg.eigvalsh(mat)[0])
+def term_list_to_sparse(term_list: list[tuple[str, float]], n: int):
+    """Build the Hamiltonian as a scipy.sparse CSR matrix.
+
+    Each Pauli string contributes a Kronecker product of 2x2 sparse factors
+    (exactly 2^n nonzeros per term), so the full matrix holds about
+    n_terms * 2^n nonzeros — at 20 qubits with ~60 terms that is ~1 GB
+    transiently, which is HPC-node territory; do not build 18-20q matrices
+    on a laptop. Wire order matches qml.matrix(H, wire_order=range(n)):
+    string position i = wire i, leftmost = most significant.
+    """
+    import scipy.sparse as sp
+
+    paulis = {
+        "I": sp.identity(2, format="csr", dtype=complex),
+        "X": sp.csr_matrix(np.array([[0, 1], [1, 0]], dtype=complex)),
+        "Y": sp.csr_matrix(np.array([[0, -1j], [1j, 0]], dtype=complex)),
+        "Z": sp.csr_matrix(np.array([[1, 0], [0, -1]], dtype=complex)),
+    }
+    dim = 2**n
+    H_sp = sp.csr_matrix((dim, dim), dtype=complex)
+    for p_str, coeff in term_list:
+        op = sp.identity(1, format="csr", dtype=complex)
+        for ch in p_str:
+            op = sp.kron(op, paulis[ch], format="csr")
+        H_sp = H_sp + coeff * op
+    return H_sp.tocsr()
+
+
+def exact_ground_state_energy(
+    term_list: list[tuple[str, float]], n: int, sparse_threshold: int = 12
+) -> float:
+    """Exact ground-state energy via dense or sparse diagonalization.
+
+    Dense ``eigvalsh`` up to ``sparse_threshold`` qubits (the dense matrix
+    needs 16 * 4^n bytes — 68 GB at 16q, impossible); above that, sparse
+    Lanczos (``scipy.sparse.linalg.eigsh``, k=4, smallest-algebraic) — the
+    path used for the 14-20 qubit campaign sizes. The Pauli-sum matrix is
+    Hermitian by construction (real coefficients); eigsh raises
+    ArpackNoConvergence on failure rather than returning a wrong number.
+    """
+    if n <= sparse_threshold:
+        H = build_pl_hamiltonian(n, term_list)
+        mat = qml.matrix(H, wire_order=range(n))
+        return float(np.linalg.eigvalsh(mat)[0])
+
+    from scipy.sparse.linalg import eigsh
+
+    H_sp = term_list_to_sparse(term_list, n)
+    evals = eigsh(H_sp, k=4, which="SA", tol=1e-10, return_eigenvectors=False)
+    return float(np.min(evals))
