@@ -58,7 +58,9 @@ def main() -> None:
     if args.no_show:
         matplotlib.use("Agg")
 
-    from qft_vqe.plotting import load_results, save_all_plots, plot_convergence_curves
+    import pandas as pd
+
+    from qft_vqe.plotting import load_results, plot_convergence_curves, save_all_plots
 
     df = load_results(args.results)
     print(f"Loaded {len(df)} rows from {args.results}")
@@ -68,7 +70,16 @@ def main() -> None:
     print(f"Ansatze  : {sorted(df['ansatz'].unique())}")
     print(f"Max seeds: {df['n_seeds'].max()}")
 
-    save_all_plots(df, output_dir=args.output_dir, convergence_dir=args.convergence_dir)
+    # Sibling raw CSV (results/<exp>_raw.csv) enables the per-seed statistical
+    # figures (win-rate CIs, cost-fair convergence).
+    raw_path = args.results.with_name(args.results.stem + "_raw.csv")
+    df_raw = None
+    if raw_path.exists():
+        df_raw = pd.read_csv(raw_path)
+        print(f"Raw data : {len(df_raw)} runs from {raw_path}")
+
+    save_all_plots(df, output_dir=args.output_dir,
+                   convergence_dir=args.convergence_dir, df_raw=df_raw)
 
     # Extra convergence plot if model/n_sites specified
     if args.convergence_dir and (args.model or args.n_sites):

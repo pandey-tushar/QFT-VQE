@@ -1,6 +1,17 @@
 # QFT-VQE — Experiment Ideas
 
-*Last updated: May 17, 2026*
+*Last updated: May 17, 2026 — status notes added June 10, 2026*
+
+> **Status (2026-06):** several items below are now IMPLEMENTED:
+> Tier 1 #3 (PBC — `boundary: pbc` + `configs/pbc_vs_obc.yaml`),
+> Tier 2 #4 (TFIM h-sweep — `configs/tfim_h_sweep.yaml`),
+> "variational QFT" (trainable α — `FracQFT-Sandwich-train`),
+> the fermionic transform + Hadamard/random-entangler controls
+> (`FFT-*`, `Hadamard-*`, `RandomEntangler-*`), HVA baseline, and 14–16q
+> support. See CHANGELOG.md. Note the framing corrections in REFERENCE.md
+> (the qubit QFT is not the lattice momentum transform — predictions below
+> that assume "H' diagonal in momentum basis" apply to the `FFT-*` methods,
+> not the qubit-QFT methods).
 
 Working list of follow-up experiments to extend the existing 1D-Hamiltonian benchmark sweep. Goal: a stronger paper that doesn't just report a Standard-vs-QFT comparison on 5 vanilla 1D models, but characterises *when* QFT wrapping helps and why.
 

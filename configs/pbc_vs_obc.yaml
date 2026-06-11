@@ -1,0 +1,55 @@
+# ============================================================
+# PBC vs OBC comparison (finding F10): the translational-invariance hypothesis
+# behind QFT wrapping needs PERIODIC chains — OBC breaks it (the OBC
+# eigenbasis is standing waves / DST, not plane waves).
+#
+# This config runs the PBC variants; compare against an OBC twin run with
+# boundary: obc (or the existing benchmarks). Separate experiment names per
+# boundary until run_key v2 lands (run_key does not yet hash ham_params).
+# ============================================================
+
+experiment:
+  name: pbc_benchmark
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 400
+  eval_budget: 1000
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - XYModel
+  - XXZModel
+  - TransverseIsing
+
+# All five models verified non-degenerate at these sizes under PBC
+# (smallest gap: TB n=8, 0.398). The runner's degeneracy guard re-checks at
+# startup and aborts loudly if a future parameter change introduces one.
+chain_sizes: [4, 6, 8]
+
+ansatze:
+  - EfficientSU2_circular   # circular entanglement matches the ring geometry
+  - HVA
+
+optimizers:
+  - COBYLA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - Hadamard-Before
+  - FFT-Sandwich
+  - FracQFT-Only-Before-a05
+
+hamiltonian_params:
+  TightBinding:    {t: 1.0, boundary: pbc}
+  HeisenbergXXX:   {J: 1.0, boundary: pbc}
+  XYModel:         {J: 1.0, boundary: pbc}
+  XXZModel:        {Jxy: 1.0, Jz: 0.5, boundary: pbc}
+  TransverseIsing: {J: 1.0, h: 3.0, boundary: pbc}

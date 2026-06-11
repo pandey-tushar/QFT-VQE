@@ -1,0 +1,74 @@
+# ============================================================
+# Controls pilot: the causal-attribution experiment (findings F2, F3, F7).
+#
+# Questions this run answers:
+#   1. Hadamard-Before vs QFT-Only-Before: MUST be identical per seed
+#      (the F2 identity) — an in-data falsification check.
+#   2. RandomEntangler vs QFT layers: does ANY fixed entangling layer help,
+#      or is the Fourier structure special?
+#   3. FFT-* (correct fermionic momentum transform) vs qubit-QFT methods on
+#      free-fermion models: the physics-grounded comparator.
+#   4. HVA baseline: the standard physics-motivated ansatz the literature
+#      compares against (Wiersema et al., PRX Quantum 1, 020319).
+#   5. TrueFracQFT vs gate-interpolated FracQFT: does the matrix power
+#      behave differently from the heuristic interpolation?
+# ============================================================
+
+experiment:
+  name: controls_pilot
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 400
+  eval_budget: 1000
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - XYModel
+  - XXZModel
+  - TransverseIsing
+
+chain_sizes: [4, 6, 8]
+
+ansatze:
+  - EfficientSU2_linear
+  - RealAmplitudes
+  - HVA
+
+optimizers:
+  - COBYLA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+  - Hadamard-Before
+  - Hadamard-Sandwich
+  - RandomEntangler-Before
+  - RandomEntangler-Sandwich
+  - FFT-Sandwich
+  - FFT-Only-Before
+  - FFT-Only-After
+  - FracQFT-Sandwich-a05
+  - FracQFT-Only-Before-a05
+  - FracQFT-Only-After-a05
+  - TrueFracQFT-Sandwich-a05
+  - TrueFracQFT-Only-Before-a05
+  - TrueFracQFT-Only-After-a05
+  - FracQFT-Sandwich-train
+
+controls:
+  entangler_seed: 1234
+
+hamiltonian_params:
+  TightBinding:    {t: 1.0}
+  HeisenbergXXX:   {J: 1.0}
+  XYModel:         {J: 1.0}
+  XXZModel:        {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing: {J: 1.0, h: 3.0}

@@ -1,5 +1,14 @@
 # Performance Notes
 
+> **Update (2026-06):** L-BFGS-B now uses analytic adjoint gradients instead
+> of scipy finite differences — at a fixed 300-evaluation budget this changed
+> an 8q Heisenberg run from 70% to 5.8% relative error (see CHANGELOG Phase 2).
+> Optimizer cost is now governed by `vqe.eval_budget` (objective evaluations),
+> not iteration counts; per-run `n_circuit_evals`/`n_grad_evals` are recorded.
+> Exact ground states are disk-cached (`results/exact_cache.json`), and 14–16q
+> references use sparse Lanczos automatically. Timing tables below predate
+> these changes; the device guidance still holds.
+
 ## Device Choice
 
 | Device | Best for | Avoid when |

@@ -1,168 +1,165 @@
 # QFT-VQE
 
-Benchmarking the **QFT-Sandwich** circuit structure (QFT → Ansatz → QFT†) and its variants against the standard Variational Quantum Eigensolver (VQE) baseline on 1D lattice Hamiltonians.
+Benchmarking **QFT-wrapped circuit structures** (QFT → Ansatz → QFT† and variants) against the standard Variational Quantum Eigensolver (VQE) baseline on 1D lattice Hamiltonians — with the controls, physics baselines, and statistical inference needed to attribute any improvement to its actual cause.
 
 The question: **does wrapping a parameterized ansatz with the Quantum Fourier Transform improve ground-state approximation for translationally invariant lattice models?**
 
+> **Two exact facts shape how results here must be read** (both pinned by unit tests):
+>
+> 1. **`QFT|0…0⟩ = |+⟩⊗ⁿ` exactly** — every controlled phase in the QFT fires on a control qubit still in `|0⟩`. So **QFT-Only-Before is gate-for-gate identical to a single Hadamard layer**: it tests the initial state `|+⟩ⁿ` vs `|0⟩ⁿ`, not Fourier structure (test: `test_qft_only_before_equals_hadamard_layer`; control method: `Hadamard-Before`).
+> 2. The qubit QFT (a DFT on the 2ⁿ-dimensional Hilbert space) is **not** the transform that diagonalizes free-fermion chains — that is the **fermionic** Fourier transform / single-particle basis rotation (a DFT on the n modes), provided here as the `FFT-*` methods. See [REFERENCE.md](REFERENCE.md).
+
 ## What's tested
 
-- **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3)
-- **5 chain sizes**: 4, 6, 8, 10, 12 qubits
-- **3 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes
-- **3 optimizers**: COBYLA, SPSA, L-BFGS-B
-- **11 circuit methods**:
-  - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
-  - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
-  - Fractional QFT^α (α=0.5): FracQFT-Sandwich-a05, FracQFT-Only-Before-a05, FracQFT-Only-After-a05
-- **5 random seeds** per configuration (statistics with mean ± std)
-
-Up to 4,500 independent VQE runs per full sweep.
+- **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h is a parameter; `TransverseIsing_h3` kept as a deprecated alias) — each with `boundary: obc | pbc`
+- **Chain sizes**: 4–12 qubits dense; 14–16 via sparse Lanczos references + `lightning.qubit`
+- **4 ansätze**: EfficientSU2 (linear/circular), RealAmplitudes, **HVA** (Hamiltonian Variational Ansatz with physical reference states — the standard literature baseline)
+- **3 optimizers**: COBYLA, SPSA (Spall gain schedules, per-run seeding), L-BFGS-B (**analytic adjoint gradients**) — compared at a **fixed objective-evaluation budget** (`eval_budget`), not iteration counts
+- **22 circuit methods** in 5 families:
+  - Baseline: `Standard`, `QFT-Sandwich`, `QFT-Only-Before`, `QFT-Only-After`
+  - **Controls**: `Hadamard-Before` (provably ≡ QFT-Only-Before), `Hadamard-Sandwich`, `RandomEntangler-Before/-Sandwich` (fixed random Clifford layer — "does *any* entangler help?")
+  - AQFT (Coppersmith-truncated): `AQFT2/3-Sandwich`, `AQFT2-Only-Before/After`
+  - Fractional: `FracQFT-*-a05` (gate-angle interpolation — *not* a matrix power), `TrueFracQFT-*-a05` (the genuine matrix power QFT^α, ≤12q), `FracQFT-Sandwich-train` (**trainable α**)
+  - **Fermionic transform**: `FFT-Sandwich/-Only-Before/-Only-After` — the physically-correct momentum basis change (DST-I eigenbasis for OBC, ring eigenbasis for PBC), implemented as an in-house Givens network
+- **10 seeds** per configuration; statistics are **median/IQR + paired Wilcoxon tests, Wilson win-rate CIs, Holm correction** (`analyze_results.py`)
 
 ## Quick start
 
 ```bash
-# 1. Set up environment
-python -m venv .venv
-source .venv/Scripts/activate    # Linux/Mac: source .venv/bin/activate
-pip install -r requirements.txt
+# 1. Environment (conda; one env per project)
+conda env create -f environment.yml
+conda activate qft-vqe
+#    — or a plain venv:  python -m venv .venv && source .venv/bin/activate
+#                        pip install -r requirements.txt
 
-# 2. Smoke test (~3 min)
+# 2. Validate the physics + pipeline (320+ tests)
+pytest tests/ -v -m "not slow"     # ~2 min; drop -m for the full suite
+
+# 3. Smoke experiment (~1 min on a laptop)
 python run_experiment.py --config configs/quick_test.yaml
 
-# 3. Full benchmark (several hours)
-python run_experiment.py --config configs/full_benchmark.yaml
-
-# 4. Generate plots
-python plot_results.py --results results/full_benchmark.csv
+# 4. Statistics + plots
+python analyze_results.py --raw results/quick_test_raw.csv
+python plot_results.py --results results/quick_test.csv --no-show
 ```
+
+## Running on Palmetto 2 (Clemson)
+
+```bash
+# one-time env setup on a login node
+module load anaconda3
+conda env create -f environment.yml
+
+# validate the env, then launch (batch jobs auto-route to the work1 partition)
+sbatch run_tests.sh
+EXP_NAME=controls_v1 CONFIG_NAME=configs/controls_pilot.yaml sbatch run.sh
+EXP_NAME=full_v2 sbatch run.sh                                   # full 22-method sweep
+EXP_NAME=scaling16 DEVICE=lightning.qubit CHAIN_SIZES="14 16" sbatch run.sh
+```
+
+Every knob in [run.sh](run.sh) is an env var (`EXP_NAME`, `CONFIG_NAME`, `DEVICE`, `MODELS`, `CHAIN_SIZES`, `METHODS`, `SEEDS`, `EVAL_BUDGET`, `BOUNDARY`, `TI_H`, …). **Resume after a timeout or preemption by resubmitting the same `EXP_NAME`** — completed `run_key`s are skipped, and Palmetto's automatic requeue of preempted batch jobs composes with this. Don't run two jobs with the same `EXP_NAME` simultaneously (one writer per experiment). `run_gpu.sh` is the `lightning.gpu` (A100) variant — only worthwhile at ~18+ qubits.
 
 ## Project structure
 
 ```
 qft_vqe/                  Core library
-  hamiltonians.py         Pauli term builders + exact diagonalization for all 5 models
-  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes
-  circuits.py             QNode builder; wraps ansatz with QFT for each method
-  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
-  runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
-  plotting.py             12 plot types: scaling, win-rate, distributions, tradeoffs, ...
+  hamiltonians.py         Pauli term builders (OBC/PBC), dense + sparse exact diagonalization
+  ansatze.py              EfficientSU2, RealAmplitudes, HVA (AnsatzSpec API, reference states)
+  circuits.py             Method registry (22 methods), QFT/AQFT/FracQFT layers, Givens network
+  transforms.py           DST-I / ring eigenbases, adjacent-Givens decomposition, true QFT^α
+  optimizers.py           COBYLA / SPSA (Spall) / L-BFGS-B with exact evaluation accounting
+  runner.py               Batch runner: resume, exact-state cache, fidelity, repro metadata
+  analysis.py             Paired Wilcoxon, Wilson CIs, Holm correction, bootstrap CIs
+  plotting.py             16 figure families (median/IQR, fidelity, Pareto, win-rate CIs, ...)
 
-configs/                  YAML experiment configs
-  quick_test.yaml         320 runs, ~3 min
-  aqft_quick.yaml         330 runs, ~30 min — extended methods (AQFT, FracQFT)
-  medium_benchmark.yaml   720 runs, ~30-60 min
-  full_benchmark.yaml     ~4500 runs, several hours
+configs/                  YAML experiment configs (controls_pilot, tfim_h_sweep, pbc_vs_obc, ...)
+tests/                    320+ tests: analytic physics targets, regressions, statistics
+run_experiment.py         CLI: run experiments        analyze_results.py  CLI: statistics
+plot_results.py           CLI: figures                run.sh / run_gpu.sh / run_tests.sh  SLURM
 
-run_experiment.py         CLI entry point for running experiments
-plot_results.py           CLI entry point for generating plots
-
-REFERENCE.md              Theoretical motivation, literature, predictions
-PERFORMANCE.md            Device/parallelism notes (default.qubit vs lightning.qubit)
+CHANGELOG.md              Audit trail of every change (what + why, by review finding F1-F10)
+docs/PLAN_STATUS.md       Phase status + decision log
+REFERENCE.md              Theory, conventions, literature
 ```
 
 ## Key features
 
-- **Resumable**: writes raw CSV every 5 jobs; on restart, skips already-completed runs by `run_key`
-- **Per-seed statistics**: one row per (model, n_sites, ansatz, method, optimizer) with JSON arrays for per-seed values plus mean/std/min/max columns
-- **Parallel execution**: `ProcessPoolExecutor` for safety with all PennyLane backends
-- **HPC mode**: `--hpc` flag for sequential execution inside SLURM array jobs
-- **Reproducible**: random seeds control initial parameters; SPSA seed is fixed independently for reproducible perturbations
+- **Validated physics**: every Hamiltonian checked against analytic free-fermion results (TightBinding OBC `E = Σ_{ε<0} −2t cos(kπ/(n+1))`, TFIM Lieb–Schultz–Mattis, Bethe-type small-n values); QFT pinned to the DFT matrix; all transform families verified unitary with exact adjoints; degenerate ground states rejected loudly at startup
+- **Cost-fair comparisons**: a single `eval_budget` caps objective evaluations for every optimizer; per-run `n_circuit_evals`, `n_grad_evals`, decomposed `circuit_depth` and `n_2q_gates` are recorded (the QFT adds O(n²) two-qubit gates that iteration counts hide)
+- **Free fidelity**: statevector simulation records ground-state fidelity `|⟨ψ_exact|ψ⟩|²` per run, plus per-site and gap-normalized energy errors
+- **Resumable + reproducible**: `run_key` encodes model/size/ansatz/optimizer/method/reps/budget/Hamiltonian-hash/seed; exact ground states disk-cached; every run carries the git `code_version` and device; a metadata blob (versions, hostname, SLURM job id) is written per invocation
+- **Honest statistics**: `analyze_results.py` reports paired win rates with Wilson CIs and Holm-corrected Wilcoxon p-values — not bare percentages
 
-## Headline results
+## Results status
 
-### Baseline 4-method full sweep (3,769 runs, all sizes 4–10q, full grid)
+**The pre-2026-06 result tables that previously lived here are deprecated.** Two issues required it (full detail in [CHANGELOG.md](CHANGELOG.md) and `docs/PLAN_STATUS.md`):
 
-Mean relative error (%) by method × model, averaged over all sizes/ansatze/optimizers/seeds:
+1. **F1 — implementation bug:** `FracQFT-*` inverse circuits were not the adjoint of the forward circuits (`‖F_inv·F − I‖ ≈ 0.45` at α=0.5). All pre-fix `FracQFT-Sandwich-a05` / `FracQFT-Only-After-a05` numbers (including the "42% better on Heisenberg" claim) used a mislabeled unitary. Fixed; affected cells must be rerun.
+2. **F2/F5 — reinterpretation + statistics:** re-analysis of the 3,769-run legacy sweep with proper paired statistics gives, vs Standard on relative error:
 
-| Method | TightBinding | HeisenbergXXX | XYModel | XXZModel | TransverseIsing_h3 |
-|---|---|---|---|---|---|
-| Standard | 15.69 | 26.77 | 21.41 | 23.81 | **26.56** |
-| QFT-Sandwich | **14.77** | 29.75 | 23.34 | 27.09 | 27.86 |
-| QFT-Only-Before | 15.72 | **25.26** | **20.89** | **23.11** | 27.55 |
-| QFT-Only-After | 15.49 | 29.27 | 24.99 | 27.17 | 28.18 |
+   | Method | n pairs | Win rate (Wilson 95% CI) | Holm p | Verdict |
+   |---|---|---|---|---|
+   | QFT-Only-Before | 945 | 0.53 [0.50, 0.56] | 0.13 | **not significant** — and provably ≡ `|+⟩ⁿ` initialization |
+   | QFT-Sandwich | 940 | 0.41 [0.37, 0.44] | 7×10⁻⁹ | significantly **worse** |
+   | QFT-Only-After | 939 | 0.39 [0.35, 0.42] | 6×10⁻¹³ | significantly **worse** |
 
-- **QFT-Only-Before** beats Standard on 53% of matched configurations
-- **QFT-Sandwich** wins TightBinding (free fermions → diagonal in momentum basis)
-- **Standard** wins TransverseIsing(h=3) — paramagnetic phase breaks momentum structure
-- **L-BFGS-B + EfficientSU2_linear** is the best optimizer/ansatz combo
-
-### Extended sweep with AQFT and Fractional QFT (4q + 6q, L-BFGS-B + EfficientSU2_linear)
-
-Mean rel error (%) — best per model, all methods compared:
-
-| Model | Standard | Best new method | Mean err | vs Standard |
-|---|---|---|---|---|
-| HeisenbergXXX | 7.03 | **FracQFT-Only-After-a0.5** | **4.09** | 42% better |
-| TightBinding | 3.18 | **AQFT2-Only-After** | **2.41** | 24% better |
-| TransverseIsing_h3 | 0.34 | **FracQFT-Only-Before-a0.5** | **0.035** | **10× better** |
-
-Best per (model, n_sites):
-
-| Model | n | Winner | Mean err (%) | Std |
-|---|---|---|---|---|
-| TightBinding | 4 | AQFT2-Only-After | 0.90 | 0.10 |
-| TightBinding | 6 | AQFT2-Only-After | 3.91 | 0.93 |
-| HeisenbergXXX | 4 | QFT-Sandwich | 1.83 | 1.12 |
-| HeisenbergXXX | 6 | FracQFT-Only-After-a0.5 | 5.32 | 1.69 |
-| TransverseIsing_h3 | 4 | **AQFT2-Only-Before** | **0.004** | 0.003 |
-| TransverseIsing_h3 | 6 | **FracQFT-Only-Before-a0.5** | **0.05** | 0.02 |
-
-- **AQFT2 (Coppersmith-truncated)** wins TightBinding — confirms theory: free-fermion problems don't need high-frequency phases
-- **Fractional QFT^0.5 Only-Before** crushes TransverseIsing: 10× better than Standard, std collapses from 0.48 to 0.02
-- **Std error shrinks dramatically** with AQFT/Frac variants — much less seed-sensitive than full QFT
-
-See [REFERENCE.md](REFERENCE.md) for theory, `plots/full_benchmark/` and `plots/aqft_quick/` for visualizations.
+   The honest summary of the legacy data: *textbook QFT wrapping is neutral-to-harmful on these models.* Whether the AQFT/FracQFT improvements survive the F1 fix, and how they compare against the Hadamard/random-entangler controls, the HVA baseline, and the physically-correct `FFT-*` transform, is exactly what the post-fix campaign (`configs/controls_pilot.yaml` → full sweep) answers.
 
 ## Configuration
 
-YAML configs look like:
-
 ```yaml
 experiment:
-  name: full_benchmark
+  name: my_experiment            # results/<name>.csv; use a fresh name after code upgrades
 
-device: default.qubit          # or lightning.qubit (16+ qubits)
+device: default.qubit            # lightning.qubit at 14q+; lightning.gpu at ~18q+
 
 vqe:
-  reps: 2                      # ansatz layer repetitions
-  max_iter: 400
-  seeds: [0, 1, 2, 3, 4]
+  reps: 2
+  max_iter: 400                  # legacy cap, used only without eval_budget
+  eval_budget: 1000              # objective-eval cap — the cost-fair knob
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3]
-ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes]
+models:     [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing]
+ansatze:    [EfficientSU2_linear, RealAmplitudes, HVA]
 optimizers: [COBYLA, SPSA, L_BFGS_B]
-methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]
+methods:    [Standard, QFT-Sandwich, Hadamard-Before, FFT-Sandwich]   # any of the 22
 chain_sizes: [4, 6, 8, 10, 12]
 
+controls:
+  entangler_seed: 1234           # fixed RandomEntangler circuit per (seed, n)
+
+optimizer_params:                # optional hyperparameter overrides
+  SPSA: {a: 0.2, c: 0.1}
+
 hamiltonian_params:
-  TightBinding:       {t: 1.0}
-  HeisenbergXXX:      {J: 1.0}
-  XYModel:            {J: 1.0}
-  XXZModel:           {Jxy: 1.0, Jz: 0.5}
-  TransverseIsing_h3: {J: 1.0, h: 3.0}
-```
-
-## Command-line options
-
-```
-python run_experiment.py \
-  --config configs/full_benchmark.yaml \  # YAML config
-  --results-dir results \                 # where to write raw + summary CSVs
-  --n-workers 8 \                         # parallel worker count (-1 = cpu_count - 1)
-  --hpc                                   # sequential mode for SLURM
-  --dry-run                               # list jobs without running
+  TightBinding:    {t: 1.0, boundary: obc}
+  HeisenbergXXX:   {J: 1.0, boundary: obc}
+  XYModel:         {J: 1.0, boundary: obc}
+  XXZModel:        {Jxy: 1.0, Jz: 0.5, boundary: obc}
+  TransverseIsing: {J: 1.0, h: 3.0, boundary: obc}    # sweep h with configs/tfim_h_sweep.yaml
 ```
 
 ## Output schema
 
-**Raw CSV** (`results/{exp}_raw.csv`): one row per (model, n_sites, ansatz, method, optimizer, seed)
-- `run_key`, `final_energy`, `exact_energy`, `rel_error_pct`, `wall_time_s`, `success`, ...
+**Raw CSV** (`results/<exp>_raw.csv`) — one row per run:
+`run_key, model, n_sites, ansatz, method, optimizer, seed, reps, max_iter, n_params, final_energy, exact_energy, abs_error, rel_error_pct, best_energy, abs_error_best, fidelity, infidelity, gap, gap_normalized_error, abs_error_per_site, circuit_depth, n_2q_gates, n_circuit_evals, n_grad_evals, final_alpha, n_steps, wall_time_s, success, error_msg, pennylane_version, device_name, code_version`
 
-**Summary CSV** (`results/{exp}.csv`): one row per config (5 seeds aggregated)
-- per-seed arrays (JSON): `seeds`, `rel_errors_pct`, `abs_errors`, `final_energies`, `wall_times_s`
-- aggregates: `mean_rel_error`, `std_rel_error`, `min_rel_error`, `max_rel_error`, `mean_wall_time_s`
+**Summary CSV** (`results/<exp>.csv`) — one row per config: per-seed JSON arrays plus `mean/std/median/iqr_rel_error`, `mean_fidelity`, `median_infidelity`, `mean_n_circuit_evals`, `circuit_depth`, `n_2q_gates`, …
 
-**Plots** (`plots/{exp}/`): 12 PNG+PDF visualizations including scaling, win-rate heatmaps, error distributions, speed-vs-accuracy tradeoff, and convergence curves.
+**Stats CSV** (`results/<exp>_stats.csv`, from `analyze_results.py`) — per method vs baseline: win rate + Wilson CI, Wilcoxon p (raw + Holm), median log₁₀ error ratio + bootstrap CI.
+
+**Convergence** (`results/convergence/<run_key>.json`): `{"energies": [...], "eval_indices": [...]}` — energy-vs-cost curves (legacy plain-list files still readable).
+
+## Git policy for results
+
+Only **summary CSVs** are tracked. Raw CSVs, convergence traces, caches, plots, and SLURM logs are regenerable cluster output and are gitignored. To untrack the legacy committed files (run these yourself; `--cached` keeps them on disk):
+
+```bash
+git rm -r --cached results/convergence plots
+git rm --cached results/*_raw.csv
+```
+
+Archive paper-final datasets via a GitHub release or Zenodo at submission time.
 
 ## License
 

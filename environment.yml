@@ -1,0 +1,14 @@
+# Conda environment for QFT-VQE (one env per project).
+# Palmetto setup:
+#   module load anaconda3
+#   conda env create -f environment.yml
+#   conda activate qft-vqe
+#   python -m pytest tests/ -v -m "not slow"   # or: sbatch run_tests.sh
+name: qft-vqe
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements.txt

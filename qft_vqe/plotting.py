@@ -1,20 +1,54 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
-from typing import Optional
 
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
-import numpy as np
-import pandas as pd
-import seaborn as sns
+import matplotlib
+
+# Headless guard (F9): on display-less Linux (SLURM nodes) force the Agg
+# backend BEFORE pyplot is imported, otherwise figure creation can hang.
+if sys.platform == "linux" and not os.environ.get("DISPLAY"):
+    matplotlib.use("Agg")
 
 # ---------------------------------------------------------------------------
 # Style constants
 # ---------------------------------------------------------------------------
+import colorsys
+import hashlib
 
-METHOD_COLORS = {
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+_MARKER_CYCLE = "osv^<>DPpXhd*H8"
+
+
+def _hash_style(method: str) -> tuple[str, str]:
+    """Deterministic (color, marker) for method names without a curated style."""
+    digest = hashlib.md5(method.encode()).digest()
+    hue = digest[0] / 255.0
+    r, g, b = colorsys.hsv_to_rgb(hue, 0.65, 0.75)
+    color = f"#{int(r * 255):02x}{int(g * 255):02x}{int(b * 255):02x}"
+    marker = _MARKER_CYCLE[digest[1] % len(_MARKER_CYCLE)]
+    return color, marker
+
+
+class _ColorDict(dict):
+    """Curated colors with a deterministic fallback (no KeyError for new methods)."""
+
+    def __missing__(self, method: str) -> str:
+        return _hash_style(method)[0]
+
+
+class _MarkerDict(dict):
+    def __missing__(self, method: str) -> str:
+        return _hash_style(method)[1]
+
+
+METHOD_COLORS = _ColorDict({
     "Standard":                "#3498db",
     "QFT-Sandwich":            "#e74c3c",
     "QFT-Only-Before":         "#2ecc71",
@@ -28,8 +62,22 @@ METHOD_COLORS = {
     "FracQFT-Sandwich-a05":    "#1abc9c",
     "FracQFT-Only-Before-a05": "#16a085",
     "FracQFT-Only-After-a05":  "#0e6655",
-}
-METHOD_MARKERS = {
+    # Controls — greys
+    "Hadamard-Before":         "#7f8c8d",
+    "Hadamard-Sandwich":       "#95a5a6",
+    "RandomEntangler-Before":  "#34495e",
+    "RandomEntangler-Sandwich": "#2c3e50",
+    # Fermionic transforms — oranges/browns
+    "FFT-Sandwich":            "#d35400",
+    "FFT-Only-Before":         "#e67e22",
+    "FFT-Only-After":          "#a04000",
+    # True fractional QFT — pinks
+    "TrueFracQFT-Sandwich-a05":    "#c0392b",
+    "TrueFracQFT-Only-Before-a05": "#e91e63",
+    "TrueFracQFT-Only-After-a05":  "#ad1457",
+    "FracQFT-Sandwich-train":  "#27ae60",
+})
+METHOD_MARKERS = _MarkerDict({
     "Standard":                "o",
     "QFT-Sandwich":            "s",
     "QFT-Only-Before":         "^",
@@ -41,13 +89,30 @@ METHOD_MARKERS = {
     "FracQFT-Sandwich-a05":    "h",
     "FracQFT-Only-Before-a05": ">",
     "FracQFT-Only-After-a05":  "X",
-}
+})
 QFT_METHODS = [
     "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After",
     "AQFT2-Sandwich", "AQFT3-Sandwich", "AQFT2-Only-Before", "AQFT2-Only-After",
     "FracQFT-Sandwich-a05", "FracQFT-Only-Before-a05", "FracQFT-Only-After-a05",
 ]
 ALL_METHODS_ORDERED = ["Standard"] + QFT_METHODS
+
+
+def method_style(method: str) -> tuple[str, str]:
+    """(color, marker) for any method name — curated if known, deterministic otherwise."""
+    return METHOD_COLORS[method], METHOD_MARKERS[method]
+
+
+def ordered_methods(present) -> list[str]:
+    """Order methods for plotting: Standard first, curated order next, new ones last.
+
+    Replaces ``[m for m in ALL_METHODS_ORDERED if m in present]``, which
+    silently DROPPED any method not in the hardcoded list.
+    """
+    present = list(dict.fromkeys(present))
+    known = [m for m in ALL_METHODS_ORDERED if m in present]
+    extra = sorted(m for m in present if m not in ALL_METHODS_ORDERED)
+    return known + extra
 
 sns.set_theme(style="whitegrid", font_scale=1.1)
 
@@ -88,12 +153,40 @@ def expand_to_per_seed(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _save(fig: plt.Figure, output_dir: Optional[Path], name: str) -> None:
+def _save(fig: plt.Figure, output_dir: Path | None, name: str) -> None:
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
         fig.savefig(output_dir / f"{name}.png", dpi=150, bbox_inches="tight")
         fig.savefig(output_dir / f"{name}.pdf", bbox_inches="tight")
     plt.close(fig)
+
+
+def _load_curve(path: Path) -> tuple[list[float], list[int]]:
+    """Read a convergence JSON; supports both the legacy plain-list format and
+    the new {'energies': [...], 'eval_indices': [...]} format."""
+    with open(path) as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        energies = data["energies"]
+        evals = data.get("eval_indices") or list(range(1, len(energies) + 1))
+        return energies, evals
+    return data, list(range(1, len(data) + 1))
+
+
+def _find_convergence_files(
+    convergence_dir: Path, model: str, n_sites: int, ansatz: str,
+    optimizer: str, method: str, seed,
+) -> list[Path]:
+    """Locate convergence files by glob prefix/suffix instead of reconstructing
+    the exact run_key — robust to run_key format extensions (reps/budget/hash
+    segments added between method and seed)."""
+    pattern = f"{model}__{n_sites}q__{ansatz}__{optimizer}__{method}__*seed{seed}.json"
+    exact = convergence_dir / (
+        f"{model}__{n_sites}q__{ansatz}__{optimizer}__{method}__seed{seed}.json"
+    )
+    hits = [exact] if exact.exists() else []
+    hits += [p for p in convergence_dir.glob(pattern) if p != exact]
+    return hits
 
 
 # ---------------------------------------------------------------------------
@@ -102,25 +195,30 @@ def _save(fig: plt.Figure, output_dir: Optional[Path], name: str) -> None:
 
 def plot_scaling(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     chain_sizes = sorted(df["n_sites"].unique())
 
     fig, axes = plt.subplots(1, len(models), figsize=(5 * len(models), 5), sharey=False)
     if len(models) == 1:
         axes = [axes]
 
-    for ax, model in zip(axes, models):
+    # Median/IQR headline (heavy-tailed error distributions); falls back to
+    # mean/std for legacy summary CSVs without the median columns.
+    use_median = "median_rel_error" in df.columns
+    center_col = "median_rel_error" if use_median else "mean_rel_error"
+    spread_col = "iqr_rel_error" if use_median else "std_rel_error"
+
+    for ax, model in zip(axes, models, strict=False):
         sub = df[df["model"] == model]
         for method in methods:
             m_sub = sub[sub["method"] == method]
-            means = m_sub.groupby("n_sites")["mean_rel_error"].mean().reindex(chain_sizes)
-            stds = m_sub.groupby("n_sites")["std_rel_error"].mean().reindex(chain_sizes)
+            center = m_sub.groupby("n_sites")[center_col].median().reindex(chain_sizes)
+            spread = m_sub.groupby("n_sites")[spread_col].median().reindex(chain_sizes)
             ax.errorbar(
-                chain_sizes, means, yerr=stds,
+                chain_sizes, center, yerr=spread,
                 marker=METHOD_MARKERS[method],
                 color=METHOD_COLORS[method],
                 label=method, capsize=4, linewidth=1.8, markersize=7, alpha=0.9,
@@ -128,10 +226,12 @@ def plot_scaling(
         ax.set_title(model, fontweight="bold")
         ax.set_xlabel("Chain size (qubits)")
         ax.set_ylabel("Rel. error (%)")
+        ax.set_yscale("log")
         ax.legend(fontsize=8)
         ax.set_xticks(chain_sizes)
 
-    fig.suptitle("Error Scaling vs System Size  (mean ± std across seeds)",
+    stat_label = "median ± IQR" if use_median else "mean ± std"
+    fig.suptitle(f"Error Scaling vs System Size  ({stat_label} across seeds)",
                  fontweight="bold", y=1.02)
     plt.tight_layout()
     _save(fig, output_dir, "01_scaling")
@@ -144,17 +244,17 @@ def plot_scaling(
 
 def plot_win_rate_heatmap(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
     chain_sizes = sorted(df["n_sites"].unique())
-    std_df = df[df["method"] == "Standard"].set_index(["model", "n_sites", "ansatz", "optimizer"])
+    df[df["method"] == "Standard"].set_index(["model", "n_sites", "ansatz", "optimizer"])
 
     fig, axes = plt.subplots(1, len(QFT_METHODS), figsize=(7 * len(QFT_METHODS), 5))
     if len(QFT_METHODS) == 1:
         axes = [axes]
 
-    for ax, method in zip(axes, QFT_METHODS):
+    for ax, method in zip(axes, QFT_METHODS, strict=False):
         win_matrix = np.full((len(models), len(chain_sizes)), np.nan)
         for i, model in enumerate(models):
             for j, n in enumerate(chain_sizes):
@@ -201,11 +301,10 @@ def plot_win_rate_heatmap(
 
 def plot_optimizer_comparison(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     chain_sizes = sorted(df["n_sites"].unique())
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     optimizers = sorted(df["optimizer"].unique())
 
     fig, axes = plt.subplots(1, len(chain_sizes), figsize=(6 * len(chain_sizes), 5), sharey=False)
@@ -213,9 +312,9 @@ def plot_optimizer_comparison(
         axes = [axes]
 
     palette = sns.color_palette("Set2", len(optimizers))
-    opt_colors = dict(zip(optimizers, palette))
+    opt_colors = dict(zip(optimizers, palette, strict=False))
 
-    for ax, n in zip(axes, chain_sizes):
+    for ax, n in zip(axes, chain_sizes, strict=False):
         sub = df[df["n_sites"] == n]
         x = np.arange(len(methods))
         width = 0.8 / len(optimizers)
@@ -248,11 +347,10 @@ def plot_optimizer_comparison(
 
 def plot_error_distribution(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     df_seed = expand_to_per_seed(df)
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df_seed["method"].unique()]
+    methods = ordered_methods(df_seed["method"].unique())
     palette = {m: METHOD_COLORS[m] for m in methods}
 
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -278,7 +376,7 @@ def plot_error_distribution(
 
 def plot_improvement_scatter(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     fig, axes = plt.subplots(1, len(QFT_METHODS), figsize=(6 * len(QFT_METHODS), 5))
     if len(QFT_METHODS) == 1:
@@ -288,7 +386,7 @@ def plot_improvement_scatter(
         ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
     ].rename(columns={"mean_rel_error": "std_err"})
 
-    for ax, method in zip(axes, QFT_METHODS):
+    for ax, method in zip(axes, QFT_METHODS, strict=False):
         qft_df = df[df["method"] == method][
             ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
         ].rename(columns={"mean_rel_error": "qft_err"})
@@ -297,7 +395,7 @@ def plot_improvement_scatter(
         if merged.empty:
             continue
 
-        colors = [METHOD_COLORS.get(m, "grey") for m in
+        [METHOD_COLORS.get(m, "grey") for m in
                   [method] * len(merged)]
         max_val = max(merged["std_err"].max(), merged["qft_err"].max()) * 1.05
         ax.scatter(merged["std_err"], merged["qft_err"],
@@ -325,7 +423,7 @@ def plot_improvement_scatter(
 
 def plot_relative_improvement(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     std_df = df[df["method"] == "Standard"][
         ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
@@ -373,7 +471,7 @@ def plot_relative_improvement(
             color=METHOD_COLORS[method], alpha=0.85, capsize=4,
         )
         # Colour negative bars differently
-        for bar, val in zip(bars, means):
+        for bar, val in zip(bars, means, strict=False):
             if val is not None and not np.isnan(val) and val < 0:
                 bar.set_alpha(0.4)
 
@@ -397,10 +495,9 @@ def plot_relative_improvement(
 
 def plot_seed_variance(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     models = sorted(df["model"].unique())
 
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -433,9 +530,9 @@ def plot_seed_variance(
 
 def plot_method_model_heatmap(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
-    methods = [m for m in ALL_METHODS_ORDERED if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     models = sorted(df["model"].unique())
 
     pivot = df.groupby(["method", "model"])["mean_rel_error"].mean().unstack("model")
@@ -464,9 +561,9 @@ def plot_method_model_heatmap(
 def plot_convergence_curves(
     df: pd.DataFrame,
     convergence_dir: Path,
-    model_filter: Optional[str] = None,
-    n_sites_filter: Optional[int] = None,
-    output_dir: Optional[Path] = None,
+    model_filter: str | None = None,
+    n_sites_filter: int | None = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     """
     For each (ansatz, optimizer, method) group, plot mean ± std convergence.
@@ -478,8 +575,7 @@ def plot_convergence_curves(
     if n_sites_filter is not None:
         sub = sub[sub["n_sites"] == n_sites_filter]
 
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in sub["method"].unique()]
+    methods = ordered_methods(sub["method"].unique())
     ansatze = sorted(sub["ansatz"].unique())
     optimizers = sorted(sub["optimizer"].unique())
 
@@ -498,14 +594,11 @@ def plot_convergence_curves(
                     # Iterate seeds
                     seeds = row.get("seeds") or []
                     for seed in seeds:
-                        key = (
-                            f"{row['model']}__{row['n_sites']}q__{ansatz}"
-                            f"__{opt}__{method}__seed{seed}"
-                        )
-                        path = convergence_dir / f"{key}.json"
-                        if path.exists():
-                            with open(path) as f:
-                                curves.append(json.load(f))
+                        for path in _find_convergence_files(
+                            convergence_dir, row["model"], row["n_sites"],
+                            ansatz, opt, method, seed,
+                        ):
+                            curves.append(_load_curve(path)[0])
 
                 if not curves:
                     continue
@@ -554,18 +647,17 @@ def plot_convergence_curves(
 
 def plot_ansatz_scaling(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     ansatze = sorted(df["ansatz"].unique())
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     chain_sizes = sorted(df["n_sites"].unique())
 
     fig, axes = plt.subplots(1, len(ansatze), figsize=(5 * len(ansatze), 5), sharey=False)
     if len(ansatze) == 1:
         axes = [axes]
 
-    for ax, ansatz in zip(axes, ansatze):
+    for ax, ansatz in zip(axes, ansatze, strict=False):
         sub = df[df["ansatz"] == ansatz]
         for method in methods:
             m_sub = sub[sub["method"] == method]
@@ -594,7 +686,7 @@ def plot_ansatz_scaling(
 
 def plot_comparison_overview(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     """
     Grid of subplots (rows=models, cols=n_sites).
@@ -605,8 +697,7 @@ def plot_comparison_overview(
     chain_sizes = sorted(df["n_sites"].unique())
     ansatze = sorted(df["ansatz"].unique())
     optimizers = sorted(df["optimizer"].unique())
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
 
     configs = [(a, o) for a in ansatze for o in optimizers]
     config_labels = [f"{a}\n{o}" for a, o in configs]
@@ -681,18 +772,17 @@ def plot_comparison_overview(
 
 def plot_walltime_scaling(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
     chain_sizes = sorted(df["n_sites"].unique())
 
     fig, axes = plt.subplots(1, len(models), figsize=(5 * len(models), 5), sharey=False)
     if len(models) == 1:
         axes = [axes]
 
-    for ax, model in zip(axes, models):
+    for ax, model in zip(axes, models, strict=False):
         sub = df[df["model"] == model]
         for method in methods:
             m_sub = sub[sub["method"] == method]
@@ -724,10 +814,9 @@ def plot_walltime_scaling(
 
 def plot_speed_accuracy_tradeoff(
     df: pd.DataFrame,
-    output_dir: Optional[Path] = None,
+    output_dir: Path | None = None,
 ) -> plt.Figure:
-    methods = [m for m in ALL_METHODS_ORDERED
-               if m in df["method"].unique()]
+    methods = ordered_methods(df["method"].unique())
 
     fig, ax = plt.subplots(figsize=(9, 6))
     for method in methods:
@@ -754,10 +843,174 @@ def plot_speed_accuracy_tradeoff(
 # Master entry point
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Phase 4 figures: fidelity, cost-fair convergence, gate-cost Pareto, win-rate CI
+# ---------------------------------------------------------------------------
+
+def plot_fidelity_scaling(
+    df: pd.DataFrame,
+    output_dir: Path | None = None,
+) -> plt.Figure | None:
+    """Median ground-state INFIDELITY (1 - F) vs chain size, log scale."""
+    if "median_infidelity" not in df.columns:
+        return None
+    models = sorted(df["model"].unique())
+    methods = ordered_methods(df["method"].unique())
+    chain_sizes = sorted(df["n_sites"].unique())
+
+    fig, axes = plt.subplots(1, len(models), figsize=(5 * len(models), 5), sharey=True)
+    if len(models) == 1:
+        axes = [axes]
+    for ax, model in zip(axes, models, strict=False):
+        sub = df[df["model"] == model]
+        for method in methods:
+            m_sub = sub[sub["method"] == method]
+            vals = m_sub.groupby("n_sites")["median_infidelity"].median().reindex(chain_sizes)
+            ax.plot(chain_sizes, np.maximum(vals, 1e-16),
+                    marker=METHOD_MARKERS[method], color=METHOD_COLORS[method],
+                    label=method, linewidth=1.8, markersize=7, alpha=0.9)
+        ax.set_title(model, fontweight="bold")
+        ax.set_xlabel("Chain size (qubits)")
+        ax.set_ylabel("Median infidelity  1 - |<psi|gs>|^2")
+        ax.set_yscale("log")
+        ax.set_xticks(chain_sizes)
+        ax.legend(fontsize=8)
+    fig.suptitle("Ground-State Infidelity Scaling", fontweight="bold", y=1.02)
+    plt.tight_layout()
+    _save(fig, output_dir, "13_fidelity_scaling")
+    return fig
+
+
+def plot_error_vs_2q_gates(
+    df: pd.DataFrame,
+    output_dir: Path | None = None,
+) -> plt.Figure | None:
+    """Cost-fairness Pareto: median error vs two-qubit gate count per method."""
+    if "n_2q_gates" not in df.columns:
+        return None
+    center_col = "median_rel_error" if "median_rel_error" in df.columns else "mean_rel_error"
+    models = sorted(df["model"].unique())
+    fig, axes = plt.subplots(1, len(models), figsize=(5 * len(models), 5))
+    if len(models) == 1:
+        axes = [axes]
+    n_max = df["n_sites"].max()
+    for ax, model in zip(axes, models, strict=False):
+        sub = df[(df["model"] == model) & (df["n_sites"] == n_max)]
+        for method in ordered_methods(sub["method"].unique()):
+            m_sub = sub[sub["method"] == method]
+            if m_sub.empty:
+                continue
+            ax.scatter(m_sub["n_2q_gates"], np.maximum(m_sub[center_col], 1e-16),
+                       color=METHOD_COLORS[method], marker=METHOD_MARKERS[method],
+                       s=70, label=method, alpha=0.85)
+        ax.set_title(f"{model}  ({n_max}q)", fontweight="bold")
+        ax.set_xlabel("Two-qubit gates (decomposed circuit)")
+        ax.set_ylabel(f"{center_col} (%)")
+        ax.set_yscale("log")
+        ax.legend(fontsize=7)
+    fig.suptitle("Accuracy vs Circuit Cost (Pareto view)", fontweight="bold", y=1.02)
+    plt.tight_layout()
+    _save(fig, output_dir, "14_error_vs_2q_gates")
+    return fig
+
+
+def plot_win_rate_with_ci(
+    df_raw: pd.DataFrame,
+    output_dir: Path | None = None,
+    baseline: str = "Standard",
+    metric: str = "rel_error_pct",
+) -> plt.Figure | None:
+    """Win rate vs baseline with Wilson 95% CIs and Holm-corrected significance.
+
+    The statistically honest replacement for bare '53% win rate' claims (F5).
+    Requires the RAW per-seed CSV.
+    """
+    from .analysis import method_comparison_table
+
+    table = method_comparison_table(df_raw, baseline=baseline, metric=metric)
+    if table.empty:
+        return None
+    table = table.sort_values("win_rate", ascending=True)
+    fig, ax = plt.subplots(figsize=(8, 0.45 * len(table) + 2))
+    y = np.arange(len(table))
+    err_low = table["win_rate"] - table["win_ci_low"]
+    err_high = table["win_ci_high"] - table["win_rate"]
+    colors = [METHOD_COLORS[m] for m in table["method"]]
+    ax.barh(y, table["win_rate"], xerr=[err_low, err_high],
+            color=colors, alpha=0.85, capsize=3)
+    for i, (_, row) in enumerate(table.iterrows()):
+        marker = "*" if row["significant_5pct"] else ""
+        ax.text(row["win_ci_high"] + 0.01, i,
+                f"n={row['n_pairs']} p={row['p_holm']:.3f}{marker}",
+                va="center", fontsize=7)
+    ax.axvline(0.5, color="k", linestyle="--", linewidth=1, alpha=0.6)
+    ax.set_yticks(y)
+    ax.set_yticklabels(table["method"], fontsize=8)
+    ax.set_xlabel(f"Win rate vs {baseline} (Wilson 95% CI; * = Holm p < 0.05)")
+    ax.set_xlim(0, 1.05)
+    ax.set_title(f"Paired win rates on {metric}", fontweight="bold")
+    plt.tight_layout()
+    _save(fig, output_dir, "15_win_rate_ci")
+    return fig
+
+
+def plot_cost_fair_convergence(
+    df_raw: pd.DataFrame,
+    convergence_dir: Path,
+    model: str,
+    n_sites: int,
+    output_dir: Path | None = None,
+) -> plt.Figure | None:
+    """Best-so-far energy vs cumulative circuit evaluations (cost on the x axis).
+
+    Iteration-count convergence plots hide that one L-BFGS iteration costs an
+    eval + a gradient while one COBYLA iteration costs a single eval; plotting
+    against eval_indices makes optimizer comparisons cost-fair (F4/F6).
+    """
+    sub = df_raw[(df_raw["model"] == model) & (df_raw["n_sites"] == n_sites)]
+    if sub.empty:
+        return None
+    optimizers = sorted(sub["optimizer"].unique())
+    fig, axes = plt.subplots(1, len(optimizers), figsize=(5.5 * len(optimizers), 4.5),
+                             squeeze=False)
+    for c, opt in enumerate(optimizers):
+        ax = axes[0][c]
+        o_sub = sub[sub["optimizer"] == opt]
+        for method in ordered_methods(o_sub["method"].unique()):
+            m_sub = o_sub[o_sub["method"] == method]
+            curves = []
+            for _, row in m_sub.iterrows():
+                for path in _find_convergence_files(
+                    convergence_dir, model, n_sites, row["ansatz"],
+                    opt, method, row["seed"],
+                ):
+                    energies, evals = _load_curve(path)
+                    best = np.minimum.accumulate(np.asarray(energies, dtype=float))
+                    curves.append((np.asarray(evals), best))
+            if not curves:
+                continue
+            grid = np.arange(1, int(max(e[-1] for e, _ in curves)) + 1)
+            interp = np.vstack([
+                np.interp(grid, e, b, left=b[0], right=b[-1]) for e, b in curves
+            ])
+            med = np.median(interp, axis=0)
+            ax.plot(grid, med, color=METHOD_COLORS[method], label=method, linewidth=1.6)
+        ax.set_title(f"{model} {n_sites}q — {opt}", fontsize=9, fontweight="bold")
+        ax.set_xlabel("Cumulative circuit evaluations")
+        ax.set_ylabel("Best-so-far energy")
+        if c == 0:
+            ax.legend(fontsize=7)
+    fig.suptitle("Cost-Fair Convergence (median best-so-far)", fontweight="bold", y=1.02)
+    plt.tight_layout()
+    _save(fig, output_dir, f"16_cost_fair_convergence_{model}_{n_sites}q")
+    return fig
+
+
 def save_all_plots(
     df: pd.DataFrame,
     output_dir: Path,
-    convergence_dir: Optional[Path] = None,
+    convergence_dir: Path | None = None,
+    df_raw: pd.DataFrame | None = None,
 ) -> None:
     """Generate and save all plots. Call after loading results CSV."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -812,5 +1065,21 @@ def save_all_plots(
 
     plot_speed_accuracy_tradeoff(df, output_dir)
     print("  [12/12] speed-accuracy tradeoff done")
+
+    # Phase 4 figures (skipped automatically when columns/raw data are absent)
+    if plot_fidelity_scaling(df, output_dir) is not None:
+        print("  [13] fidelity scaling done")
+    if plot_error_vs_2q_gates(df, output_dir) is not None:
+        print("  [14] error-vs-gates Pareto done")
+    if df_raw is not None:
+        if plot_win_rate_with_ci(df_raw, output_dir) is not None:
+            print("  [15] win-rate with Wilson CIs done")
+        if convergence_dir is not None and convergence_dir.exists():
+            model = df_raw["model"].mode().iat[0]
+            n = int(df_raw[df_raw["model"] == model]["n_sites"].max())
+            if plot_cost_fair_convergence(
+                df_raw, convergence_dir, model, n, output_dir
+            ) is not None:
+                print("  [16] cost-fair convergence done")
 
     print(f"All plots saved to {output_dir}/")

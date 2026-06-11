@@ -1,0 +1,51 @@
+# ============================================================
+# TFIM transverse-field sweep across the quantum critical point (finding F10).
+#
+# h/J = 3 (the original benchmark) is deep in the paramagnetic phase where the
+# ground state is nearly the product |+>^n — close to trivial for any method
+# that initializes near |+>^n. The interesting physics is at and below the
+# critical point h/J = 1 (ferromagnetic phase: h < 1; critical: h = 1).
+#
+# NOTE: separate experiment names per h value (the run_key does not yet
+# disambiguate ham_params — see docs/PLAN_STATUS.md F9). Submit as:
+#   for H in 0.5 1.0 1.5 3.0; do EXP_NAME=tfim_h$H TI_H=$H sbatch run.sh; done
+# or edit `h:` below per run until run_key v2 lands.
+# ============================================================
+
+experiment:
+  name: tfim_h_sweep_h10   # <- rename per h value until run_key v2
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 400
+  eval_budget: 1000
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TransverseIsing
+
+chain_sizes: [4, 6, 8, 10]
+
+ansatze:
+  - EfficientSU2_linear
+  - RealAmplitudes
+  - HVA
+
+optimizers:
+  - COBYLA
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - Hadamard-Before
+  - Hadamard-Sandwich
+  - FracQFT-Only-Before-a05
+  - TrueFracQFT-Sandwich-a05
+  - FFT-Sandwich
+
+hamiltonian_params:
+  TransverseIsing: {J: 1.0, h: 1.0}   # sweep: 0.5, 1.0, 1.5, 3.0

@@ -4,3 +4,21 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 .claude/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Results policy (2026-06): only aggregated SUMMARY CSVs are tracked.
+# Raw per-seed CSVs, convergence traces, caches, and metadata blobs are
+# regenerable cluster output and grow without bound. To untrack the legacy
+# committed files (run these yourself — see README):
+#   git rm -r --cached results/convergence "results/*_raw.csv" plots
+results/convergence/
+results/*_raw*.csv
+results/exact_cache.json
+results/exact_states/
+results/*_meta.*.json
+results/*_stats.csv
+plots/
+slurm_out/
+configs/generated/

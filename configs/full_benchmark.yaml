@@ -18,6 +18,10 @@ device: default.qubit
 vqe:
   reps: 2
   max_iter: 400
+  # Cost-fair comparison knob: caps OBJECTIVE EVALUATIONS for every optimizer
+  # (COBYLA: 1 eval/iter; SPSA: 2; L-BFGS-B: 1 eval + 1 analytic grad per iter).
+  # Remove this line to fall back to legacy per-optimizer iteration caps.
+  eval_budget: 1000
   seeds: [0, 1, 2, 3, 4]
 
 models:

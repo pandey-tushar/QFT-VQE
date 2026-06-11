@@ -1,0 +1,44 @@
+[project]
+name = "qft-vqe"
+version = "0.2.0"
+description = "Benchmarking QFT-wrapped variational ansatze for VQE on 1D lattice models"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: long-running tests (deselect with '-m \"not slow\"')",
+]
+
+[tool.ruff]
+target-version = "py312"
+exclude = [
+    "QFT_Helps_VQE_Example_2.ipynb",
+    "Oussama Benchmarking",
+    ".venv",
+]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B", "N"]
+ignore = [
+    "E501",   # line length — physics expressions read better unwrapped
+    "E741",   # ambiguous single-letter names (physics notation)
+    "N803",   # argument names like J, Jz, A_frac (physics notation)
+    "N806",   # variables like H, W, S (operator/matrix notation)
+    "E702",   # multiple statements on one line — compact gate loops
+    "E701",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+follow_imports = "silent"
+allow_redefinition = true
+no_implicit_optional = false
+warn_unused_ignores = true
