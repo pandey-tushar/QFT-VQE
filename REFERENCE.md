@@ -211,6 +211,87 @@ Incorporates particle-number and momentum symmetries directly into the circuit a
 
 ---
 
+## Relevant Literature (2016–2026)
+
+Curated papers from the past ten years relevant to this benchmark: QFT-augmented
+VQE ansätze on 1D spin chains, with controls, physics baselines, HPC-scale
+classical simulation, and the published per-model baselines this framework is
+scored against.
+
+### VQE foundations and ansätze
+
+- **Kandala et al., "Hardware-efficient variational quantum eigensolver for small molecules and quantum magnets", Nature 549, 242 (2017).** [arXiv:1704.05018](https://arxiv.org/abs/1704.05018)
+  - Introduced the hardware-efficient ansatz (layers of native single-qubit rotations + fixed entanglers) and used it to compute ground states up to BeH₂ on six superconducting qubits. The EfficientSU2/RealAmplitudes circuits benchmarked in this repo are this ansatz family.
+- **Wiersema et al., "Exploring entanglement and optimization within the Hamiltonian Variational Ansatz", PRX Quantum 1, 020319 (2020).** [arXiv:2008.02941](https://arxiv.org/abs/2008.02941)
+  - Showed the HVA has mild/absent barren plateaus and an almost trap-free landscape when overparameterized, with the required depth scaling polynomially in system size on models including the ones used here. Basis for this repo's `HVA` baseline ansatz and its small-angle initialization near a reference state.
+- **Grimsley et al., "An adaptive variational algorithm for exact molecular simulations on a quantum computer", Nat. Commun. 10, 3007 (2019).** [arXiv:1812.11173](https://arxiv.org/abs/1812.11173)
+  - ADAPT-VQE: grows the ansatz one operator at a time selected by gradient magnitude, reaching higher accuracy with shallower circuits than fixed ansätze. The main adaptive-ansatz alternative to the fixed circuits compared in this benchmark.
+- **Tilly et al., "The Variational Quantum Eigensolver: a review of methods and best practices", Phys. Rep. 986, 1 (2022).** [arXiv:2111.05176](https://arxiv.org/abs/2111.05176)
+  - Comprehensive VQE review (representations, measurement, optimizers, error mitigation); identifies measurement schemes, parallelization, vanishing gradients, and noise resilience as the bottlenecks to quantum advantage. The methodological reference for benchmark design choices made here.
+- **Cerezo et al., "Variational quantum algorithms", Nat. Rev. Phys. 3, 625 (2021).** [arXiv:2012.09265](https://arxiv.org/abs/2012.09265)
+  - The standard VQA survey: frames trainability, accuracy, and efficiency as the central open challenges for variational algorithms on NISQ hardware.
+- **Sim, Johnson & Aspuru-Guzik, "Expressibility and entangling capability of parameterized quantum circuits for hybrid quantum-classical algorithms", Adv. Quantum Technol. 2, 1900070 (2019).** [arXiv:1905.10876](https://arxiv.org/abs/1905.10876)
+  - Defined the expressibility/entangling-capability descriptors for ansatz circuits; found ring/all-to-all entangler connectivity outperforms purely linear arrangements. Relevant for interpreting linear- vs circular-entangler differences among this repo's ansätze.
+
+### QFT and its variants
+
+- **Nam, Su & Maslov, "Approximate quantum Fourier transform with O(n log n) T gates", npj Quantum Inf. 6, 26 (2020).** [arXiv:1803.04933](https://arxiv.org/abs/1803.04933)
+  - Reduced the T-count of the approximate QFT to O(n log n) using measurement and feedforward, sharpening the cost case for truncated/approximate QFTs — the AQFT(k_max) variants benchmarked here are the standard truncation this line of work analyzes.
+- **Weimann et al., "Implementation of quantum and classical discrete fractional Fourier transforms", Nat. Commun. 7, 11027 (2016).** [arXiv:1508.00033](https://arxiv.org/abs/1508.00033)
+  - Photonic-waveguide realization of the *discrete fractional* Fourier transform for classical and path-entangled biphoton states (transform order mapped to propagation length). Prior art that "fractional Fourier" on quantum platforms means the true matrix power — what this repo's `TrueFracQFT-*` methods implement, distinct from the gate-angle-interpolated `FracQFT-*` heuristic.
+
+### Fermionic Fourier transforms and free-fermion circuits
+
+- **Cervera-Lierta, "Exact Ising model simulation on a quantum computer", Quantum 2, 114 (2018).** [arXiv:1807.07112](https://arxiv.org/abs/1807.07112)
+  - Built the exact diagonalization circuit for the 1D transverse-field Ising chain (Jordan-Wigner + fermionic Fourier transform + Bogoliubov rotation), run on IBM/Rigetti hardware. The free-fermion "exact ceiling" that motivates this repo's fermionic `FFT-*` methods as the physically correct comparator to qubit-QFT layers.
+- **Kivlichan et al., "Quantum simulation of electronic structure with linear depth and connectivity", Phys. Rev. Lett. 120, 110501 (2018).** [arXiv:1711.04789](https://arxiv.org/abs/1711.04789)
+  - Fermionic swap networks: any single-particle basis rotation (Slater determinant preparation) compiles to nearest-neighbor Givens rotations in linear depth. The construction behind `qft_vqe/transforms.py`'s DST-I Givens network.
+- **Jiang et al., "Quantum algorithms to simulate many-body physics of correlated fermions", Phys. Rev. Applied 9, 044036 (2018).** [arXiv:1711.05395](https://arxiv.org/abs/1711.05395)
+  - Practical compilations for preparing Slater determinants and fermionic Gaussian states (O(N²) gates, O(N) depth) on planar qubit arrays, including Fermi-Hubbard applications — the algorithmic toolbox for momentum-space state preparation used as a baseline here.
+- **Arute et al. (Google AI Quantum), "Hartree-Fock on a superconducting qubit quantum computer", Science 369, 1084 (2020).** [arXiv:2004.04174](https://arxiv.org/abs/2004.04174)
+  - Largest-scale experimental demonstration of the Givens-rotation basis-rotation circuits (up to 12 qubits), with N-representability error mitigation. Evidence that the basis-rotation primitive used by this repo's `FFT-*` methods is hardware-practical.
+- **Velury & Wang, "Quasiparticle Variational Quantum Eigensolver" (preprint, 2025).** [arXiv:2511.16721](https://arxiv.org/abs/2511.16721)
+  - Momentum-space VQE exploiting translational symmetry to target quasiparticle excitations; reconstructs the XXZ excitation spectrum in agreement with Bethe-ansatz results. The closest current work to "Fourier-transformed VQE" — it works in momentum space via symmetry, not by inserting qubit-QFT layers, which sharpens what this benchmark must show. Doubles as the XXZ baseline (quasiparticle velocity against the Bethe ansatz).
+
+### Optimizers and trainability
+
+- **McClean et al., "Barren plateaus in quantum neural network training landscapes", Nat. Commun. 9, 4812 (2018).** [arXiv:1803.11173](https://arxiv.org/abs/1803.11173)
+  - Showed gradients of random parameterized circuits vanish exponentially in qubit count (2-design argument) — the trainability constraint that any added unitary layer (QFT included) must be weighed against.
+- **Cerezo et al., "Cost function dependent barren plateaus in shallow parametrized quantum circuits", Nat. Commun. 12, 1791 (2021).** [arXiv:2001.00550](https://arxiv.org/abs/2001.00550)
+  - Global cost functions plateau even at shallow depth, while local costs keep polynomially-vanishing gradients up to O(log n) depth — relevant to how energy objectives on larger chains (toward 20 qubits) remain trainable.
+- **Bonet-Monroig et al., "Performance comparison of optimization methods on variational quantum algorithms", Phys. Rev. A 107, 032407 (2023).** [arXiv:2111.13454](https://arxiv.org/abs/2111.13454)
+  - Systematic comparison of gradient-free optimizers (SLSQP, COBYLA, CMA-ES, SPSA) on VQA tasks: hyperparameter tuning changes the ranking, and tuned CMA-ES can match or beat SPSA. The rigor standard for the COBYLA/SPSA/L-BFGS-B comparisons in this repo (equal budgets, per-optimizer tuning caveats).
+- **Stokes et al., "Quantum Natural Gradient", Quantum 4, 269 (2020).** [arXiv:1909.02108](https://arxiv.org/abs/1909.02108)
+  - Natural-gradient optimization using the Fubini-Study metric (quantum geometric tensor) with an efficient block-diagonal approximation. The leading candidate when this project later "moves to new optimizers" beyond the known three.
+
+### Published per-model VQE baselines
+
+Published results this framework is scored against, one per Hamiltonian,
+matched metric-for-metric. A `proxy` tag means the tolerance was chosen on our
+side because the paper's headline is qualitative — it is not a number the
+authors quote. The XXZ reference (Velury & Wang's Quasiparticle VQE,
+[arXiv:2511.16721](https://arxiv.org/abs/2511.16721)) is already listed under
+*Fermionic Fourier transforms and free-fermion circuits* above.
+
+- **Lin, Gharibyan & Su, "Utility-Scale Quantum State Preparation: Classical Training using Pauli Path Simulation", Quantum 10, 2014 (2026).** [arXiv:2510.02428](https://arxiv.org/abs/2510.02428)
+  - Trains ground-state circuits classically, via Pauli-path simulation, for the quantum Ising model (1D and 2D) and the Kitaev honeycomb model at 100+ qubits, checking them against exact energies or DMRG; a 48-qubit honeycomb state then ran on Quantinuum's H2 at roughly 5% relative energy error without mitigation. The TFIM baseline here — its "exact ground-state recovery" headline is qualitative, hence the `proxy` 5e-3 relative-error tolerance.
+- **Farreras & Cervera-Lierta, "Simulation of the 1d XY model on a quantum computer", SciPost Phys. Lect. Notes 95 (2025).** [arXiv:2410.21143](https://arxiv.org/abs/2410.21143)
+  - Complete scheme for exact simulation of the 1D XY chain: an explicit diagonalization circuit with full-spectrum access, exact time evolution, and ground/excited energies at n = 4 and 8, observing the antiferromagnetic→paramagnetic transition along the way. Not a VQE at all — the XY companion to Cervera-Lierta's Ising circuit above, and the free-fermion "exact" bar the XY baseline is held to.
+- **Gaberle & Jattana, "Slice-Wise Initial State Optimization to Improve Cost and Accuracy of the VQE on Lattice Models" (preprint, 2025).** [arXiv:2509.13034](https://arxiv.org/abs/2509.13034)
+  - Builds the ansatz incrementally from its operator subsets, each subspace optimization initializing the next — the benefits of adaptive methods without the operator-selection overhead. Better fidelities and/or fewer function evaluations than fixed-layer VQE on 1D/2D Heisenberg and Hubbard models up to 20 qubits. The Heisenberg XXX baseline; it reports fidelity, which our energy-only CSVs cannot reproduce, so that comparison stays unscored.
+- **Udalov, "Optimizing VQE Ansatz for Studying Tight-Binding Models with sd-Interaction and On-Site Coulomb Repulsion" (preprint, 2025).** [arXiv:2510.08864](https://arxiv.org/abs/2510.08864)
+  - Compares cluster and generic ansätze for a lattice model with nearest-neighbor hopping, on-site Coulomb repulsion, and on-site sd-interaction, including cluster-ansatz modifications that cut the two-qubit gate count, across several classical optimizers with and without noise. The tight-binding baseline, with a caveat: the paper's model is an interacting extension, not the free chain run here, and its per-site tolerance is a `proxy` choice.
+- **Alvertis et al., "Classical Benchmarks for Variational Quantum Eigensolver Simulations of the Hubbard Model", Quantum 9, 1748 (2025).** [arXiv:2408.00836](https://arxiv.org/abs/2408.00836)
+  - Classical benchmarking of Hubbard-model VQE up to 32 qubits: even the most accurate ansätze hit a ground-state error plateau as the lattice grows, stronger correlations make it worse, and spatial inhomogeneity or off-site Coulomb terms barely move the needle. The Fermi-Hubbard baseline — a model this repo does not implement, so the comparison is left as a configurable extension.
+- **Woloshyn, "Bose-Hubbard model with a single qubit" (preprint, 2024).** [arXiv:2406.09316](https://arxiv.org/abs/2406.09316)
+  - Ground-state energy of the 1D Bose-Hubbard model from a single-qubit parametrized circuit, checked against a classical neural-network wavefunction and run on IBM hardware. The Bose-Hubbard baseline — likewise outside this repo's current Hamiltonian set.
+- **Ciaramelletti et al., "Detecting quasi-degenerate ground states in topological models via variational quantum eigensolver", Phys. Rev. A 111, 022437 (2025).** [arXiv:2408.15179](https://arxiv.org/abs/2408.15179)
+  - VQE on the open SSH and Kitaev chains, where symmetry-protected edge modes leave the finite-chain ground state quasi-degenerate and standard VQE simply fails to converge; constraining the variational evolution and tailoring the circuits restores convergence to the exact ground state in each phase. The SSH baseline (16 sites) — though it is also the only paper in this set that actually runs VQE on the Kitaev chain.
+- **Xie et al., "Digital quantum simulation of the Su-Schrieffer-Heeger model using a parameterized quantum circuit" (preprint, 2025).** [arXiv:2504.07499](https://arxiv.org/abs/2504.07499)
+  - Brick-wall evolution circuits with variationally optimized angles for the noninteracting SSH model: energy, entanglement entropy, and mutual information separate same-phase from cross-phase state preparation, and the topological transition shows up in the polarization — confirmed on an 18-site / 19-qubit Quantinuum trapped-ion device. Filed as the Kitaev baseline, but the 18 sites are this paper's SSH experiment; for Kitaev-chain VQE proper, see Ciaramelletti et al. above.
+
+---
+
 ## What Your Results Should Show
 
 | Observation | Interpretation |
@@ -245,4 +326,4 @@ Incorporates particle-number and momentum symmetries directly into the circuit a
 | EfficientSU2 | Hardware-efficient ansatz: alternating RY/RZ layers + CNOTs |
 | RealAmplitudes | Ansatz with only RY rotations (real-valued amplitudes) |
 | Barren plateau | Exponentially vanishing gradient variance in parameter landscape |
-| rel\_error\_pct | `|E_VQE - E_exact| / |E_exact| × 100` |
+| rel\_error\_pct | `\|E_VQE - E_exact\| / \|E_exact\| × 100` |

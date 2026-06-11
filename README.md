@@ -40,7 +40,7 @@ python run_experiment.py --config configs/quick_test.yaml
 python run_experiment.py --config configs/full_benchmark.yaml
 
 # 4. Generate plots
-python plot_results.py --results results/full_benchmark.csv
+python -m qft_vqe.plotting --results results/full_benchmark.csv
 ```
 
 ## Project structure
@@ -53,7 +53,7 @@ qft_vqe/                  Core library
   transforms.py           Fermionic Fourier transform: DST-I Givens network (Jordan-Wigner)
   optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
   runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
-  plotting.py             12 plot types: scaling, win-rate, distributions, tradeoffs, ...
+  plotting.py             12 plot types + the plot CLI (python -m qft_vqe.plotting)
 
 configs/                  YAML experiment configs
   quick_test.yaml         320 runs, ~3 min
@@ -63,9 +63,7 @@ configs/                  YAML experiment configs
   controls.yaml           controls + HVA + FFT + TrueFracQFT causal-attribution sweep
 
 run_experiment.py         CLI entry point for running experiments
-plot_results.py           CLI entry point for generating plots
 run.sh / run_gpu.sh       SLURM single-node scripts (Palmetto): CPU 192-core / A100
-environment.yml           Conda env (qft-vqe) for the cluster
 
 REFERENCE.md              Theoretical motivation, literature, predictions
 PAPERS.md                 Source-verified literature collection (2016–2026)

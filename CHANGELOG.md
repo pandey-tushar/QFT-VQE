@@ -52,6 +52,15 @@ conditions, and TFIM h-sweeps remain out of scope for this branch.
   TrueFracQFT causal-attribution sweep.
 - **`PAPERS.md`**: source-verified literature collection (2016–2026); every
   entry checked against its arXiv/journal listing.
+- **`PAPERS.md` — published per-model VQE baselines**: the eight reference
+  papers scored by `Oussama Benchmarking/` integrated as a new section
+  (re-verified against the arXiv API on 2026-06-11; summaries grounded in the
+  abstracts). The module's ninth reference (XXZ, arXiv:2511.16721) was already
+  listed. Two source-mapping caveats noted inline: the module's Kitaev row
+  cites arXiv:2504.07499, which is an SSH-model experiment (the Kitaev-chain
+  VQE in the set is arXiv:2408.15179), and the XY (exact circuit) and TFIM
+  (classically trained Pauli-path) references are not strictly quantum-VQE
+  papers. `Oussama Benchmarking/` itself left untouched.
 
 ### Changed
 
