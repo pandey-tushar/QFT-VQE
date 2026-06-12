@@ -8,6 +8,12 @@ vqe:
   max_iter: 300
   seeds: [0, 1, 2]
 
+reps_scaling:
+  EfficientSU2_linear: 0.5
+  RealAmplitudes: 0.5
+  HEA: 0.5
+  HVA: 1.0
+
 models:
   - TransverseIsing_h3
   - XXZModel

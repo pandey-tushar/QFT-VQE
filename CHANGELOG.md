@@ -3,6 +3,86 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — 2026-06-12
+
+Scaling upgrades for the ≥14-qubit campaigns, selected from the audit of the
+`results/test` campaign. SPSA is intentionally unchanged (constant gains,
+150-iteration cap, last-iterate reporting) — its archived runs stay directly
+comparable.
+
+### Added
+
+- **Adjoint-gradient L-BFGS-B** (`src/circuits.py`, `src/optimizers.py`,
+  `src/runner.py`): `build_qnode(..., diff_method="adjoint")` switches the
+  QNode to the autograd interface so `L_BFGS_B` consumes lightning's exact
+  adjoint gradient — full parameter gradient for a few statevector passes,
+  independent of parameter count (previously scipy finite-differenced it at
+  n_params + 1 evaluations per gradient). The runner enables this
+  automatically for `L_BFGS_B` rows; COBYLA/SPSA keep the plain
+  numpy-interface QNode and reproduce archived results bit-for-bit. Gradients
+  validated against central finite differences across all 4 ansätze × 6
+  method families at 4q (max deviation ~1e-9, including QubitUnitary-based
+  TrueFracQFT and the FFT Givens network).
+- **`vqe.reps_scaling` config block** (`src/runner.py`): optional map
+  ansatz → factor with reps = ceil(factor · n_sites); unlisted ansätze keep
+  the fixed `vqe.reps`. Motivation: fixed shallow depth cannot represent long
+  chains, and HVA's parameter count does not grow with n at all. Enable only
+  on a fresh results dir — resuming an existing campaign would mix depths
+  within one CSV. `build_job_list` validates the block before any jobs run:
+  unknown ansatz keys (typos would otherwise be silently ignored) and
+  non-positive/non-numeric factors raise ValueError; valid-but-unused keys
+  are allowed, matching the shared-config style of the sweeps block.
+
+### Added (HPC scripts)
+
+- **`PLOTS=true` knob** (`run.sh`, `run_gpu.sh`, default `false`): after the
+  campaign finishes, renders all figures into `results/$EXP_NAME/plots/` via
+  `python -m src.plotting --no-show` (Agg backend, headless-safe).
+  Because completed run_keys are never recomputed, resubmitting a finished
+  EXP_NAME with `PLOTS=true` is effectively a plots-only job — no separate
+  plotting script needed. A plotting failure prints `[warn]` and does not
+  fail the job (campaign data is already on disk by then); a missing summary
+  CSV is also a `[warn]`, not an error.
+
+### Removed
+
+- **`Oussama Benchmarking/`** (this branch only — the folder lives on in
+  `master`, byte-identical). Everything load-bearing was already absorbed:
+  the HEA ansatz is ported to `src/ansatze.py` and the eight reference-paper
+  baselines are integrated in `PAPERS.md`. Note for later: the module's
+  notebook also implements Adam/Powell/Nelder-Mead/GD/QNG optimizers — the
+  reference implementation if the project "moves to new optimizers" (QNG is
+  the leading candidate per REFERENCE.md).
+
+### Changed
+
+- **Package renamed `qft_vqe/` → `src/`**: imports are now
+  `from src.runner import ...` and the plot CLI is `python -m src.plotting`.
+  Relative imports inside the package are unchanged; run from the repo root
+  as before (no packaging/install step). Historical changelog entries below
+  keep the old paths. The retired standalone `qft_vqe_hpc.py` and the legacy
+  `slurm_out/qft-vqe-13657425.out` log were removed in the same sweep.
+- **SLURM logs are named after the experiment and survive deleted dirs**
+  (`run.sh`, `run_gpu.sh`): SBATCH directives cannot expand variables AND the
+  `--output` path must exist at job start, so the log now opens as
+  `%x-%j.out` in the submit dir (always present) and is moved into
+  `slurm_out/` — recreated by the script — as `$EXP_NAME-<jobid>.out`; the
+  open file descriptor follows the inode, so logging continues uninterrupted.
+  E.g. `EXP_NAME=test` logs to `slurm_out/test-12345.out`. `slurm_out/`,
+  `results/$EXP_NAME/`, and the plots dir are all (re)created at job start,
+  so periodically deleting `slurm_out/`/`results/` between campaigns is safe.
+  `slurm_out/` is now gitignored (logs are ephemeral). `squeue` still shows
+  the static job name unless `-J` is passed.
+- **Zero-coefficient Pauli terms are dropped at build time**
+  (`src/hamiltonians.py`, both `build_pl_hamiltonian` and
+  `term_list_to_sparse`): KitaevChain at t = Δ zeroes every YY term and μ = 0
+  additionally zeroes every Z term, yet each zero term still cost a per-term
+  device expectation and a full sparse Kronecker product. Dropping them is
+  exact — energies are bit-identical (0/200 random-point evaluations differ;
+  optimizer trajectories unchanged) — and saves a measured 1.08–1.45× per
+  evaluation on Kitaev (growing with n; largest at μ = 0). An all-zero term
+  list now raises ValueError instead of building an empty Hamiltonian.
+
 ## [Unreleased] — 2026-06-11
 
 Scope set by collaborator decisions (Tushar, 2026-06-11) on the four open

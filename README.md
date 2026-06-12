@@ -9,7 +9,7 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 - **6 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3), KitaevChain (1D p-wave superconductor after Jordan-Wigner; open boundaries, topological for |μ| < 2t)
 - **Chain sizes**: 4–12 qubits dense; up to **20 qubits** with sparse exact energies + `lightning.qubit`/`lightning.gpu`
 - **5 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, HEA (hardware-efficient; RY/RZ + CNOT layers, no final rotation layer), **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
-- **3 optimizers**: COBYLA, SPSA, L-BFGS-B
+- **3 optimizers**: COBYLA, SPSA, L-BFGS-B (exact adjoint gradients on lightning — gradient cost independent of parameter count)
 - **21 circuit methods**:
   - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
   - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
@@ -40,20 +40,20 @@ python run_experiment.py --config configs/quick_test.yaml
 python run_experiment.py --config configs/full_benchmark.yaml
 
 # 4. Generate plots
-python -m qft_vqe.plotting --results results/full_benchmark.csv
+python -m src.plotting --results results/full_benchmark.csv
 ```
 
 ## Project structure
 
 ```
-qft_vqe/                  Core library
+src/                      Core library
   hamiltonians.py         Pauli term builders + exact diagonalization (dense ≤12q, sparse eigsh to 20q)
   ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HEA, HVA
   circuits.py             QNode builder; method dispatch (QFT/AQFT/FracQFT/controls/FFT/TrueFracQFT)
   transforms.py           Fermionic Fourier transform: DST-I Givens network (Jordan-Wigner)
-  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
+  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B (adjoint gradients); runs each VQE optimization
   runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
-  plotting.py             12 plot types + the plot CLI (python -m qft_vqe.plotting)
+  plotting.py             12 plot types + the plot CLI (python -m src.plotting)
 
 configs/                  YAML experiment configs
   quick_test.yaml         320 runs, ~3 min
@@ -107,7 +107,7 @@ Mean relative error (%) by method × model, averaged over all sizes/ansatze/opti
 > tables was **not** the adjoint of the forward transform (it negated the angles but kept
 > the forward gate order; numerically ‖F_inv·F − I‖ ≈ 0.33–0.45 instead of ~1e-15). All
 > `FracQFT-Sandwich-a05` and `FracQFT-Only-After-a05` rows below were therefore computed
-> with a mislabeled unitary. The bug is fixed in `qft_vqe/circuits.py`; these rows stand
+> with a mislabeled unitary. The bug is fixed in `src/circuits.py`; these rows stand
 > only as a historical record until the corrected rerun. Forward-only
 > `FracQFT-Only-Before-a05` rows are unaffected (and the 10× TransverseIsing claim is
 > additionally subject to the |+⟩^n-initialization caveat above, since
@@ -150,9 +150,12 @@ experiment:
 device: default.qubit          # or lightning.qubit (16+ qubits)
 
 vqe:
-  reps: 2                      # ansatz layer repetitions
+  reps: 2                      # ansatz layer repetitions (fixed)
   max_iter: 400
   seeds: [0, 1, 2, 3, 4]
+  # reps_scaling:              # optional: reps = ceil(factor * n) per ansatz;
+  #   HEA: 0.5                 # unlisted ansatze keep the fixed `reps`.
+  #   HVA: 1.0                 # Enable only on a fresh results dir.
 
 models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3, KitaevChain]
 ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HEA, HVA]
@@ -177,7 +180,7 @@ hamiltonian_params:
 # XXZModel Jz through the Jz = Jxy point) — sweeping a pure scale factor
 # (TightBinding t, Heisenberg J) only re-tests optimizer tolerances.
 # configs/standard_only.yaml ships both scans at 4-6 qubits; test.yaml has
-# a ready-to-uncomment HPC-scale Kitaev sweep. python -m qft_vqe.plotting
+# a ready-to-uncomment HPC-scale Kitaev sweep. python -m src.plotting
 # picks swept rows up automatically (13_sweep_<model>_<param>.png, with the
 # phase transition marked).
 sweeps:
@@ -216,6 +219,7 @@ EXP_NAME=controls CONFIG_NAME=configs/controls.yaml sbatch run.sh
 EXP_NAME=scaling20 DEVICE=lightning.qubit CHAIN_SIZES="14 16 18 20" \
     METHODS="Standard QFT-Sandwich QFT-Only-Before Hadamard-Before FFT-Sandwich" sbatch run.sh
 EXP_NAME=gpu20 CHAIN_SIZES="18 20" sbatch run_gpu.sh       # A100, sequential, recommended for 18-20q
+PLOTS=true EXP_NAME=test CONFIG_NAME=configs/test.yaml sbatch run.sh   # + figures; plots-only on finished data
 ```
 
 Notes for large sizes:

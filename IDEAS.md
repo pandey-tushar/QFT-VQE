@@ -102,7 +102,7 @@ QFT structure for Lindbladians under translational invariance — much more spec
 ## Implementation Notes
 
 ### How to add a 2D Hamiltonian
-1. Add to `qft_vqe/hamiltonians.py`: builder function returning PennyLane Hamiltonian + exact diagonalization for small sizes
+1. Add to `src/hamiltonians.py`: builder function returning PennyLane Hamiltonian + exact diagonalization for small sizes
 2. Add to YAML config: new model name + parameter dict
 3. Update `circuits.py` if the QFT structure needs to be 2D (tensor of 1D QFTs vs full 2D QFT)
 4. Rerun benchmark suite — existing infrastructure handles it

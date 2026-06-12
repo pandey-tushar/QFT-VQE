@@ -68,7 +68,7 @@ def main() -> None:
         print(f"Workers    : {workers} threads")
 
     if args.dry_run:
-        from qft_vqe.runner import build_job_list
+        from src.runner import build_job_list
         jobs = build_job_list(config)
         print(f"\nDry run: {len(jobs)} total jobs would be submitted.")
         for j in jobs[:10]:
@@ -77,7 +77,7 @@ def main() -> None:
             print(f"  ... and {len(jobs) - 10} more")
         return
 
-    from qft_vqe.runner import run_experiment
+    from src.runner import run_experiment
     run_experiment(
         config=config,
         results_dir=args.results_dir,

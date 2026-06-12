@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=qft-vqe-gpu
-#SBATCH --output=slurm_out/%x-%j.out
+# Boots in the submit dir (slurm_out/ may not exist yet); moved by the script.
+#SBATCH --output=%x-%j.out
 #SBATCH --time=24:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
@@ -14,6 +15,7 @@ set -euo pipefail
 #
 #   EXP_NAME=gpu_check sbatch run_gpu.sh                  # 14-16q cross-check vs CPU
 #   EXP_NAME=gpu20 CHAIN_SIZES="18 20" sbatch run_gpu.sh  # the 20-qubit runs
+#   PLOTS=true EXP_NAME=gpu20 sbatch run_gpu.sh           # + figures; plots-only on finished data
 #
 # ONE-TIME SETUP (lightning.gpu is not in requirements.txt):
 #   module load anaconda3 && source activate qft-vqe
@@ -46,14 +48,24 @@ REPS="${REPS:-2}"
 MAX_ITER="${MAX_ITER:-400}"
 TI_H="${TI_H:-3.0}"
 XXZ_JZ="${XXZ_JZ:-0.5}"
+PLOTS="${PLOTS:-false}"                    # true -> figures in results/$EXP_NAME/plots/
 
 # ----------------------------------------------------------------------------
 module load anaconda3
 # module load cuda               # uncomment if lightning.gpu can't find CUDA
 source activate qft-vqe
 cd "${SLURM_SUBMIT_DIR:-.}"
-mkdir -p slurm_out configs/generated
+mkdir -p slurm_out configs/generated "results/$EXP_NAME"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+
+# Move the boot log (see --output above) to slurm_out/$EXP_NAME-<jobid>.out;
+# the open fd follows the inode, so logging continues. No-op outside SLURM.
+if [[ -n "${SLURM_JOB_ID:-}" ]]; then
+  _boot_log="${SLURM_JOB_NAME:-}-${SLURM_JOB_ID}.out"
+  if [[ -f "$_boot_log" ]]; then
+    mv "$_boot_log" "slurm_out/${EXP_NAME}-${SLURM_JOB_ID}.out"
+  fi
+fi
 
 if [[ -z "$CONFIG_NAME" ]]; then
   list() { local IFS=,; echo "[$*]"; }
@@ -83,3 +95,22 @@ python -u run_experiment.py \
   --config "$CONFIG_NAME" \
   --results-dir "results/$EXP_NAME" \
   --hpc
+
+if [[ "$PLOTS" == "true" ]]; then
+  # summary CSV = the non-_raw csv, named by the config's experiment.name
+  SUMMARY_CSV=""
+  for f in "results/$EXP_NAME/"*.csv; do
+    if [[ -e "$f" && "$f" != *_raw.csv ]]; then SUMMARY_CSV="$f"; break; fi
+  done
+  if [[ -z "$SUMMARY_CSV" ]]; then
+    echo "[warn]  PLOTS=true but no summary CSV in results/$EXP_NAME/ — skipping plots"
+  elif mkdir -p "results/$EXP_NAME/plots" && python -u -m src.plotting \
+      --results "$SUMMARY_CSV" \
+      --output-dir "results/$EXP_NAME/plots" \
+      --convergence-dir "results/$EXP_NAME/convergence" \
+      --no-show; then
+    echo "[done]  Plots saved: results/$EXP_NAME/plots/"
+  else
+    echo "[warn]  Plot generation failed — campaign data is unaffected"
+  fi
+fi
