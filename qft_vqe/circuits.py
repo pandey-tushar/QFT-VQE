@@ -153,11 +153,16 @@ def build_qnode(
     ansatz_name: str,
     reps: int,
     device_name: str = "default.qubit",
+    shots: int | None = None,
+    device_seed: int | None = None,
 ) -> qml.QNode:
     if method not in SUPPORTED_METHODS:
         raise ValueError(f"Unknown method: {method!r}. Choose from {SUPPORTED_METHODS}")
 
-    dev = qml.device(device_name, wires=n_qubits, shots=None)
+    if shots is not None and device_seed is not None:
+        dev = qml.device(device_name, wires=n_qubits, shots=shots, seed=device_seed)
+    else:
+        dev = qml.device(device_name, wires=n_qubits, shots=shots)
 
     @qml.qnode(dev, interface="numpy")
     def circuit(params):

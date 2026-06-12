@@ -1,0 +1,51 @@
+# ============================================================
+# CASE 2 — Shot-noise (NISQ) optimizer study.
+# Question: which optimizer still works on real, shot-noisy hardware?
+# Every optimizer OPTIMIZES under finite shots; final parameters are
+# SCORED exactly so the error reflects optimization quality.
+#
+# Expectation (confirmed locally at n=4): L-BFGS-B collapses (>100%)
+# because its numerical gradient is destroyed by shot noise; QUIVER
+# stays near its noiseless accuracy; COBYLA survives but is weaker.
+#
+# Run:  sbatch scripts/run_shotnoise.slurm
+# ============================================================
+
+experiment:
+  name: shotnoise_hpc
+
+device: default.qubit         # finite shots; no lightning startup cost at <= 12q
+shots: 1024                   # NISQ-like measurement budget per energy eval
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - QUIVER                    # forward-gradient + Adam; noise-robust
+  - L_BFGS_B                  # gradient control: collapses under noise
+  - COBYLA                    # gradient-free control: survives, weaker
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - FFFT-Sandwich
+  - FracQFT-Only-Before-a05
+
+chain_sizes: [8, 10, 12]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

@@ -1,0 +1,49 @@
+# ============================================================
+# QUIVER shot-noise study — the experiment that actually tests QUIVER.
+#
+# QUIVER's advantage (forward-gradient + adaptive sampling) only appears
+# under measurement noise, where L-BFGS-B's numerical gradients degrade.
+# Here every optimizer OPTIMIZES under finite shots, but the final
+# parameters are SCORED exactly (shots=None) so the reported error
+# reflects optimization quality, not residual measurement noise.
+#
+# ~240 jobs, runs locally. Small n on purpose (optimizer comparison,
+# not a scaling study).
+# ============================================================
+
+experiment:
+  name: quiver_shotnoise
+
+device: default.qubit
+shots: 1024          # finite shots during optimization (NISQ-like)
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - QUIVER
+  - L_BFGS_B          # gradient control: collapses under shot noise (the hypothesis)
+  - COBYLA            # gradient-free control: survives noise but should lose to QUIVER
+
+methods:
+  - Standard
+  - QFT-Sandwich
+
+chain_sizes: [4]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

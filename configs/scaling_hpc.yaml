@@ -1,18 +1,17 @@
 # ============================================================
-# QUIVER HPC sweep — 10..16 qubits, 10 seeds
-# Designed for a fat HPC node (e.g. Palmetto 2, 64 threads).
-# Run with:  python run_experiment.py --config configs/quiver_hpc.yaml \
-#                --results-dir results --n-workers 64
-# Resumable: re-submitting skips completed run_keys.
+# CASE 1 — Noiseless scaling study.
+# Question: do the QFT/FFFT/Frac methods help at 14-16 qubits?
+# This is a METHOD question, so use the fast, accurate optimizer
+# (L-BFGS-B) under exact expectation values. QUIVER is NOT used here
+# (it's slow and gives no benefit without shot noise).
 #
-# Scale note: 14-16q uses lightning.qubit (worth the C++ startup at this
-# size). lightning.qubit is process-safe via ProcessPoolExecutor.
+# Run:  sbatch scripts/run_scaling.slurm
 # ============================================================
 
 experiment:
-  name: quiver_hpc
+  name: scaling_hpc
 
-device: lightning.qubit
+device: lightning.qubit      # C++ backend wins at 14-16q; process-safe
 
 vqe:
   reps: 2
@@ -31,8 +30,7 @@ ansatze:
   - RealAmplitudes
 
 optimizers:
-  - QUIVER
-  - L_BFGS_B          # control
+  - L_BFGS_B                  # fast + accurate in noiseless simulation
 
 methods:
   - Standard
@@ -40,7 +38,7 @@ methods:
   - QFT-HRotated              # meaningful "before": optimize QFT^dag H QFT
   - AQFT2-Only-After
   - FracQFT-Only-Before-a05
-  - FFFT-Sandwich             # fermionic FT — should shine on free-fermion models
+  - FFFT-Sandwich             # free-fermion FT (shines on TightBinding/Kitaev)
 
 chain_sizes: [10, 12, 14, 16]
 

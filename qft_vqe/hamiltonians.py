@@ -97,6 +97,18 @@ def build_pl_hamiltonian(
 
 
 def exact_ground_state_energy(term_list: list[tuple[str, float]], n: int) -> float:
+    """Ground-state energy via exact diagonalization.
+
+    Dense for small systems; sparse Lanczos (scipy eigsh) for n > 12, where a
+    dense 2^n x 2^n matrix no longer fits in memory (16q dense ~ 68 GB).
+    """
     H = build_pl_hamiltonian(n, term_list)
-    mat = qml.matrix(H, wire_order=range(n))
-    return float(np.linalg.eigvalsh(mat)[0])
+    if n <= 12:
+        mat = qml.matrix(H, wire_order=range(n))
+        return float(np.linalg.eigvalsh(mat)[0])
+
+    # Large n: sparse smallest-algebraic eigenvalue.
+    from scipy.sparse.linalg import eigsh
+    sp = H.sparse_matrix(wire_order=range(n))
+    vals = eigsh(sp, k=1, which="SA", return_eigenvectors=False)
+    return float(vals[0])

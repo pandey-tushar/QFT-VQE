@@ -43,6 +43,7 @@ class RunSpec:
     exact_energy: float
     ham_params: dict
     device_name: str
+    shots: int | None = None
 
     def __post_init__(self):
         self.run_key = (
@@ -73,13 +74,26 @@ def execute_single_run(spec: RunSpec) -> dict:
         init_params = np.random.default_rng(spec.seed).uniform(-np.pi, np.pi, n_params)
 
         circuit = build_qnode(
-            spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name
+            spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
+            shots=spec.shots, device_seed=spec.seed,
         )
         opt = run_optimization(
             circuit, init_params, spec.optimizer, spec.max_iter, seed=spec.seed
         )
 
-        abs_err = abs(opt.final_energy - spec.exact_energy)
+        # Shot-noise protocol: the optimizer sees noisy energies, but we SCORE the
+        # final parameters exactly (shots=None) so the recorded error reflects
+        # optimization quality, not residual measurement noise on the final eval.
+        if spec.shots is not None and opt.final_params is not None:
+            exact_circuit = build_qnode(
+                spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
+                shots=None,
+            )
+            final_energy = float(exact_circuit(opt.final_params))
+        else:
+            final_energy = opt.final_energy
+
+        abs_err = abs(final_energy - spec.exact_energy)
         rel_err = (
             abs_err / abs(spec.exact_energy) * 100.0
             if abs(spec.exact_energy) > 1e-10
@@ -97,7 +111,7 @@ def execute_single_run(spec: RunSpec) -> dict:
             "reps": spec.reps,
             "max_iter": spec.max_iter,
             "n_params": n_params,
-            "final_energy": opt.final_energy,
+            "final_energy": final_energy,
             "exact_energy": spec.exact_energy,
             "abs_error": abs_err,
             "rel_error_pct": rel_err,
@@ -143,6 +157,7 @@ def build_job_list(config: dict) -> list[RunSpec]:
     vqe = config["vqe"]
     ham_params_map: dict = config.get("hamiltonian_params", {})
     device_name: str = config.get("device", "default.qubit")
+    shots = config.get("shots", None)
 
     print("Computing exact ground state energies...")
     exact_cache: dict[tuple, float] = {}
@@ -173,6 +188,7 @@ def build_job_list(config: dict) -> list[RunSpec]:
                                 exact_energy=exact_cache[(model, n)],
                                 ham_params=ham_params_map.get(model, {}),
                                 device_name=device_name,
+                                shots=shots,
                             ))
     return specs
 

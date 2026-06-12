@@ -18,6 +18,7 @@ class OptResult:
     convergence: list[float] = field(default_factory=list)
     n_steps: int = 0
     wall_time_s: float = 0.0
+    final_params: np.ndarray | None = None
 
 
 def run_optimization(
@@ -63,6 +64,7 @@ def _run_spsa(
         final_energy=convergence[-1],
         convergence=convergence,
         n_steps=len(convergence),
+        final_params=params,
     )
 
 
@@ -144,6 +146,7 @@ def _run_quiver(
         final_energy=best_f,
         convergence=convergence,
         n_steps=steps,
+        final_params=best_x,
     )
 
 
@@ -168,4 +171,5 @@ def _run_scipy(
         final_energy=float(res.fun),
         convergence=convergence,
         n_steps=len(convergence),
+        final_params=np.asarray(res.x),
     )
