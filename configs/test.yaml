@@ -51,11 +51,6 @@ hamiltonian_params:
   TightBinding:       {t: 1.0}
   KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}
 
-# Uncomment to scan mu across the topological transition (mu_c = 2t) at HPC
-# scale. Each value multiplies the KitaevChain block (1,008 jobs): 7 values
-# -> 12,096 total runs, and 7x the 10-20q sparse exact diagonalizations
-# (slowest near mu = 2 where the gap closes). standard_only.yaml carries the
-# cheap 4-6q version of this scan.
 sweeps:
   KitaevChain:
     param: mu
