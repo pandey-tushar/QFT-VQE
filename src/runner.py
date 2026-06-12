@@ -179,8 +179,10 @@ def build_job_list(config: dict) -> list[RunSpec]:
     sweeps_map: dict = config.get("sweeps", {})
     device_name: str = config.get("device", "default.qubit")
 
-    # A typo'd reps_scaling key would otherwise be silently ignored and the
-    # ansatz would run at the fixed `reps` — fail loudly before any jobs run.
+    # A misplaced or typo'd reps_scaling would otherwise be silently ignored
+    # (the ansatz would run at the fixed `reps`) — fail loudly before any jobs.
+    if "reps_scaling" in config and "reps_scaling" not in vqe:
+        raise ValueError("reps_scaling must be nested under vqe:, not top-level")
     scaling: dict = vqe.get("reps_scaling") or {}
     unknown = sorted(set(scaling) - set(SUPPORTED_ANSATZE))
     if unknown:

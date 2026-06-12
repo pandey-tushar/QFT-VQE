@@ -30,7 +30,7 @@ set -euo pipefail
 # build a dense 2^n unitary and raise above 12 qubits by design.
 # ============================================================================
 
-EXP_NAME="${EXP_NAME:-gpu_run}"            # -> results/$EXP_NAME/
+EXP_NAME="${EXP_NAME:-gpu_run}"            # -> data/$EXP_NAME/
 CONFIG_NAME="${CONFIG_NAME:-}"
 DEVICE="${DEVICE:-lightning.gpu}"
 MODELS=(${MODELS:-TightBinding HeisenbergXXX XYModel XXZModel TransverseIsing_h3})
@@ -48,14 +48,14 @@ REPS="${REPS:-2}"
 MAX_ITER="${MAX_ITER:-400}"
 TI_H="${TI_H:-3.0}"
 XXZ_JZ="${XXZ_JZ:-0.5}"
-PLOTS="${PLOTS:-false}"                    # true -> figures in results/$EXP_NAME/plots/
+PLOTS="${PLOTS:-false}"                    # true -> figures in plots/$EXP_NAME/
 
 # ----------------------------------------------------------------------------
 module load anaconda3
 # module load cuda               # uncomment if lightning.gpu can't find CUDA
 source activate qft-vqe
 cd "${SLURM_SUBMIT_DIR:-.}"
-mkdir -p slurm_out configs/generated "results/$EXP_NAME"
+mkdir -p slurm_out configs/generated "data/$EXP_NAME"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 # Move the boot log (see --output above) to slurm_out/$EXP_NAME-<jobid>.out;
@@ -90,26 +90,26 @@ EOF
 fi
 
 # One GPU = one statevector at a time: run jobs sequentially (--hpc).
-echo "[setup] Experiment $EXP_NAME -> results/$EXP_NAME/ on $(hostname)"
+echo "[setup] Experiment $EXP_NAME -> data/$EXP_NAME/ on $(hostname)"
 python -u run_experiment.py \
   --config "$CONFIG_NAME" \
-  --results-dir "results/$EXP_NAME" \
+  --results-dir "data/$EXP_NAME" \
   --hpc
 
 if [[ "$PLOTS" == "true" ]]; then
   # summary CSV = the non-_raw csv, named by the config's experiment.name
   SUMMARY_CSV=""
-  for f in "results/$EXP_NAME/"*.csv; do
+  for f in "data/$EXP_NAME/"*.csv; do
     if [[ -e "$f" && "$f" != *_raw.csv ]]; then SUMMARY_CSV="$f"; break; fi
   done
   if [[ -z "$SUMMARY_CSV" ]]; then
-    echo "[warn]  PLOTS=true but no summary CSV in results/$EXP_NAME/ — skipping plots"
-  elif mkdir -p "results/$EXP_NAME/plots" && python -u -m src.plotting \
+    echo "[warn]  PLOTS=true but no summary CSV in data/$EXP_NAME/ — skipping plots"
+  elif mkdir -p "plots/$EXP_NAME" && python -u -m src.plotting \
       --results "$SUMMARY_CSV" \
-      --output-dir "results/$EXP_NAME/plots" \
-      --convergence-dir "results/$EXP_NAME/convergence" \
+      --output-dir "plots/$EXP_NAME" \
+      --convergence-dir "data/$EXP_NAME/convergence" \
       --no-show; then
-    echo "[done]  Plots saved: results/$EXP_NAME/plots/"
+    echo "[done]  Plots saved: plots/$EXP_NAME/"
   else
     echo "[warn]  Plot generation failed — campaign data is unaffected"
   fi

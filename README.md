@@ -40,7 +40,7 @@ python run_experiment.py --config configs/quick_test.yaml
 python run_experiment.py --config configs/full_benchmark.yaml
 
 # 4. Generate plots
-python -m src.plotting --results results/full_benchmark.csv
+python -m src.plotting --results data/full_benchmark.csv   # -> plots/full_benchmark/
 ```
 
 ## Project structure
@@ -219,7 +219,7 @@ EXP_NAME=controls CONFIG_NAME=configs/controls.yaml sbatch run.sh
 EXP_NAME=scaling20 DEVICE=lightning.qubit CHAIN_SIZES="14 16 18 20" \
     METHODS="Standard QFT-Sandwich QFT-Only-Before Hadamard-Before FFT-Sandwich" sbatch run.sh
 EXP_NAME=gpu20 CHAIN_SIZES="18 20" sbatch run_gpu.sh       # A100, sequential, recommended for 18-20q
-PLOTS=true EXP_NAME=test CONFIG_NAME=configs/test.yaml sbatch run.sh   # + figures; plots-only on finished data
+PLOTS=true EXP_NAME=test CONFIG_NAME=configs/test.yaml sbatch run.sh   # + figures in plots/test/; plots-only on finished data
 ```
 
 Notes for large sizes:
@@ -230,18 +230,18 @@ Notes for large sizes:
 - **TrueFracQFT-`*`** methods build a dense 2^n unitary and deliberately **raise above
   12 qubits** — exclude them from `METHODS` for `CHAIN_SIZES > 12` (the scripts'
   examples already do).
-- **Results isolation:** the SLURM scripts write to `results/$EXP_NAME/` so existing
-  CSVs and `results/convergence/` files are never overwritten. Resume after timeout or
+- **Results isolation:** the SLURM scripts write to `data/$EXP_NAME/` so existing
+  CSVs and `data/convergence/` files are never overwritten. Resume after timeout or
   preemption by resubmitting the **same** `EXP_NAME` — completed `run_key`s are skipped.
 - One A100 simulates one statevector at a time (`run_gpu.sh` uses `--hpc` sequential
   mode); the 192-core CPU node is far faster for ≤ 12q sweeps.
 
 ## Output schema
 
-**Raw CSV** (`results/{exp}_raw.csv`): one row per (model, n_sites, ansatz, method, optimizer, seed)
+**Raw CSV** (`data/{exp}_raw.csv`): one row per (model, n_sites, ansatz, method, optimizer, seed)
 - `run_key`, `final_energy`, `exact_energy`, `rel_error_pct`, `wall_time_s`, `success`, ...
 
-**Summary CSV** (`results/{exp}.csv`): one row per config (5 seeds aggregated)
+**Summary CSV** (`data/{exp}.csv`): one row per config (5 seeds aggregated)
 - per-seed arrays (JSON): `seeds`, `rel_errors_pct`, `abs_errors`, `final_energies`, `wall_times_s`
 - aggregates: `mean_rel_error`, `std_rel_error`, `min_rel_error`, `max_rel_error`, `mean_wall_time_s`
 

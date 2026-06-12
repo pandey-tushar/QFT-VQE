@@ -962,15 +962,17 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--results", type=Path, required=True,
-        help="Path to aggregated summary CSV (e.g. results/quick_test.csv)",
+        help="Path to aggregated summary CSV (e.g. data/quick_test.csv)",
     )
     p.add_argument(
-        "--output-dir", type=Path, default=Path("plots"),
-        help="Directory to save plot PNG/PDF files",
+        "--output-dir", type=Path, default=None,
+        help="Directory for plot PNG/PDF files "
+             "(default: plots/<csv stem>, e.g. data/test/test.csv -> plots/test)",
     )
     p.add_argument(
         "--convergence-dir", type=Path, default=None,
-        help="Directory containing per-run convergence JSON files",
+        help="Directory of per-run convergence JSON files "
+             "(default: <results-csv dir>/convergence, if it exists)",
     )
     p.add_argument(
         "--model", type=str, default=None,
@@ -990,17 +992,26 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Generate all result plots from an aggregated summary CSV.
 
-    Usage:
-        python -m src.plotting --results results/quick_test.csv
-        python -m src.plotting --results results/full_benchmark.csv --output-dir plots/full
-        python -m src.plotting --results results/quick_test.csv --convergence-dir results/convergence
-        python -m src.plotting --results results/quick_test.csv --model TightBinding --n-sites 4
+    Point --results at the data file; figures land in plots/<csv stem>/ and
+    the sibling convergence/ dir is picked up automatically:
+
+        python -m src.plotting --results data/test/test.csv
+        python -m src.plotting --results data/test/test.csv --model TightBinding --n-sites 4
+        python -m src.plotting --results data/test/test.csv --output-dir plots/custom
     """
     args = parse_args()
 
     if not args.results.exists():
         print(f"[ERROR] Results file not found: {args.results}")
         sys.exit(1)
+
+    # Data lives in data/, figures in plots/: a bare --results is enough.
+    if args.output_dir is None:
+        args.output_dir = Path("plots") / args.results.stem
+    if args.convergence_dir is None:
+        sibling = args.results.parent / "convergence"
+        if sibling.exists():
+            args.convergence_dir = sibling
 
     import matplotlib
     if args.no_show:

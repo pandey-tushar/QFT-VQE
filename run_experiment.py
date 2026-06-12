@@ -2,7 +2,7 @@
 CLI entry point for running QFT-VQE benchmark experiments.
 
 Usage:
-    python run_experiment.py                          # quick_test.yaml, results/
+    python run_experiment.py                          # quick_test.yaml, data/
     python run_experiment.py --config configs/full_benchmark.yaml
     python run_experiment.py --dry-run                # list jobs without running
     python run_experiment.py --hpc                    # sequential, for SLURM nodes
@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
         help="Path to YAML experiment config",
     )
     p.add_argument(
-        "--results-dir", type=Path, default=Path("results"),
+        "--results-dir", type=Path, default=Path("data"),
         help="Directory for CSV results and convergence JSON files",
     )
     p.add_argument(

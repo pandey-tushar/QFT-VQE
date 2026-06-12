@@ -27,7 +27,7 @@ comparable.
   ansatz → factor with reps = ceil(factor · n_sites); unlisted ansätze keep
   the fixed `vqe.reps`. Motivation: fixed shallow depth cannot represent long
   chains, and HVA's parameter count does not grow with n at all. Enable only
-  on a fresh results dir — resuming an existing campaign would mix depths
+  on a fresh data dir — resuming an existing campaign would mix depths
   within one CSV. `build_job_list` validates the block before any jobs run:
   unknown ansatz keys (typos would otherwise be silently ignored) and
   non-positive/non-numeric factors raise ValueError; valid-but-unused keys
@@ -36,13 +36,16 @@ comparable.
 ### Added (HPC scripts)
 
 - **`PLOTS=true` knob** (`run.sh`, `run_gpu.sh`, default `false`): after the
-  campaign finishes, renders all figures into `results/$EXP_NAME/plots/` via
+  campaign finishes, renders all figures into `plots/$EXP_NAME/` via
   `python -m src.plotting --no-show` (Agg backend, headless-safe).
   Because completed run_keys are never recomputed, resubmitting a finished
   EXP_NAME with `PLOTS=true` is effectively a plots-only job — no separate
   plotting script needed. A plotting failure prints `[warn]` and does not
   fail the job (campaign data is already on disk by then); a missing summary
-  CSV is also a `[warn]`, not an error.
+  CSV is also a `[warn]`, not an error. The plot CLI needs only the data
+  file: `--output-dir` defaults to `plots/<csv stem>/` and
+  `--convergence-dir` to the CSV's sibling `convergence/` dir when omitted —
+  data in `data/`, figures in `plots/`, never mixed.
 
 ### Removed
 
@@ -56,6 +59,16 @@ comparable.
 
 ### Changed
 
+- **Results directory renamed `results/` → `data/`**: `run_experiment.py`
+  defaults to `data/`, the HPC scripts write `data/$EXP_NAME/`, and all doc
+  examples updated. The CLI flag name (`--results-dir`) and internal
+  identifiers are unchanged — they describe the role, not the path. The old
+  `results/test` campaign was deleted from the working tree (recoverable from
+  git history); historical changelog mentions keep the old name.
+- **`reps_scaling` must be nested under `vqe:`** — a top-level block now
+  raises ValueError at job-list build instead of being silently ignored
+  (`vqe.get("reps_scaling")` would never see it). `configs/test.yaml` now
+  ships with the block active.
 - **Package renamed `qft_vqe/` → `src/`**: imports are now
   `from src.runner import ...` and the plot CLI is `python -m src.plotting`.
   Relative imports inside the package are unchanged; run from the repo root
@@ -69,8 +82,8 @@ comparable.
   `slurm_out/` — recreated by the script — as `$EXP_NAME-<jobid>.out`; the
   open file descriptor follows the inode, so logging continues uninterrupted.
   E.g. `EXP_NAME=test` logs to `slurm_out/test-12345.out`. `slurm_out/`,
-  `results/$EXP_NAME/`, and the plots dir are all (re)created at job start,
-  so periodically deleting `slurm_out/`/`results/` between campaigns is safe.
+  `data/$EXP_NAME/`, and `plots/$EXP_NAME/` are all (re)created at job start,
+  so periodically deleting `slurm_out/`/`data/` between campaigns is safe.
   `slurm_out/` is now gitignored (logs are ephemeral). `squeue` still shows
   the static job name unless `-J` is passed.
 - **Zero-coefficient Pauli terms are dropped at build time**
