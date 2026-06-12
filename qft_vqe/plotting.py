@@ -28,6 +28,9 @@ METHOD_COLORS = {
     "FracQFT-Sandwich-a05":    "#1abc9c",
     "FracQFT-Only-Before-a05": "#16a085",
     "FracQFT-Only-After-a05":  "#0e6655",
+    # Fermionic FFT + Hamiltonian-rotated QFT
+    "FFFT-Sandwich":           "#c0392b",
+    "QFT-HRotated":            "#2c3e50",
 }
 METHOD_MARKERS = {
     "Standard":                "o",
@@ -41,11 +44,14 @@ METHOD_MARKERS = {
     "FracQFT-Sandwich-a05":    "h",
     "FracQFT-Only-Before-a05": ">",
     "FracQFT-Only-After-a05":  "X",
+    "FFFT-Sandwich":           "*",
+    "QFT-HRotated":            "d",
 }
 QFT_METHODS = [
     "QFT-Sandwich", "QFT-Only-Before", "QFT-Only-After",
     "AQFT2-Sandwich", "AQFT3-Sandwich", "AQFT2-Only-Before", "AQFT2-Only-After",
     "FracQFT-Sandwich-a05", "FracQFT-Only-Before-a05", "FracQFT-Only-After-a05",
+    "FFFT-Sandwich", "QFT-HRotated",
 ]
 ALL_METHODS_ORDERED = ["Standard"] + QFT_METHODS
 

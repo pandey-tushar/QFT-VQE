@@ -1,0 +1,42 @@
+# ============================================================
+# QUIVER validation — head-to-head vs L-BFGS-B control
+# Purpose: settle whether QUIVER actually beats our current champion
+# (L-BFGS-B) before fixing on it. 10 seeds for statistics.
+# ~360 jobs, runs locally in ~20-30 min on 8 workers.
+# ============================================================
+
+experiment:
+  name: quiver_validation
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - QUIVER
+  - L_BFGS_B          # control: our prior champion
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - FracQFT-Only-Before-a05
+
+chain_sizes: [4, 6]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}

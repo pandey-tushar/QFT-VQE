@@ -19,6 +19,11 @@ SUPPORTED_METHODS: list[str] = [
     "FracQFT-Sandwich-a05",
     "FracQFT-Only-Before-a05",
     "FracQFT-Only-After-a05",
+    # Fermionic FFT (exact free-fermion basis rotation via Givens network)
+    "FFFT-Sandwich",
+    # Hamiltonian-rotated QFT: the meaningful "before" — the QFT acts on the
+    # Hamiltonian (QFT^dag H QFT), NOT on the trivial |0> state.
+    "QFT-HRotated",
 ]
 
 METHOD_DESCRIPTIONS: dict[str, str] = {
@@ -33,6 +38,8 @@ METHOD_DESCRIPTIONS: dict[str, str] = {
     "FracQFT-Sandwich-a05":    "QFT^0.5 -> Ansatz -> QFT^-0.5",
     "FracQFT-Only-Before-a05": "QFT^0.5 -> Ansatz",
     "FracQFT-Only-After-a05":  "Ansatz -> QFT^-0.5",
+    "FFFT-Sandwich":           "FFFT -> Ansatz -> FFFT^dag (free-fermion momentum basis)",
+    "QFT-HRotated":            "Ansatz -> QFT  (optimize QFT^dag H QFT; meaningful 'before')",
 }
 
 
@@ -67,6 +74,31 @@ def aqft(wires, k_max: int, inverse: bool = False) -> None:
     else:
         _aqft_unswapped(wires, k_max=k_max)
         _swap_layer(wires)
+
+
+def _dft_matrix(n: int) -> np.ndarray:
+    """Unitary discrete Fourier transform matrix (n x n)."""
+    j, k = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+    return np.exp(2j * np.pi * j * k / n) / np.sqrt(n)
+
+
+def ffft(wires, inverse: bool = False) -> None:
+    """Fermionic Fast Fourier Transform.
+
+    Maps fermionic modes from position to momentum space. Implemented as the
+    single-particle (Gaussian) basis rotation defined by the DFT matrix, applied
+    via PennyLane's Givens-network decomposition (qml.BasisRotation). Exact and
+    O(n^2) gates. For free-fermion Hamiltonians (TightBinding, Kitaev) this is the
+    transform that diagonalizes the quadratic form.
+
+    Note: the fermionic vacuum |0...0> is invariant under FFFT, so an FFFT applied
+    *before* the ansatz on |0> is the identity. The FFFT only does work after the
+    ansatz (hence FFFT-Sandwich == FFFT-after).
+    """
+    wires = list(wires)
+    F = _dft_matrix(len(wires))
+    U = F.conj().T if inverse else F
+    qml.BasisRotation(wires=wires, unitary_matrix=U)
 
 
 def _h_alpha_matrix(alpha: float) -> np.ndarray:
@@ -164,6 +196,16 @@ def build_qnode(
         elif method == "FracQFT-Only-After-a05":
             apply_ansatz(params, n_qubits, reps, ansatz_name)
             fractional_qft(wires, alpha=0.5, inverse=True)
+        elif method == "FFFT-Sandwich":
+            ffft(wires, inverse=False)
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            ffft(wires, inverse=True)
+        elif method == "QFT-HRotated":
+            # Optimize against the Fourier-rotated Hamiltonian QFT^dag H QFT:
+            # apply the ansatz, then a forward QFT, then measure H. Same spectrum
+            # as H, different (momentum-basis) optimization landscape.
+            apply_ansatz(params, n_qubits, reps, ansatz_name)
+            qml.QFT(wires=wires)
         else:  # Standard
             apply_ansatz(params, n_qubits, reps, ansatz_name)
         return qml.expval(hamiltonian)

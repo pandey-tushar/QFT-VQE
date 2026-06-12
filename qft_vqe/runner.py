@@ -75,7 +75,9 @@ def execute_single_run(spec: RunSpec) -> dict:
         circuit = build_qnode(
             spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name
         )
-        opt = run_optimization(circuit, init_params, spec.optimizer, spec.max_iter)
+        opt = run_optimization(
+            circuit, init_params, spec.optimizer, spec.max_iter, seed=spec.seed
+        )
 
         abs_err = abs(opt.final_energy - spec.exact_energy)
         rel_err = (

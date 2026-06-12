@@ -1,0 +1,52 @@
+# ============================================================
+# QUIVER HPC sweep — 10..16 qubits, 10 seeds
+# Designed for a fat HPC node (e.g. Palmetto 2, 64 threads).
+# Run with:  python run_experiment.py --config configs/quiver_hpc.yaml \
+#                --results-dir results --n-workers 64
+# Resumable: re-submitting skips completed run_keys.
+#
+# Scale note: 14-16q uses lightning.qubit (worth the C++ startup at this
+# size). lightning.qubit is process-safe via ProcessPoolExecutor.
+# ============================================================
+
+experiment:
+  name: quiver_hpc
+
+device: lightning.qubit
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - XYModel
+  - XXZModel
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+  - RealAmplitudes
+
+optimizers:
+  - QUIVER
+  - L_BFGS_B          # control
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-HRotated              # meaningful "before": optimize QFT^dag H QFT
+  - AQFT2-Only-After
+  - FracQFT-Only-Before-a05
+  - FFFT-Sandwich             # fermionic FT — should shine on free-fermion models
+
+chain_sizes: [10, 12, 14, 16]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
