@@ -1,0 +1,50 @@
+# ============================================================
+# Test sweep — full 10-20 qubit grid
+# 5 models x 6 sizes x 4 ansatze x 2 optimizers x 7 methods x 3 seeds
+# = 5040 runs  |  HPC-scale: run via run.sh / run_gpu.sh, not a laptop.
+# ============================================================
+
+experiment:
+  name: test
+
+device: lightning.qubit
+
+vqe:
+  reps: 2
+  max_iter: 300
+  seeds: [0, 1, 2]
+
+models:
+  - TransverseIsing_h3
+  - XXZModel
+  - HeisenbergXXX
+  - XYModel
+  - TightBinding
+
+ansatze:
+  - RealAmplitudes
+  - EfficientSU2_linear
+  - HEA
+  - HVA
+
+optimizers:
+  - COBYLA
+  - SPSA
+
+methods:     
+  - Standard
+  - QFT-Only-Before
+  - QFT-Only-After
+  - QFT-Sandwich
+  - AQFT2-Only-Before
+  - AQFT2-Only-After
+  - AQFT2-Sandwich
+
+chain_sizes: [10, 12, 14, 16, 18, 20]
+
+hamiltonian_params:
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  TightBinding:       {t: 1.0}

@@ -8,7 +8,7 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 
 - **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3)
 - **Chain sizes**: 4–12 qubits dense; up to **20 qubits** with sparse exact energies + `lightning.qubit`/`lightning.gpu`
-- **4 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
+- **5 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, HEA (hardware-efficient; RY/RZ + CNOT layers, no final rotation layer), **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
 - **3 optimizers**: COBYLA, SPSA, L-BFGS-B
 - **21 circuit methods**:
   - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
@@ -48,7 +48,7 @@ python -m qft_vqe.plotting --results results/full_benchmark.csv
 ```
 qft_vqe/                  Core library
   hamiltonians.py         Pauli term builders + exact diagonalization (dense ≤12q, sparse eigsh to 20q)
-  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HVA
+  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HEA, HVA
   circuits.py             QNode builder; method dispatch (QFT/AQFT/FracQFT/controls/FFT/TrueFracQFT)
   transforms.py           Fermionic Fourier transform: DST-I Givens network (Jordan-Wigner)
   optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
@@ -155,7 +155,7 @@ vqe:
   seeds: [0, 1, 2, 3, 4]
 
 models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3]
-ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HVA]
+ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HEA, HVA]
 optimizers: [COBYLA, SPSA, L_BFGS_B]
 methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]   # any of the 21 (see configs/controls.yaml)
 chain_sizes: [4, 6, 8, 10, 12]

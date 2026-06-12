@@ -34,6 +34,10 @@ conditions, and TFIM h-sweeps remain out of scope for this branch.
 - **HVA ansatz** (`qft_vqe/ansatze.py`): per-model Hamiltonian Variational
   Ansatz with physical reference states (singlet product / |+⟩^n / half-filled
   CDW) and small-angle initialization (Wiersema et al., PRX Quantum 1, 020319).
+- **HEA ansatz** (`qft_vqe/ansatze.py`): hardware-efficient ansatz ported from
+  the standalone `qft_vqe_hpc.py` — EfficientSU2-style RY/RZ + linear-CNOT
+  layers but *no* final rotation layer (2·n·reps parameters). Statevector-
+  validated against the hpc reference implementation for random parameters.
 - **Fermionic Fourier transform methods** (`qft_vqe/transforms.py`;
   `FFT-Sandwich`, `FFT-Only-Before`, `FFT-Only-After`): DST-I single-particle
   rotation compiled to a nearest-neighbour Givens network under Jordan-Wigner;

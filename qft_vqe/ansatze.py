@@ -7,6 +7,7 @@ SUPPORTED_ANSATZE: list[str] = [
     "EfficientSU2_linear",
     "EfficientSU2_circular",
     "RealAmplitudes",
+    "HEA",
     "HVA",
 ]
 
@@ -90,6 +91,8 @@ def count_params(
 ) -> int:
     if ansatz_name == "HVA":
         return reps * len(_hva_groups(model))
+    if ansatz_name == "HEA":
+        return 2 * n_qubits * reps  # RY+RZ per wire per layer; no final layer
     if "EfficientSU2" in ansatz_name:
         return 2 * n_qubits * (reps + 1)
     if "RealAmplitudes" in ansatz_name:
@@ -150,6 +153,17 @@ def apply_ansatz(
         # Final rotation layer
         for i in range(n_qubits):
             qml.RY(params[idx], wires=i); idx += 1
+
+    elif ansatz_name == "HEA":
+        # Mirrors hea() in qft_vqe_hpc.py: EfficientSU2-style layers but
+        # NO final rotation layer, so n_params = 2 * n_qubits * reps.
+        for _ in range(reps):
+            for i in range(n_qubits):
+                qml.RY(params[idx], wires=i); idx += 1
+            for i in range(n_qubits):
+                qml.RZ(params[idx], wires=i); idx += 1
+            for i in range(n_qubits - 1):
+                qml.CNOT(wires=[i, i + 1])
 
     else:
         raise ValueError(f"Unknown ansatz: {ansatz_name!r}")
