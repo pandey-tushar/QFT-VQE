@@ -24,6 +24,12 @@ SUPPORTED_ANSATZE: list[str] = [
 #                    field term is -h sum X)
 #   TightBinding/XY: half-filled CDW basis state |0101...> (a particle-number
 #                    correct Fock reference under Jordan-Wigner)
+#   KitaevChain    : |11...1> (exact ground state as mu -> +infinity, since
+#                    the field term is +(mu/2) sum Z). XX and YY get separate
+#                    parameters — their Hamiltonian weights differ
+#                    (-(t+delta)/2 vs -(t-delta)/2) — and no even/odd split is
+#                    needed: all XX bonds mutually commute (likewise YY, Z),
+#                    so each group is an exact exponential.
 # -----------------------------------------------------------------------------
 
 _HVA_LAYER_GROUPS: dict[str, tuple[str, ...]] = {
@@ -32,6 +38,7 @@ _HVA_LAYER_GROUPS: dict[str, tuple[str, ...]] = {
     "HeisenbergXXX":      ("xyz_even", "xyz_odd"),
     "XXZModel":           ("xy_even", "xy_odd", "z_even", "z_odd"),
     "TransverseIsing_h3": ("zz_all", "x_all"),
+    "KitaevChain":        ("xx_all", "yy_all", "z_all"),
 }
 
 
@@ -57,6 +64,9 @@ def _prepare_hva_reference(model: str, n_qubits: int) -> None:
     elif model == "TransverseIsing_h3":
         for w in range(n_qubits):
             qml.Hadamard(wires=w)
+    elif model == "KitaevChain":
+        for w in range(n_qubits):
+            qml.PauliX(wires=w)
     else:  # TightBinding, XYModel
         for w in range(1, n_qubits, 2):
             qml.PauliX(wires=w)
@@ -79,9 +89,18 @@ def _apply_hva_group(group: str, theta, n_qubits: int) -> None:
     elif group == "zz_all":
         for i in range(n_qubits - 1):
             qml.IsingZZ(theta, wires=[i, i + 1])
+    elif group == "xx_all":
+        for i in range(n_qubits - 1):
+            qml.IsingXX(theta, wires=[i, i + 1])
+    elif group == "yy_all":
+        for i in range(n_qubits - 1):
+            qml.IsingYY(theta, wires=[i, i + 1])
     elif group == "x_all":
         for i in range(n_qubits):
             qml.RX(theta, wires=i)
+    elif group == "z_all":
+        for i in range(n_qubits):
+            qml.RZ(theta, wires=i)
     else:  # pragma: no cover - internal consistency guard
         raise ValueError(f"Unknown HVA group: {group!r}")
 

@@ -781,6 +781,101 @@ def plot_speed_accuracy_tradeoff(
 
 
 # ---------------------------------------------------------------------------
+# Plot 13 — Parameter sweeps: error vs swept Hamiltonian parameter
+# ---------------------------------------------------------------------------
+
+# Known phase transitions to mark: (model, sweep_param) -> (x, label).
+# Values assume the canonical couplings in configs (t = 1, Jxy = 1).
+SWEEP_TRANSITIONS: dict[tuple[str, str], tuple[float, str]] = {
+    ("KitaevChain", "mu"): (2.0, r"$\mu_c = 2t$"),
+    ("XXZModel", "Jz"):    (1.0, "Heisenberg point"),
+}
+
+
+def _split_sweep(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split summary rows into (fixed-parameter, swept) subsets.
+
+    Swept rows carry a non-empty `sweep_param`. Pre-sweep CSVs lack the
+    column entirely — then everything is fixed-parameter.
+    """
+    if "sweep_param" not in df.columns:
+        return df, df.iloc[0:0]
+    swept = df["sweep_param"].notna() & (df["sweep_param"].astype(str) != "")
+    return df[~swept], df[swept]
+
+
+def plot_sweep(
+    df_sweep: pd.DataFrame,
+    output_dir: Optional[Path] = None,
+    transitions: Optional[dict] = None,
+) -> list[plt.Figure]:
+    """Mean error vs swept parameter: one figure per (model, sweep_param),
+    one panel per chain size.
+
+    Lines are methods when several are present (averaged over ansatz and
+    optimizer, like plot_scaling); with a single method (the standard_only
+    phase-scan case) lines are ansatze instead (averaged over optimizers).
+    Known transitions from SWEEP_TRANSITIONS are marked with a dashed line —
+    pass `transitions={}` to suppress, or a custom dict for non-canonical
+    couplings (the marker positions assume t = 1 / Jxy = 1).
+    """
+    transitions = SWEEP_TRANSITIONS if transitions is None else transitions
+    figs: list[plt.Figure] = []
+
+    for (model, param), sub in df_sweep.groupby(["model", "sweep_param"]):
+        chain_sizes = sorted(sub["n_sites"].unique())
+        methods = [m for m in ALL_METHODS_ORDERED if m in sub["method"].unique()]
+        by_method = len(methods) > 1
+        if by_method:
+            lines = [(m, METHOD_COLORS[m], METHOD_MARKERS[m]) for m in methods]
+            hue_col = "method"
+        else:
+            ansatze = sorted(sub["ansatz"].unique())
+            palette = sns.color_palette("Set2", len(ansatze))
+            lines = [(a, palette[k], "o") for k, a in enumerate(ansatze)]
+            hue_col = "ansatz"
+
+        fig, axes = plt.subplots(
+            1, len(chain_sizes), figsize=(5.5 * len(chain_sizes), 4.5), sharey=True
+        )
+        if len(chain_sizes) == 1:
+            axes = [axes]
+
+        for ax, n in zip(axes, chain_sizes):
+            n_sub = sub[sub["n_sites"] == n]
+            for label, color, marker in lines:
+                l_sub = n_sub[n_sub[hue_col] == label]
+                means = l_sub.groupby("sweep_value")["mean_rel_error"].mean()
+                stds = l_sub.groupby("sweep_value")["std_rel_error"].mean()
+                ax.errorbar(
+                    means.index, means.values,
+                    yerr=stds.reindex(means.index).values,
+                    marker=marker, color=color, label=label,
+                    capsize=3, linewidth=1.8, markersize=6, alpha=0.9,
+                )
+            if (model, param) in transitions:
+                x_c, t_label = transitions[(model, param)]
+                ax.axvline(x_c, color="black", linestyle="--",
+                           linewidth=1.2, alpha=0.6)
+                ax.text(x_c, ax.get_ylim()[1], f" {t_label}",
+                        fontsize=8, va="top")
+            ax.set_title(f"{model}  |  {n}q", fontweight="bold")
+            ax.set_xlabel(param)
+            ax.set_ylabel("Mean rel. error (%)")
+            ax.legend(fontsize=8, title=hue_col)
+
+        method_note = "" if by_method else f"; method: {methods[0]}" if methods else ""
+        fig.suptitle(
+            f"{model}: error vs {param}  (mean ± std across seeds{method_note})",
+            fontweight="bold", y=1.04,
+        )
+        plt.tight_layout()
+        _save(fig, output_dir, f"13_sweep_{model}_{param}")
+        figs.append(fig)
+    return figs
+
+
+# ---------------------------------------------------------------------------
 # Master entry point
 # ---------------------------------------------------------------------------
 
@@ -792,6 +887,15 @@ def save_all_plots(
     """Generate and save all plots. Call after loading results CSV."""
     output_dir.mkdir(parents=True, exist_ok=True)
     print(f"Saving plots to {output_dir}/")
+
+    df, df_sweep = _split_sweep(df)
+    if not df_sweep.empty:
+        plot_sweep(df_sweep, output_dir)
+        print(f"  [13]   parameter sweep figures done "
+              f"({df_sweep['model'].nunique()} swept model(s))")
+    if df.empty:
+        print("  [note] no fixed-parameter rows; standard plots skipped")
+        return
 
     plot_comparison_overview(df, output_dir)
     print("  [0/10] comparison overview done")

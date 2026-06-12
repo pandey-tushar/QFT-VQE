@@ -24,6 +24,11 @@ conditions, and TFIM h-sweeps remain out of scope for this branch.
 - **`_h_alpha_matrix` is exactly unitary** via the closed form
   H^α = P₊ + e^{iπα} P₋ (H is Hermitian and unitary), replacing the
   eig + SVD-reprojection construction.
+- **Failure rows can no longer crash a campaign** (`qft_vqe/runner.py`): both
+  failure paths called `count_params` while building the FAIL row, so an
+  ansatz/model error (e.g. HVA with an unregistered model) re-raised inside
+  the exception handler and killed the whole run mid-campaign. Now wrapped;
+  such rows record `n_params = -1` with the original error message.
 
 ### Added
 
@@ -65,6 +70,55 @@ conditions, and TFIM h-sweeps remain out of scope for this branch.
   VQE in the set is arXiv:2408.15179), and the XY (exact circuit) and TFIM
   (classically trained Pauli-path) references are not strictly quantum-VQE
   papers. `Oussama Benchmarking/` itself left untouched.
+- **KitaevChain Hamiltonian** (`qft_vqe/hamiltonians.py`): 1D p-wave chain
+  after Jordan-Wigner, open boundaries — −(t+Δ)/2 XX − (t−Δ)/2 YY + (μ/2) Z.
+  The chemical-potential coefficient is μ/2, *not* μ: verified matrix-identical
+  (atol 1e−12) to an independent fermionic ED of
+  H = Σ[−t(c†c+h.c.) + Δ(cc+h.c.)] − μΣ(n−1/2), so the topological transition
+  sits at the literature |μ| = 2t (a −μ Z coefficient would silently rescale it
+  to |μ| = t). Validated: sparse path ≡ dense path; Δ=μ=0 matches the analytic
+  open-chain tight-binding energy; t=Δ shows the Majorana parity doublet
+  (E₁−E₀ ≈ 1.5e−3 at n=10, μ=t vs bulk gap E₂−E₀ ≈ 1.1).
+- **Per-model parameter sweeps** (`qft_vqe/runner.py`, `sweeps:` config block):
+  one swept parameter per model, expanded at job-build time. Swept runs gain a
+  `__mu0.5`-style run_key tag (legacy keys unchanged — existing raw CSVs remain
+  resumable) and `sweep_param`/`sweep_value` columns in raw + summary CSVs;
+  aggregation groups per sweep value (`dropna=False` keeps non-swept models).
+  Pre-sweep raw CSVs still aggregate. `standard_only.yaml` ships the two
+  physics-meaningful scans (KitaevChain μ across μ_c = 2t, 13 values;
+  XXZModel Jz across the Heisenberg point, 9 values — XXZ at Jz = 1 is
+  term-identical to HeisenbergXXX, an in-data anchor), growing it to 1,560
+  runs; `test.yaml` carries a ready-to-uncomment HPC-scale μ-sweep with the
+  job-count consequence stated inline. Scale-factor parameters (TightBinding
+  t, Heisenberg/XY J) are deliberately not swept, and no TFIM h-sweep is
+  configured — that remains out of scope per the 2026-06-11 decisions.
+- **Sweep figures** (`qft_vqe/plotting.py`, `plot_sweep` → `13_sweep_*.png`):
+  mean ± std error vs swept parameter, one figure per (model, param), one
+  panel per chain size; lines = methods, or ansatze when only one method ran
+  (the standard_only case). Known transitions marked (μ_c = 2t, Heisenberg
+  point — positions assume canonical t = 1 / Jxy = 1; override via the
+  `transitions` arg). `save_all_plots` now splits swept from fixed rows, so
+  the pre-existing plots no longer average over sweep values and the
+  convergence plot (which reconstructs untagged run keys) never sees swept
+  rows; pre-sweep CSVs are unaffected.
+- **HVA support for KitaevChain** (`qft_vqe/ansatze.py`): layer groups
+  (`xx_all`, `yy_all`, `z_all`) — XX and YY get separate parameters because
+  their Hamiltonian weights differ (−(t+Δ)/2 vs −(t−Δ)/2), and no even/odd
+  brickwork is needed since all XX bonds mutually commute (likewise YY, Z), so
+  each group is an exact exponential. Reference state |1…1⟩ (exact μ → +∞
+  ground state). Validated: θ = 0 reproduces ⟨1…1|H|1…1⟩ = −nμ/2 exactly and
+  sits 0.2% from E_exact at μ = 20; end-to-end runner trial converges in the
+  topological phase.
+- **KitaevChain in the standard configs** (μ = 1.0, t = Δ = 1, topological
+  phase): added to `models:` in `test.yaml`, `controls.yaml`,
+  `full_benchmark.yaml`, `standard_only.yaml`, `quick_test_lightning.yaml`,
+  and to `hamiltonian_params:` everywhere (one-line opt-in for the curated
+  subsets `aqft_quick`/`medium_benchmark`/`quick_test`). Job-count comments
+  updated; two stale ones corrected along the way (`full_benchmark` said
+  5 sizes/4500 runs with 4 sizes configured → 4320; `standard_only` said ~60
+  runs → 360, now 1,560 with the phase scans; `aqft_quick` said 6 methods/180
+  runs with 11 methods configured → 330). `controls.yaml` header notes FFT-* is a control only for
+  KitaevChain (DST-I diagonalizes hopping, not p-wave pairing).
 
 ### Changed
 

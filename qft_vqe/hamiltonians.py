@@ -59,12 +59,48 @@ def build_transverse_ising(n: int, J: float = 1.0, h: float = 3.0, **_) -> list[
     return terms
 
 
+def build_kitaev_chain(
+    n: int, mu: float = 1.0, t: float = 1.0, delta: float = 1.0, **_
+) -> list[tuple[str, float]]:
+    """Kitaev p-wave chain with open boundaries, after Jordan-Wigner.
+
+    Fermionic model (Kitaev, Phys.-Usp. 44, 131 (2001)):
+
+        H = sum_j [ -t (c+_j c_{j+1} + h.c.) + delta (c_j c_{j+1} + h.c.) ]
+            - mu sum_j (n_j - 1/2)
+
+    Jordan-Wigner with n_j = (1 - Z_j)/2; strings cancel on nearest-neighbour
+    bonds of an open chain (periodic wrapping would pick up the parity string,
+    so this builder is open-BC only):
+
+        hopping   ->  -(t/2)     (X_j X_{j+1} + Y_j Y_{j+1})
+        pairing   ->  -(delta/2) (X_j X_{j+1} - Y_j Y_{j+1})
+        chem. pot ->  +(mu/2) Z_j          [mu/2, not mu: n - 1/2 = -Z/2]
+
+    Topological for |mu| < 2t (delta != 0). There the ground state is a parity
+    doublet split exponentially in n (Majorana edge pair) — the physical gap
+    is E2 - E0, and energy-error benchmarks tighter than the E1 - E0 splitting
+    are ambiguous between the two parity sectors.
+    """
+    terms = []
+    for i in range(n - 1):
+        xx = list("I" * n); xx[i] = "X"; xx[i + 1] = "X"
+        yy = list("I" * n); yy[i] = "Y"; yy[i + 1] = "Y"
+        terms.append(("".join(xx), -0.5 * (t + delta)))
+        terms.append(("".join(yy), -0.5 * (t - delta)))
+    for i in range(n):
+        z = list("I" * n); z[i] = "Z"
+        terms.append(("".join(z), 0.5 * mu))
+    return terms
+
+
 HAMILTONIAN_BUILDERS: dict[str, Callable] = {
     "TightBinding":       build_tight_binding,
     "HeisenbergXXX":      build_heisenberg_xxx,
     "XYModel":            build_xy_model,
     "XXZModel":           build_xxz_model,
     "TransverseIsing_h3": build_transverse_ising,
+    "KitaevChain":        build_kitaev_chain,
 }
 
 

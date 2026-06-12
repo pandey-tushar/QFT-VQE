@@ -1,7 +1,7 @@
 # ============================================================
 # Test sweep — full 10-20 qubit grid
-# 5 models x 6 sizes x 4 ansatze x 2 optimizers x 7 methods x 3 seeds
-# = 5040 runs  |  HPC-scale: run via run.sh / run_gpu.sh, not a laptop.
+# 6 models x 6 sizes x 4 ansatze x 2 optimizers x 7 methods x 3 seeds
+# = 6048 runs  |  HPC-scale: run via run.sh / run_gpu.sh, not a laptop.
 # ============================================================
 
 experiment:
@@ -20,6 +20,7 @@ models:
   - HeisenbergXXX
   - XYModel
   - TightBinding
+  - KitaevChain
 
 ansatze:
   - RealAmplitudes
@@ -48,3 +49,14 @@ hamiltonian_params:
   HeisenbergXXX:      {J: 1.0}
   XYModel:            {J: 1.0}
   TightBinding:       {t: 1.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}
+
+# Uncomment to scan mu across the topological transition (mu_c = 2t) at HPC
+# scale. Each value multiplies the KitaevChain block (1,008 jobs): 7 values
+# -> 12,096 total runs, and 7x the 10-20q sparse exact diagonalizations
+# (slowest near mu = 2 where the gap closes). standard_only.yaml carries the
+# cheap 4-6q version of this scan.
+# sweeps:
+#   KitaevChain:
+#     param: mu
+#     values: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]

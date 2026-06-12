@@ -6,7 +6,7 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 
 ## What's tested
 
-- **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3)
+- **6 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3), KitaevChain (1D p-wave superconductor after Jordan-Wigner; open boundaries, topological for |μ| < 2t)
 - **Chain sizes**: 4–12 qubits dense; up to **20 qubits** with sparse exact energies + `lightning.qubit`/`lightning.gpu`
 - **5 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, HEA (hardware-efficient; RY/RZ + CNOT layers, no final rotation layer), **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
 - **3 optimizers**: COBYLA, SPSA, L-BFGS-B
@@ -154,7 +154,7 @@ vqe:
   max_iter: 400
   seeds: [0, 1, 2, 3, 4]
 
-models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3]
+models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3, KitaevChain]
 ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HEA, HVA]
 optimizers: [COBYLA, SPSA, L_BFGS_B]
 methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]   # any of the 21 (see configs/controls.yaml)
@@ -166,6 +166,24 @@ hamiltonian_params:
   XYModel:            {J: 1.0}
   XXZModel:           {Jxy: 1.0, Jz: 0.5}
   TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {t: 1.0, delta: 1.0}   # mu fixed here, or swept (below)
+
+# Optional: sweep one Hamiltonian parameter per model — add a sweeps: block
+# to any config. Each value becomes its own job group: run keys gain a
+# "__mu0.5" tag, and the raw/summary CSVs gain `sweep_param` / `sweep_value`
+# columns (empty for non-swept models). The model's hamiltonian_params entry
+# supplies the non-swept parameters. Worth sweeping only where the parameter
+# changes the physics (KitaevChain mu through the |mu| = 2t transition,
+# XXZModel Jz through the Jz = Jxy point) — sweeping a pure scale factor
+# (TightBinding t, Heisenberg J) only re-tests optimizer tolerances.
+# configs/standard_only.yaml ships both scans at 4-6 qubits; test.yaml has
+# a ready-to-uncomment HPC-scale Kitaev sweep. python -m qft_vqe.plotting
+# picks swept rows up automatically (13_sweep_<model>_<param>.png, with the
+# phase transition marked).
+sweeps:
+  KitaevChain:
+    param: mu
+    values: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 ```
 
 ## Command-line options

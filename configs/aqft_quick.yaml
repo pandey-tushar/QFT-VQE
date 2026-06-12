@@ -1,5 +1,5 @@
 # Quick AQFT/Fractional-QFT comparison sweep
-# 3 models x 2 sizes x 1 ansatz x 1 optimizer x 6 methods x 5 seeds = 180 jobs
+# 3 models x 2 sizes x 1 ansatz x 1 optimizer x 11 methods x 5 seeds = 330 jobs
 # Target: < 1 hour with 8 workers
 experiment:
   name: aqft_quick
@@ -43,3 +43,4 @@ hamiltonian_params:
   XYModel:            {J: 1.0}
   XXZModel:           {Jxy: 1.0, Jz: 0.5}
   TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}

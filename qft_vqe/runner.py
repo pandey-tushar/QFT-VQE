@@ -43,18 +43,26 @@ class RunSpec:
     exact_energy: float
     ham_params: dict
     device_name: str
+    sweep_param: str = ""              # e.g. "mu"; "" = not swept
+    sweep_value: float | None = None
+
+    @property
+    def _sweep_tag(self) -> str:
+        # Empty when not swept, so legacy run_keys are byte-identical and
+        # existing raw CSVs stay resumable.
+        return f"__{self.sweep_param}{self.sweep_value:g}" if self.sweep_param else ""
 
     def __post_init__(self):
         self.run_key = (
-            f"{self.model}__{self.n_sites}q__{self.ansatz}"
+            f"{self.model}{self._sweep_tag}__{self.n_sites}q__{self.ansatz}"
             f"__{self.optimizer}__{self.method}__seed{self.seed}"
         )
 
     @property
     def config_key(self) -> str:
-        """Unique key for the (model, n_sites, ansatz, optimizer, method) group."""
+        """Unique key for the (model, sweep, n_sites, ansatz, optimizer, method) group."""
         return (
-            f"{self.model}__{self.n_sites}q__{self.ansatz}"
+            f"{self.model}{self._sweep_tag}__{self.n_sites}q__{self.ansatz}"
             f"__{self.optimizer}__{self.method}"
         )
 
@@ -92,6 +100,8 @@ def execute_single_run(spec: RunSpec) -> dict:
         return {
             "run_key": spec.run_key,
             "model": spec.model,
+            "sweep_param": spec.sweep_param,
+            "sweep_value": spec.sweep_value,
             "n_sites": spec.n_sites,
             "ansatz": spec.ansatz,
             "method": spec.method,
@@ -113,10 +123,15 @@ def execute_single_run(spec: RunSpec) -> dict:
         }
 
     except Exception as exc:
-        n_params = count_params(spec.ansatz, spec.n_sites, spec.reps, model=spec.model)
+        try:
+            n_params = count_params(spec.ansatz, spec.n_sites, spec.reps, model=spec.model)
+        except Exception:
+            n_params = -1  # the failure being reported happened in/before param counting
         return {
             "run_key": spec.run_key,
             "model": spec.model,
+            "sweep_param": spec.sweep_param,
+            "sweep_value": spec.sweep_value,
             "n_sites": spec.n_sites,
             "ansatz": spec.ansatz,
             "method": spec.method,
@@ -145,38 +160,60 @@ def execute_single_run(spec: RunSpec) -> dict:
 def build_job_list(config: dict) -> list[RunSpec]:
     vqe = config["vqe"]
     ham_params_map: dict = config.get("hamiltonian_params", {})
+    sweeps_map: dict = config.get("sweeps", {})
     device_name: str = config.get("device", "default.qubit")
+
+    def variants(model: str) -> list[tuple[str, float | None, dict]]:
+        """[(sweep_param, sweep_value, full_params), ...]; one entry if not swept.
+
+        The not-swept sentinel is ("", None) — None, not NaN, because these
+        tuples are exact_cache keys and NaN != NaN would break the lookup.
+        """
+        base = ham_params_map.get(model, {})
+        sweep = sweeps_map.get(model)
+        if not sweep:
+            return [("", None, base)]
+        return [
+            (sweep["param"], float(v), {**base, sweep["param"]: float(v)})
+            for v in sweep["values"]
+        ]
 
     print("Computing exact ground state energies...")
     exact_cache: dict[tuple, float] = {}
     for model in config["models"]:
-        params = ham_params_map.get(model, {})
-        for n in config["chain_sizes"]:
-            term_list = HAMILTONIAN_BUILDERS[model](n, **params)
-            e = exact_ground_state_energy(term_list, n)
-            exact_cache[(model, n)] = e
-            print(f"  {model:22s} | {n:2d}q | E_exact = {e:.6f}")
+        for sweep_param, sweep_value, params in variants(model):
+            for n in config["chain_sizes"]:
+                term_list = HAMILTONIAN_BUILDERS[model](n, **params)
+                e = exact_ground_state_energy(term_list, n)
+                exact_cache[(model, n, sweep_param, sweep_value)] = e
+                tag = f" {sweep_param}={sweep_value:g}" if sweep_param else ""
+                print(f"  {model:22s}{tag} | {n:2d}q | E_exact = {e:.6f}")
 
     specs: list[RunSpec] = []
     for model in config["models"]:
-        for n in config["chain_sizes"]:
-            for ansatz in config["ansatze"]:
-                for optimizer in config["optimizers"]:
-                    for method in config["methods"]:
-                        for seed in vqe["seeds"]:
-                            specs.append(RunSpec(
-                                model=model,
-                                n_sites=n,
-                                ansatz=ansatz,
-                                method=method,
-                                optimizer=optimizer,
-                                seed=seed,
-                                reps=vqe["reps"],
-                                max_iter=vqe["max_iter"],
-                                exact_energy=exact_cache[(model, n)],
-                                ham_params=ham_params_map.get(model, {}),
-                                device_name=device_name,
-                            ))
+        for sweep_param, sweep_value, params in variants(model):
+            for n in config["chain_sizes"]:
+                for ansatz in config["ansatze"]:
+                    for optimizer in config["optimizers"]:
+                        for method in config["methods"]:
+                            for seed in vqe["seeds"]:
+                                specs.append(RunSpec(
+                                    model=model,
+                                    n_sites=n,
+                                    ansatz=ansatz,
+                                    method=method,
+                                    optimizer=optimizer,
+                                    seed=seed,
+                                    reps=vqe["reps"],
+                                    max_iter=vqe["max_iter"],
+                                    exact_energy=exact_cache[
+                                        (model, n, sweep_param, sweep_value)
+                                    ],
+                                    ham_params=params,
+                                    sweep_param=sweep_param,
+                                    sweep_value=sweep_value,
+                                    device_name=device_name,
+                                ))
     return specs
 
 
@@ -185,10 +222,10 @@ def build_job_list(config: dict) -> list[RunSpec]:
 # ---------------------------------------------------------------------------
 
 _RAW_COLUMNS = [
-    "run_key", "model", "n_sites", "ansatz", "method", "optimizer", "seed",
-    "reps", "max_iter", "n_params", "final_energy", "exact_energy",
-    "abs_error", "rel_error_pct", "n_steps", "wall_time_s",
-    "success", "error_msg", "pennylane_version",
+    "run_key", "model", "sweep_param", "sweep_value", "n_sites", "ansatz",
+    "method", "optimizer", "seed", "reps", "max_iter", "n_params",
+    "final_energy", "exact_energy", "abs_error", "rel_error_pct", "n_steps",
+    "wall_time_s", "success", "error_msg", "pennylane_version",
 ]
 
 
@@ -225,14 +262,20 @@ def aggregate_raw_to_summary(raw_path: Path, summary_path: Path) -> pd.DataFrame
         return pd.DataFrame()
 
     df_raw = pd.read_csv(raw_path)
+    for col in ("sweep_param", "sweep_value"):
+        if col not in df_raw.columns:  # raw CSVs from before sweep support
+            df_raw[col] = np.nan
     df_raw = df_raw[df_raw["success"].astype(bool)]
     if df_raw.empty:
         return pd.DataFrame()
 
-    group_cols = ["model", "n_sites", "ansatz", "method", "optimizer"]
+    group_cols = ["model", "sweep_param", "sweep_value",
+                  "n_sites", "ansatz", "method", "optimizer"]
     records = []
 
-    for key, grp in df_raw.groupby(group_cols, sort=True):
+    # dropna=False is load-bearing: non-swept rows have NaN sweep columns and
+    # pandas silently drops NaN group keys by default.
+    for key, grp in df_raw.groupby(group_cols, sort=True, dropna=False):
         grp = grp.sort_values("seed")
         rel_errs = grp["rel_error_pct"].tolist()
         abs_errs = grp["abs_error"].tolist()
@@ -241,11 +284,7 @@ def aggregate_raw_to_summary(raw_path: Path, summary_path: Path) -> pd.DataFrame
 
         n = len(rel_errs)
         records.append({
-            "model": key[0],
-            "n_sites": key[1],
-            "ansatz": key[2],
-            "method": key[3],
-            "optimizer": key[4],
+            **dict(zip(group_cols, key)),
             "reps": int(grp["reps"].iloc[0]),
             "max_iter": int(grp["max_iter"].iloc[0]),
             "n_params": int(grp["n_params"].iloc[0]),
@@ -342,11 +381,15 @@ def run_experiment(
 
         status = "OK  " if row["success"] else "FAIL"
         tag = "+" if row["method"] != "Standard" else " "
+        model_label = (
+            f"{row['model']}({row['sweep_param']}={row['sweep_value']:g})"
+            if row.get("sweep_param") else row["model"]
+        )
         ts = datetime.now().strftime("%H:%M:%S")
         print(
             f"  [{ts} | elapsed {elapsed/60:6.1f}m] "
             f"[{completed_count:4d}/{total}] {tag} {row['method']:18s} | "
-            f"{row['model']:18s} {row['optimizer']:8s} {row['n_sites']:2d}q | "
+            f"{model_label:18s} {row['optimizer']:8s} {row['n_sites']:2d}q | "
             f"err={row['rel_error_pct']:7.2f}% | {row['wall_time_s']:.1f}s | "
             f"ETA {eta_s / 60:.1f}m [{status}]",
             flush=True,
@@ -369,15 +412,22 @@ def run_experiment(
                     row = future.result()
                 except Exception as exc:
                     spec = futures[future]
+                    try:
+                        n_params = count_params(
+                            spec.ansatz, spec.n_sites, spec.reps, model=spec.model
+                        )
+                    except Exception:
+                        n_params = -1
                     row = {
                         "run_key": spec.run_key,
-                        "model": spec.model, "n_sites": spec.n_sites,
+                        "model": spec.model,
+                        "sweep_param": spec.sweep_param,
+                        "sweep_value": spec.sweep_value,
+                        "n_sites": spec.n_sites,
                         "ansatz": spec.ansatz, "method": spec.method,
                         "optimizer": spec.optimizer, "seed": spec.seed,
                         "reps": spec.reps, "max_iter": spec.max_iter,
-                        "n_params": count_params(
-                            spec.ansatz, spec.n_sites, spec.reps, model=spec.model
-                        ),
+                        "n_params": n_params,
                         "final_energy": float("nan"), "exact_energy": spec.exact_energy,
                         "abs_error": float("nan"), "rel_error_pct": float("nan"),
                         "n_steps": 0, "wall_time_s": 0.0,

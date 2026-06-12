@@ -9,14 +9,15 @@
 #      Fourier structure special?
 #   3. FFT-* (DST-I Givens network): the physically correct momentum
 #      transform for the free-fermion chains (TightBinding, XY) — the honest
-#      comparator for every qubit-QFT claim.
+#      comparator for every qubit-QFT claim. For KitaevChain it is a control
+#      only: DST-I diagonalizes hopping, not the p-wave pairing.
 #   4. HVA: the standard physics-motivated ansatz baseline
 #      (Wiersema et al., PRX Quantum 1, 020319 (2020)).
 #   5. TrueFracQFT-* vs FracQFT-*: true matrix power QFT^0.5 vs the
 #      gate-interpolated heuristic.
 #
-# Size: 21 methods x 5 models x 3 sizes x 4 ansatze x 3 optimizers x 10 seeds
-#       = 37,800 runs. Trim knobs if needed: seeds -> [0..4] halves it;
+# Size: 21 methods x 6 models x 3 sizes x 4 ansatze x 3 optimizers x 10 seeds
+#       = 45,360 runs. Trim knobs if needed: seeds -> [0..4] halves it;
 #       drop SPSA -> x2/3; drop EfficientSU2_circular -> x3/4.
 # Run on Palmetto:  EXP_NAME=controls CONFIG_NAME=configs/controls.yaml sbatch run.sh
 # ============================================================
@@ -37,6 +38,7 @@ models:
   - XYModel
   - XXZModel
   - TransverseIsing_h3
+  - KitaevChain
 
 chain_sizes: [4, 6, 8]
 
@@ -80,3 +82,4 @@ hamiltonian_params:
   XYModel:            {J: 1.0}
   XXZModel:           {Jxy: 1.0, Jz: 0.5}
   TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}

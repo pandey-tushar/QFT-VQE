@@ -1,7 +1,7 @@
 # ============================================================
 # Full benchmark config
-# 5 models × 5 sizes × 3 ansatze × 3 optimizers × 4 methods × 5 seeds
-# = 4500 runs  |  expected wall time: several hours
+# 6 models × 4 sizes × 3 ansatze × 3 optimizers × 4 methods × 5 seeds
+# = 4320 runs  |  expected wall time: several hours
 #
 # Recommended: run with --hpc on a SLURM cluster, or overnight locally.
 # ============================================================
@@ -26,6 +26,7 @@ models:
   - XYModel
   - XXZModel
   - TransverseIsing_h3
+  - KitaevChain
 
 ansatze:
   - EfficientSU2_linear
@@ -51,3 +52,4 @@ hamiltonian_params:
   XYModel:            {J: 1.0}
   XXZModel:           {Jxy: 1.0, Jz: 0.5}
   TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}

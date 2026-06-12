@@ -1,6 +1,14 @@
 # ============================================================
-# Standard method only — all ansatze, 4 and 6 sites
-# ~60 runs (~2-5 min)
+# Standard method only — all ansatze, 4 and 6 sites.
+# Doubles as the phase-scan config: KitaevChain mu swept across the
+# topological transition (mu_c = 2t) and XXZModel Jz swept across the
+# Heisenberg point (XXZ at Jz = Jxy = 1 coincides with HeisenbergXXX —
+# an in-data cross-check). Other models stay at fixed parameters
+# (t / J are pure scale factors; sweeping them probes only optimizer
+# tolerances, not physics).
+# Jobs (block = 3 ansatze x 2 optimizers x 2 sizes x 5 seeds = 60):
+#   4 fixed models x 60 = 240; KitaevChain 13 mu x 60 = 780;
+#   XXZModel 9 Jz x 60 = 540  ->  1,560 runs total.
 # ============================================================
 
 experiment:
@@ -19,6 +27,7 @@ models:
   - XYModel
   - XXZModel
   - TransverseIsing_h3
+  - KitaevChain
 
 ansatze:
   - EfficientSU2_linear
@@ -40,3 +49,12 @@ hamiltonian_params:
   XYModel:            {J: 1.0}
   XXZModel:           {Jxy: 1.0, Jz: 0.5}
   TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}   # mu overridden by sweep
+
+sweeps:
+  KitaevChain:
+    param: mu        # topological |mu| < 2t; transition at mu = 2
+    values: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 3.5]
+  XXZModel:
+    param: Jz        # gapless XY phase |Jz| < Jxy; Heisenberg point at Jz = 1
+    values: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
