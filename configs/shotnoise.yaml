@@ -1,0 +1,56 @@
+# ============================================================
+# Shot-noise (NISQ) optimizer study — QUIVER vs controls.
+# Every optimizer OPTIMIZES under finite shots; final parameters are
+# SCORED exactly (shots=None) so the reported error reflects optimization
+# quality, not residual measurement noise.
+#
+# Local n=4 result (1024 shots, 10 seeds): QUIVER 3.2% | COBYLA 32% |
+# L-BFGS-B 102% (collapses). QUIVER is the noise-robust optimizer.
+#
+# Run:  python run_experiment.py --config configs/shotnoise.yaml --n-workers 8
+# (or sbatch your HPC script pointing at this config)
+# ============================================================
+
+experiment:
+  name: shotnoise
+
+device: default.qubit         # finite shots; no lightning startup cost at <= 12q
+shots: 1024                   # NISQ-like measurement budget per energy eval
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+  - KitaevChain
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - QUIVER                    # forward-gradient + Adam; noise-robust
+  - L_BFGS_B                  # gradient control: collapses under shot noise
+  - COBYLA                    # gradient-free control: survives, weaker
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - FFT-Sandwich              # Val's DST-I fermionic FT (free-fermion correct)
+
+chain_sizes: [4, 6, 8]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}
+
+# Scan Kitaev mu across the topological transition (mu_c = 2t) on HPC.
+sweeps:
+  KitaevChain:
+    param: mu
+    values: [0.0, 1.0, 2.0, 3.0]

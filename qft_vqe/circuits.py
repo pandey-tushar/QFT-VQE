@@ -238,17 +238,25 @@ def build_qnode(
     reps: int,
     device_name: str = "default.qubit",
     model: str | None = None,
+    shots: int | None = None,
+    device_seed: int | None = None,
 ) -> qml.QNode:
     """Build the energy QNode for one (method, ansatz) combination.
 
     Circuit order: |0...0> -> [method pre-layer] -> ansatz -> [method
     post-layer] -> expval(H). `model` is only required by the HVA ansatz
     (per-model layer structure and reference state); other ansaetze ignore it.
+
+    `shots` enables finite-shot (NISQ) optimization; `device_seed` makes the
+    shot noise reproducible per run.
     """
     if method not in SUPPORTED_METHODS:
         raise ValueError(f"Unknown method: {method!r}. Choose from {SUPPORTED_METHODS}")
 
-    dev = qml.device(device_name, wires=n_qubits, shots=None)
+    if shots is not None and device_seed is not None:
+        dev = qml.device(device_name, wires=n_qubits, shots=shots, seed=device_seed)
+    else:
+        dev = qml.device(device_name, wires=n_qubits, shots=shots)
 
     # Built once per QNode (not per evaluation)
     frac_matrix = (
