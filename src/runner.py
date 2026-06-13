@@ -46,6 +46,8 @@ class RunSpec:
     device_name: str
     sweep_param: str = ""              # e.g. "mu"; "" = not swept
     sweep_value: float | None = None
+    shots: int | None = None           # finite shots for NISQ optimization; None = exact
+    shots_swept: bool = False          # True only when shots is a swept dimension
 
     @property
     def _sweep_tag(self) -> str:
@@ -53,9 +55,15 @@ class RunSpec:
         # existing raw CSVs stay resumable.
         return f"__{self.sweep_param}{self.sweep_value:g}" if self.sweep_param else ""
 
+    @property
+    def _shots_tag(self) -> str:
+        # Empty unless shots is a swept dimension, mirroring _sweep_tag: keeps
+        # fixed-shots and exact run_keys byte-identical to legacy.
+        return f"__shots{self.shots}" if self.shots_swept else ""
+
     def __post_init__(self):
         self.run_key = (
-            f"{self.model}{self._sweep_tag}__{self.n_sites}q__{self.ansatz}"
+            f"{self.model}{self._sweep_tag}{self._shots_tag}__{self.n_sites}q__{self.ansatz}"
             f"__{self.optimizer}__{self.method}__seed{self.seed}"
         )
 
@@ -63,7 +71,7 @@ class RunSpec:
     def config_key(self) -> str:
         """Unique key for the (model, sweep, n_sites, ansatz, optimizer, method) group."""
         return (
-            f"{self.model}{self._sweep_tag}__{self.n_sites}q__{self.ansatz}"
+            f"{self.model}{self._sweep_tag}{self._shots_tag}__{self.n_sites}q__{self.ansatz}"
             f"__{self.optimizer}__{self.method}"
         )
 
@@ -88,13 +96,31 @@ def execute_single_run(spec: RunSpec) -> dict:
         circuit = build_qnode(
             spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
             model=spec.model,
-            # adjoint only for the gradient consumer; COBYLA/SPSA keep the
-            # numpy-interface QNode so archived runs reproduce bit-for-bit
-            diff_method="adjoint" if spec.optimizer == "L_BFGS_B" else None,
+            # adjoint only for the gradient consumer on EXACT runs; COBYLA/SPSA
+            # keep the numpy-interface QNode so archived runs reproduce bit-for-bit.
+            # Under finite shots adjoint is unavailable, so L_BFGS_B drops it and
+            # finite-differences the noisy circuit (collapses — the NISQ control).
+            diff_method="adjoint" if (spec.optimizer == "L_BFGS_B" and spec.shots is None) else None,
+            shots=spec.shots, device_seed=spec.seed,
         )
-        opt = run_optimization(circuit, init_params, spec.optimizer, spec.max_iter)
+        opt = run_optimization(
+            circuit, init_params, spec.optimizer, spec.max_iter,
+            seed=spec.seed, shots=spec.shots,
+        )
 
-        abs_err = abs(opt.final_energy - spec.exact_energy)
+        # Shot-noise protocol: the optimizer sees noisy energies, but we SCORE the
+        # final parameters exactly (shots=None) so the recorded error reflects
+        # optimization quality, not residual measurement noise on the final eval.
+        if spec.shots is not None and opt.final_params is not None:
+            exact_circuit = build_qnode(
+                spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
+                model=spec.model, shots=None,
+            )
+            final_energy = float(exact_circuit(opt.final_params))
+        else:
+            final_energy = opt.final_energy
+
+        abs_err = abs(final_energy - spec.exact_energy)
         rel_err = (
             abs_err / abs(spec.exact_energy) * 100.0
             if abs(spec.exact_energy) > 1e-10
@@ -106,6 +132,7 @@ def execute_single_run(spec: RunSpec) -> dict:
             "model": spec.model,
             "sweep_param": spec.sweep_param,
             "sweep_value": spec.sweep_value,
+            "shots": spec.shots,
             "n_sites": spec.n_sites,
             "ansatz": spec.ansatz,
             "method": spec.method,
@@ -114,7 +141,7 @@ def execute_single_run(spec: RunSpec) -> dict:
             "reps": spec.reps,
             "max_iter": spec.max_iter,
             "n_params": n_params,
-            "final_energy": opt.final_energy,
+            "final_energy": final_energy,
             "exact_energy": spec.exact_energy,
             "abs_error": abs_err,
             "rel_error_pct": rel_err,
@@ -136,6 +163,7 @@ def execute_single_run(spec: RunSpec) -> dict:
             "model": spec.model,
             "sweep_param": spec.sweep_param,
             "sweep_value": spec.sweep_value,
+            "shots": spec.shots,
             "n_sites": spec.n_sites,
             "ansatz": spec.ansatz,
             "method": spec.method,
@@ -178,6 +206,12 @@ def build_job_list(config: dict) -> list[RunSpec]:
     ham_params_map: dict = config.get("hamiltonian_params", {})
     sweeps_map: dict = config.get("sweeps", {})
     device_name: str = config.get("device", "default.qubit")
+    # Fixed shots (scalar `shots:`) by default; an optional `shots_sweep:` list
+    # turns shots into a swept dimension (one run set per shot count), tagged in
+    # the run_key and grouped in the summary — analogous to the Hamiltonian sweeps.
+    shots = config.get("shots")
+    shots_sweep = config.get("shots_sweep")
+    shots_values = shots_sweep if shots_sweep else [shots]
 
     # A misplaced or typo'd reps_scaling would otherwise be silently ignored
     # (the ansatz would run at the fixed `reps`) — fail loudly before any jobs.
@@ -234,23 +268,26 @@ def build_job_list(config: dict) -> list[RunSpec]:
                     for optimizer in config["optimizers"]:
                         for method in config["methods"]:
                             for seed in vqe["seeds"]:
-                                specs.append(RunSpec(
-                                    model=model,
-                                    n_sites=n,
-                                    ansatz=ansatz,
-                                    method=method,
-                                    optimizer=optimizer,
-                                    seed=seed,
-                                    reps=_resolve_reps(vqe, ansatz, n),
-                                    max_iter=vqe["max_iter"],
-                                    exact_energy=exact_cache[
-                                        (model, n, sweep_param, sweep_value)
-                                    ],
-                                    ham_params=params,
-                                    sweep_param=sweep_param,
-                                    sweep_value=sweep_value,
-                                    device_name=device_name,
-                                ))
+                                for shots_val in shots_values:
+                                    specs.append(RunSpec(
+                                        model=model,
+                                        n_sites=n,
+                                        ansatz=ansatz,
+                                        method=method,
+                                        optimizer=optimizer,
+                                        seed=seed,
+                                        reps=_resolve_reps(vqe, ansatz, n),
+                                        max_iter=vqe["max_iter"],
+                                        exact_energy=exact_cache[
+                                            (model, n, sweep_param, sweep_value)
+                                        ],
+                                        ham_params=params,
+                                        sweep_param=sweep_param,
+                                        sweep_value=sweep_value,
+                                        device_name=device_name,
+                                        shots=shots_val,
+                                        shots_swept=bool(shots_sweep),
+                                    ))
     return specs
 
 
@@ -259,7 +296,7 @@ def build_job_list(config: dict) -> list[RunSpec]:
 # ---------------------------------------------------------------------------
 
 _RAW_COLUMNS = [
-    "run_key", "model", "sweep_param", "sweep_value", "n_sites", "ansatz",
+    "run_key", "model", "sweep_param", "sweep_value", "shots", "n_sites", "ansatz",
     "method", "optimizer", "seed", "reps", "max_iter", "n_params",
     "final_energy", "exact_energy", "abs_error", "rel_error_pct", "n_steps",
     "wall_time_s", "success", "error_msg", "pennylane_version",
@@ -277,10 +314,17 @@ def load_completed_keys(raw_path: Path) -> set[str]:
 
 
 def _append_raw_row(row: dict, raw_path: Path, lock: threading.Lock) -> None:
-    flat = {k: row[k] for k in _RAW_COLUMNS if k in row}
+    # Pin the column set with `columns=_RAW_COLUMNS` so a row dict missing a key
+    # (e.g. a hard worker-process death building a partial fallback row) writes an
+    # explicit NaN in that column rather than shifting every later column left in
+    # the appended header-less line — which previously slid `error_msg` into the
+    # `success` slot and silently mislabelled the crashed run as a success.
+    flat = {k: row.get(k) for k in _RAW_COLUMNS}
     with lock:
         write_header = not raw_path.exists()
-        pd.DataFrame([flat]).to_csv(raw_path, mode="a", header=write_header, index=False)
+        pd.DataFrame([flat], columns=_RAW_COLUMNS).to_csv(
+            raw_path, mode="a", header=write_header, index=False
+        )
 
 
 def _save_convergence(row: dict, convergence_dir: Path) -> None:
@@ -299,14 +343,14 @@ def aggregate_raw_to_summary(raw_path: Path, summary_path: Path) -> pd.DataFrame
         return pd.DataFrame()
 
     df_raw = pd.read_csv(raw_path)
-    for col in ("sweep_param", "sweep_value"):
-        if col not in df_raw.columns:  # raw CSVs from before sweep support
+    for col in ("sweep_param", "sweep_value", "shots"):
+        if col not in df_raw.columns:  # raw CSVs from before sweep/shots support
             df_raw[col] = np.nan
     df_raw = df_raw[df_raw["success"].astype(bool)]
     if df_raw.empty:
         return pd.DataFrame()
 
-    group_cols = ["model", "sweep_param", "sweep_value",
+    group_cols = ["model", "sweep_param", "sweep_value", "shots",
                   "n_sites", "ansatz", "method", "optimizer"]
     records = []
 
@@ -460,6 +504,7 @@ def run_experiment(
                         "model": spec.model,
                         "sweep_param": spec.sweep_param,
                         "sweep_value": spec.sweep_value,
+                        "shots": spec.shots,
                         "n_sites": spec.n_sites,
                         "ansatz": spec.ansatz, "method": spec.method,
                         "optimizer": spec.optimizer, "seed": spec.seed,

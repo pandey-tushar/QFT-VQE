@@ -9,7 +9,7 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 - **6 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3), KitaevChain (1D p-wave superconductor after Jordan-Wigner; open boundaries, topological for |μ| < 2t)
 - **Chain sizes**: 4–12 qubits dense; up to **20 qubits** with sparse exact energies + `lightning.qubit`/`lightning.gpu`
 - **5 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, HEA (hardware-efficient; RY/RZ + CNOT layers, no final rotation layer), **HVA** (Hamiltonian Variational Ansatz, Wiersema et al., PRX Quantum 1, 020319)
-- **3 optimizers**: COBYLA, SPSA, L-BFGS-B (exact adjoint gradients on lightning — gradient cost independent of parameter count)
+- **4 optimizers**: COBYLA, SPSA, L-BFGS-B (exact adjoint gradients on lightning — gradient cost independent of parameter count), QUIVER (forward-gradient + Adam; shot-robust NISQ optimizer)
 - **21 circuit methods**:
   - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
   - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
@@ -51,7 +51,7 @@ src/                      Core library
   ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HEA, HVA
   circuits.py             QNode builder; method dispatch (QFT/AQFT/FracQFT/controls/FFT/TrueFracQFT)
   transforms.py           Fermionic Fourier transform: DST-I Givens network (Jordan-Wigner)
-  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B (adjoint gradients); runs each VQE optimization
+  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B (adjoint gradients), QUIVER (forward-gradient + Adam); runs each VQE optimization
   runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
   plotting.py             12 plot types + the plot CLI (python -m src.plotting)
 
@@ -77,7 +77,7 @@ CHANGELOG.md              Change audit trail
 - **Per-seed statistics**: one row per (model, n_sites, ansatz, method, optimizer) with JSON arrays for per-seed values plus mean/std/min/max columns
 - **Parallel execution**: `ProcessPoolExecutor` for safety with all PennyLane backends
 - **HPC mode**: `--hpc` flag for sequential execution inside SLURM array jobs
-- **Reproducible**: random seeds control initial parameters; SPSA seed is fixed independently for reproducible perturbations
+- **Reproducible**: a per-run seed controls initial parameters, the SPSA/QUIVER perturbation directions, and (under finite shots) the device shot noise
 
 ## Headline results
 
@@ -159,7 +159,7 @@ vqe:
 
 models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3, KitaevChain]
 ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes, HEA, HVA]
-optimizers: [COBYLA, SPSA, L_BFGS_B]
+optimizers: [COBYLA, SPSA, L_BFGS_B, QUIVER]
 methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]   # any of the 21 (see configs/controls.yaml)
 chain_sizes: [4, 6, 8, 10, 12]
 
@@ -187,6 +187,18 @@ sweeps:
   KitaevChain:
     param: mu
     values: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+
+# Optional: finite-shot (NISQ) optimization. `shots: N` runs every circuit
+# evaluation at N samples (exact when omitted); `shots_sweep: [..]` makes the
+# shot count a swept dimension instead — one job group per value, run keys gain
+# a "__shots512" tag and the CSVs gain a `shots` column (exactly like sweeps:).
+# The optimizer sees noisy energies, but the final parameters are re-scored
+# exactly, so the recorded error reflects optimization quality not residual
+# shot noise. QUIVER is the shot-robust optimizer (max_iter honored in full —
+# no 150 cap); L_BFGS_B drops its adjoint gradient under shots and collapses
+# (the intended NISQ control). `python -m src.plotting` facets a shots sweep per
+# shot count (shots<N>/ subdirs) and adds error-vs-shots figures (14_shots_*.png).
+shots_sweep: [128, 256, 512, 1024, 2048, 4096]
 ```
 
 ## Command-line options

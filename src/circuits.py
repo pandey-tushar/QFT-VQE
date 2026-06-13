@@ -239,6 +239,8 @@ def build_qnode(
     device_name: str = "default.qubit",
     model: str | None = None,
     diff_method: str | None = None,
+    shots: int | None = None,
+    device_seed: int | None = None,
 ) -> qml.QNode:
     """Build the energy QNode for one (method, ansatz) combination.
 
@@ -250,11 +252,22 @@ def build_qnode(
     the gradient-free optimizers; "adjoint" switches to the autograd
     interface so qml.grad can drive lightning's adjoint differentiation
     (L_BFGS_B). Forward evaluation accepts plain numpy arrays either way.
+
+    `shots` enables finite-shot (NISQ) optimization; `device_seed` makes the
+    shot noise reproducible per run. Adjoint differentiation needs exact
+    expectation values, so callers must not pair ``diff_method="adjoint"`` with
+    finite ``shots`` (the runner gates this — L_BFGS_B drops adjoint under shots).
     """
     if method not in SUPPORTED_METHODS:
         raise ValueError(f"Unknown method: {method!r}. Choose from {SUPPORTED_METHODS}")
 
-    dev = qml.device(device_name, wires=n_qubits, shots=None)
+    # Finite shots are applied to the QNode via qml.set_shots (below), not the
+    # device — setting shots on the device is deprecated in PennyLane 0.45+.
+    # `device_seed` (used only when sampling) makes the shot noise reproducible.
+    if shots is not None:
+        dev = qml.device(device_name, wires=n_qubits, seed=device_seed)
+    else:
+        dev = qml.device(device_name, wires=n_qubits)
 
     # Built once per QNode (not per evaluation)
     frac_matrix = (
@@ -344,5 +357,9 @@ def build_qnode(
         return qml.expval(hamiltonian)
 
     if diff_method is None:
-        return qml.QNode(circuit, dev, interface="numpy")
-    return qml.QNode(circuit, dev, interface="autograd", diff_method=diff_method)
+        qnode = qml.QNode(circuit, dev, interface="numpy")
+    else:
+        qnode = qml.QNode(circuit, dev, interface="autograd", diff_method=diff_method)
+    if shots is not None:
+        qnode = qml.set_shots(qnode, shots=shots)
+    return qnode

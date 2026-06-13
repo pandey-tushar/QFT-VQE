@@ -3,6 +3,57 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — 2026-06-13
+
+NISQ / shot-noise track: a forward-gradient optimizer (QUIVER) and finite-shot
+support, plus the SPSA best-iterate correction.
+
+### Added
+
+- **QUIVER optimizer** (`src/optimizers.py`): forward-gradient + Adam with an
+  adaptive number of random directions V (Coyle et al., arXiv:2606.09734).
+  Estimates the gradient from V central finite-difference directional
+  derivatives and re-derives V after a warmup from the running gradient
+  magnitude. Gradient-free (no parameter-shift), so it runs under finite shots
+  where adjoint differentiation is unavailable. The paper's companion lever —
+  adaptive shots-per-direction M — is intentionally omitted (evaluation is exact
+  or at a fixed/swept shot count), so no noise-variance estimate is tracked.
+  Unlike SPSA/L_BFGS_B, QUIVER is **not** capped at 150 iterations: it is
+  Adam-based and keeps converging, so it honors the configured `max_iter` in
+  full (capping silently under-trains it).
+- **Finite-shot (NISQ) optimization** (`src/circuits.py`, `src/runner.py`):
+  `shots: N` runs every evaluation at N samples via `qml.set_shots` (the
+  device-level `shots=` is deprecated in PennyLane 0.45); `device_seed` makes
+  the shot noise reproducible per run. `shots_sweep: [..]` makes shots a swept
+  dimension (one job group per value, `__shots<N>` run-key tag + a `shots` CSV
+  column), mirroring Hamiltonian `sweeps:`. The optimizer sees noisy energies
+  but the final parameters are re-scored exactly, so the recorded error is
+  optimization quality, not residual shot noise. `L_BFGS_B` drops its adjoint
+  gradient under shots and finite-differences the noisy circuit (collapses — the
+  intended NISQ control).
+- **Shot-aware plotting** (`src/plotting.py`): `python -m src.plotting` facets a
+  shots sweep per shot count (`shots<N>/` subdirectories, so no plot silently
+  averages across shot counts) and adds an error-vs-shots view
+  (`14_shots_<model>.png`). Convergence-curve lookup now reconstructs the
+  `__shots<N>` run-key tag so shot-swept curves are found.
+
+### Changed
+
+- **SPSA reports the best iterate, seeded per run** (`src/optimizers.py`):
+  constant-gain SPSA random-walks rather than settling, so `final_energy` /
+  `final_params` now report the best iterate visited (not the last), and the
+  perturbation seed is per-run (was a fixed global `_SPSA_SEED = 42`). Archived
+  pre-correction SPSA runs are no longer bit-comparable.
+
+### Fixed
+
+- **Raw-CSV column shift on hard worker-process death** (`src/runner.py`): the
+  process-pool fallback row (built when a worker dies so `future.result()`
+  raises) omitted the `shots` key, shifting every later column left in the
+  appended header-less line — silently relabelling the crashed run as a success.
+  `_append_raw_row` now pins the column set with `columns=_RAW_COLUMNS`, so a
+  missing key writes an explicit NaN in the right column.
+
 ## [Unreleased] — 2026-06-12
 
 Scaling upgrades for the ≥14-qubit campaigns, selected from the audit of the

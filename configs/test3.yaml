@@ -1,0 +1,56 @@
+experiment:
+  name: test3
+
+device: lightning.qubit
+
+vqe:
+  reps: 2
+  max_iter: 1500
+  seeds: [0, 1, 2]
+  reps_scaling:
+    EfficientSU2_linear: 0.5
+    RealAmplitudes: 0.5
+    HEA: 0.5
+    HVA: 1.0
+
+models:
+  - TransverseIsing_h3
+  - XXZModel
+  - HeisenbergXXX
+  - XYModel
+  - TightBinding
+  - KitaevChain
+
+ansatze:
+  - RealAmplitudes
+  - EfficientSU2_linear
+  - HEA
+  - HVA
+
+optimizers:
+  - QUIVER
+
+methods:     
+  - Standard
+  - QFT-Only-Before
+  - QFT-Only-After
+  - QFT-Sandwich
+  - AQFT2-Only-Before
+  - AQFT2-Only-After
+  - AQFT2-Sandwich
+
+chain_sizes: [2, 4, 6, 8, 10]
+shots_sweep: [128, 256, 512, 1024, 2048, 4096]
+
+hamiltonian_params:
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  TightBinding:       {t: 1.0}
+  KitaevChain:        {mu: 1.0, t: 1.0, delta: 1.0}
+
+sweeps:
+  KitaevChain:
+    param: mu
+    values: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]

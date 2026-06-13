@@ -518,10 +518,16 @@ def plot_convergence_curves(
     model_filter: Optional[str] = None,
     n_sites_filter: Optional[int] = None,
     output_dir: Optional[Path] = None,
+    shots_tagged: bool = False,
 ) -> plt.Figure:
     """
     For each (ansatz, optimizer, method) group, plot mean ± std convergence.
     Filter by model and/or n_sites to keep the figure readable.
+
+    `shots_tagged=True` reconstructs the per-run convergence key with the
+    ``__shots<N>`` segment that RunSpec adds for shots-swept campaigns, so the
+    JSON files are found. (Hamiltonian-swept rows never reach this plot — they
+    are routed to plot_sweep — so only the shots tag is needed here.)
     """
     sub = df.copy()
     if model_filter:
@@ -548,9 +554,14 @@ def plot_convergence_curves(
                 for _, row in m_df.iterrows():
                     # Iterate seeds
                     seeds = row.get("seeds") or []
+                    shots_tag = (
+                        f"__shots{int(row['shots'])}"
+                        if shots_tagged and pd.notna(row.get("shots"))
+                        else ""
+                    )
                     for seed in seeds:
                         key = (
-                            f"{row['model']}__{row['n_sites']}q__{ansatz}"
+                            f"{row['model']}{shots_tag}__{row['n_sites']}q__{ansatz}"
                             f"__{opt}__{method}__seed{seed}"
                         )
                         path = convergence_dir / f"{key}.json"
@@ -897,6 +908,66 @@ def plot_sweep(
 
 
 # ---------------------------------------------------------------------------
+# Plot 14 — Shot-noise scaling: error vs shot count (the shots_sweep deliverable)
+# ---------------------------------------------------------------------------
+
+def plot_shots_scaling(
+    df: pd.DataFrame,
+    output_dir: Optional[Path] = None,
+) -> list[plt.Figure]:
+    """Mean error vs shot count: one figure per model, one panel per chain size,
+    lines = methods (mean ± std across seeds, averaged over ansatz/optimizer).
+
+    This is the headline view for a ``shots_sweep`` campaign — how VQE accuracy
+    depends on the per-evaluation shot budget. Only meaningful when the summary
+    spans more than one shot count; ``save_all_plots`` calls it in that case
+    (and on the *full* df, before faceting the rest of the suite per shot count).
+    Models that also carry a Hamiltonian sweep are averaged over the swept
+    parameter here; the parameter-resolved view is plot_sweep, faceted per shot
+    count.
+    """
+    figs: list[plt.Figure] = []
+    models = sorted(df["model"].unique())
+    for model in models:
+        sub = df[df["model"] == model]
+        chain_sizes = sorted(sub["n_sites"].unique())
+        methods = [m for m in ALL_METHODS_ORDERED if m in sub["method"].unique()]
+
+        fig, axes = plt.subplots(
+            1, len(chain_sizes), figsize=(5.5 * len(chain_sizes), 4.5), sharey=True
+        )
+        if len(chain_sizes) == 1:
+            axes = [axes]
+
+        for ax, n in zip(axes, chain_sizes):
+            n_sub = sub[sub["n_sites"] == n]
+            for method in methods:
+                m_sub = n_sub[n_sub["method"] == method]
+                means = m_sub.groupby("shots")["mean_rel_error"].mean()
+                if means.empty:
+                    continue
+                stds = m_sub.groupby("shots")["std_rel_error"].mean()
+                ax.errorbar(
+                    means.index, means.values,
+                    yerr=stds.reindex(means.index).values,
+                    marker=METHOD_MARKERS[method], color=METHOD_COLORS[method],
+                    label=method, capsize=3, linewidth=1.8, markersize=6, alpha=0.9,
+                )
+            ax.set_xscale("log", base=2)
+            ax.set_title(f"{model}  |  {n}q", fontweight="bold")
+            ax.set_xlabel("Shots per evaluation")
+            ax.set_ylabel("Mean rel. error (%)")
+            ax.legend(fontsize=8, title="method")
+
+        fig.suptitle(f"{model}: error vs shot count  (mean ± std across seeds)",
+                     fontweight="bold", y=1.04)
+        plt.tight_layout()
+        _save(fig, output_dir, f"14_shots_{model}")
+        figs.append(fig)
+    return figs
+
+
+# ---------------------------------------------------------------------------
 # Master entry point
 # ---------------------------------------------------------------------------
 
@@ -905,9 +976,49 @@ def save_all_plots(
     output_dir: Path,
     convergence_dir: Optional[Path] = None,
 ) -> None:
-    """Generate and save all plots. Call after loading results CSV."""
+    """Generate and save all plots. Call after loading results CSV.
+
+    Shot-aware: if the summary spans more than one shot count (a ``shots_sweep``
+    campaign) the per-method/per-config plots would otherwise silently average
+    over shot counts. Instead we render the cross-shots ``plot_shots_scaling``
+    once on the full data, then render the full suite separately for each shot
+    count into a ``shots<N>/`` subdirectory. Exact and single-shot campaigns are
+    unaffected (one suite, in ``output_dir`` directly — byte-identical layout to
+    before).
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    shot_counts = (
+        sorted(int(s) for s in df["shots"].dropna().unique())
+        if "shots" in df.columns else []
+    )
+
+    if len(shot_counts) > 1:
+        print(f"Saving plots to {output_dir}/ (shots sweep: {shot_counts})")
+        plot_shots_scaling(df, output_dir)
+        print(f"  [14]   shots-scaling figures done "
+              f"({df['model'].nunique()} model(s), {len(shot_counts)} shot counts)")
+        for s in shot_counts:
+            sub_dir = output_dir / f"shots{s}"
+            print(f"  --- shots = {s} -> {sub_dir}/ ---")
+            _render_plot_suite(df[df["shots"] == s], sub_dir,
+                               convergence_dir, shots_tagged=True)
+        print(f"All plots saved to {output_dir}/")
+        return
+
     print(f"Saving plots to {output_dir}/")
+    _render_plot_suite(df, output_dir, convergence_dir, shots_tagged=False)
+    print(f"All plots saved to {output_dir}/")
+
+
+def _render_plot_suite(
+    df: pd.DataFrame,
+    output_dir: Path,
+    convergence_dir: Optional[Path] = None,
+    shots_tagged: bool = False,
+) -> None:
+    """Render the full (non-shots-faceting) plot suite for one slice of data."""
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     df, df_sweep = _split_sweep(df)
     if not df_sweep.empty:
@@ -954,7 +1065,8 @@ def save_all_plots(
                 plot_convergence_curves(df, convergence_dir,
                                         model_filter=model,
                                         n_sites_filter=n,
-                                        output_dir=output_dir)
+                                        output_dir=output_dir,
+                                        shots_tagged=shots_tagged)
         print("  [9/10] convergence curves done")
     else:
         print("  [9/10] convergence curves skipped (no convergence_dir)")
@@ -967,8 +1079,6 @@ def save_all_plots(
 
     plot_speed_accuracy_tradeoff(df, output_dir)
     print("  [12/12] speed-accuracy tradeoff done")
-
-    print(f"All plots saved to {output_dir}/")
 
 
 # ---------------------------------------------------------------------------
@@ -1050,11 +1160,15 @@ def main() -> None:
 
     # Extra convergence plot if model/n_sites specified
     if args.convergence_dir and (args.model or args.n_sites):
+        shots_tagged = (
+            "shots" in df.columns and df["shots"].dropna().nunique() > 1
+        )
         plot_convergence_curves(
             df, args.convergence_dir,
             model_filter=args.model,
             n_sites_filter=args.n_sites,
             output_dir=args.output_dir,
+            shots_tagged=shots_tagged,
         )
 
 
