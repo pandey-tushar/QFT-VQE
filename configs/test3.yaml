@@ -28,6 +28,8 @@ ansatze:
   - HVA
 
 optimizers:
+  - COBYLA
+  - SPSA
   - QUIVER
 
 methods:     
@@ -38,9 +40,15 @@ methods:
   - AQFT2-Only-Before
   - AQFT2-Only-After
   - AQFT2-Sandwich
+  - FFT-Only-Before
+  - FFT-Only-After
+  - FFT-Sandwich
+  - FracQFT-Only-Before-a05
+  - FracQFT-Only-After-a05
+  - FracQFT-Sandwich-a05
 
 chain_sizes: [2, 4, 6, 8, 10]
-shots_sweep: [128, 256, 512, 1024, 2048, 4096]
+shots_sweep: [128, 512, 1024, 2048]
 
 hamiltonian_params:
   TransverseIsing_h3: {J: 1.0, h: 3.0}
