@@ -94,6 +94,11 @@ def _run_scipy(
 
     options: dict = {"maxiter": max_iter}
     jac = None
+    if scipy_method == "COBYLA":
+        # scipy >= 1.16 COBYLA (PRIMA) requires maxfun >= n_params + 2 and
+        # silently bumps smaller budgets, emitting a UserWarning per run.
+        # Pass the bumped value explicitly: identical behavior, no warning.
+        options["maxiter"] = max(max_iter, len(params) + 2)
     if scipy_method == "L-BFGS-B":
         options.update({"ftol": 1e-7, "gtol": 1e-5})
         grad_fn = qml.grad(circuit)

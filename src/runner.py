@@ -416,7 +416,7 @@ def run_experiment(
         rate = done_this_session / elapsed if elapsed > 0 else 1.0
         eta_s = (total - completed_count) / rate if rate > 0 else 0.0
 
-        status = "OK  " if row["success"] else "FAIL"
+        status = "OK" if row["success"] else "FAIL"
         tag = "+" if row["method"] != "Standard" else " "
         model_label = (
             f"{row['model']}({row['sweep_param']}={row['sweep_value']:g})"

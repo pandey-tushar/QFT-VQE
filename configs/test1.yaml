@@ -1,11 +1,11 @@
 experiment:
-  name: test
+  name: test1
 
 device: lightning.qubit
 
 vqe:
   reps: 2
-  max_iter: 300
+  max_iter: 1500
   seeds: [0, 1, 2]
   reps_scaling:
     EfficientSU2_linear: 0.5
@@ -30,6 +30,7 @@ ansatze:
 optimizers:
   - COBYLA
   - SPSA
+  - L_BFGS_B
 
 methods:     
   - Standard

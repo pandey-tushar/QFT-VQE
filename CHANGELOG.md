@@ -33,6 +33,22 @@ comparable.
   non-positive/non-numeric factors raise ValueError; valid-but-unused keys
   are allowed, matching the shared-config style of the sweeps block.
 
+### Fixed
+
+- **COBYLA MAXFUN warning spam silenced** (`src/optimizers.py`): scipy >= 1.16
+  COBYLA (PRIMA) requires maxfun >= n_params + 2 and silently bumps smaller
+  budgets, emitting a UserWarning per run — at 16-20q with reps scaling
+  (324-440 params > max_iter 300) this flooded SLURM logs. The bumped value
+  is now passed explicitly: bit-identical results (verified d = 0.0 against
+  scipy's internal bump), no warning.
+- **Runner status tag** prints `[OK]` instead of the padded `[OK  ]`.
+- **`configs/test1.yaml` / `configs/test2.yaml`** (2-10q / 12-20q, same grid
+  otherwise) gain `L_BFGS_B` — 15,120 jobs each, 5,040 per optimizer — and
+  `max_iter` raised to 1500 / 4500 (~10x the largest parameter count, so
+  COBYLA can actually optimize past its initial simplex at the top sizes;
+  it still stops early wherever it converges, and SPSA/L_BFGS_B are
+  unaffected by their 150-iteration caps).
+
 ### Fixed (plotting)
 
 - **`02_win_rate_heatmap` / `05_improvement_scatter` panel grids**
