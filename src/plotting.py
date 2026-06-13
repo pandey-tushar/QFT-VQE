@@ -79,6 +79,10 @@ QFT_METHODS = [
 ]
 ALL_METHODS_ORDERED = ["Standard"] + QFT_METHODS
 
+# Plot 6: skip configs whose Standard baseline error (%) is below this floor —
+# under it the baseline is numerical precision, not optimization quality.
+_IMPROVEMENT_BASELINE_FLOOR = 1e-3
+
 sns.set_theme(style="whitegrid", font_scale=1.1)
 
 
@@ -178,29 +182,36 @@ def plot_win_rate_heatmap(
 ) -> plt.Figure:
     models = sorted(df["model"].unique())
     chain_sizes = sorted(df["n_sites"].unique())
-    std_df = df[df["method"] == "Standard"].set_index(["model", "n_sites", "ansatz", "optimizer"])
 
-    fig, axes = plt.subplots(1, len(QFT_METHODS), figsize=(7 * len(QFT_METHODS), 5))
-    if len(QFT_METHODS) == 1:
+    # Only panels for methods actually in this campaign (the registry has 20).
+    methods = [m for m in QFT_METHODS if m in df["method"].unique()]
+    if not methods:
+        return plt.figure()
+    fig, axes = plt.subplots(1, len(methods), figsize=(7 * len(methods), 5))
+    if len(methods) == 1:
         axes = [axes]
 
-    for ax, method in zip(axes, QFT_METHODS):
+    for ax, method in zip(axes, methods):
         win_matrix = np.full((len(models), len(chain_sizes)), np.nan)
         for i, model in enumerate(models):
             for j, n in enumerate(chain_sizes):
-                qft_rows = df[
-                    (df["model"] == model) & (df["n_sites"] == n) & (df["method"] == method)
-                ]
-                std_rows = df[
-                    (df["model"] == model) & (df["n_sites"] == n) & (df["method"] == "Standard")
-                ]
-                if len(qft_rows) and len(std_rows):
-                    wins = (
-                        qft_rows["mean_rel_error"].values[:, None]
-                        < std_rows["mean_rel_error"].values[None, :]
-                    ).sum()
-                    total = len(qft_rows) * len(std_rows)
-                    win_matrix[i, j] = 100 * wins / total
+                cell = df[(df["model"] == model) & (df["n_sites"] == n)]
+                # Matched comparison: same (ansatz, optimizer) config, QFT vs
+                # Standard — what the title claims. (The previous cross
+                # product compared every QFT config against every Standard
+                # config, mixing ansaetze/optimizers.)
+                paired = cell[cell["method"] == method][
+                    ["ansatz", "optimizer", "mean_rel_error"]
+                ].merge(
+                    cell[cell["method"] == "Standard"][
+                        ["ansatz", "optimizer", "mean_rel_error"]
+                    ],
+                    on=["ansatz", "optimizer"], suffixes=("_qft", "_std"),
+                )
+                if len(paired):
+                    win_matrix[i, j] = 100 * (
+                        paired["mean_rel_error_qft"] < paired["mean_rel_error_std"]
+                    ).mean()
 
         im = ax.imshow(win_matrix, cmap="RdYlGn", aspect="auto", vmin=0, vmax=100)
         for i in range(len(models)):
@@ -310,15 +321,19 @@ def plot_improvement_scatter(
     df: pd.DataFrame,
     output_dir: Optional[Path] = None,
 ) -> plt.Figure:
-    fig, axes = plt.subplots(1, len(QFT_METHODS), figsize=(6 * len(QFT_METHODS), 5))
-    if len(QFT_METHODS) == 1:
+    # Only panels for methods actually in this campaign (the registry has 20).
+    methods = [m for m in QFT_METHODS if m in df["method"].unique()]
+    if not methods:
+        return plt.figure()
+    fig, axes = plt.subplots(1, len(methods), figsize=(6 * len(methods), 5))
+    if len(methods) == 1:
         axes = [axes]
 
     std_df = df[df["method"] == "Standard"][
         ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
     ].rename(columns={"mean_rel_error": "std_err"})
 
-    for ax, method in zip(axes, QFT_METHODS):
+    for ax, method in zip(axes, methods):
         qft_df = df[df["method"] == method][
             ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
         ].rename(columns={"mean_rel_error": "qft_err"})
@@ -327,8 +342,6 @@ def plot_improvement_scatter(
         if merged.empty:
             continue
 
-        colors = [METHOD_COLORS.get(m, "grey") for m in
-                  [method] * len(merged)]
         max_val = max(merged["std_err"].max(), merged["qft_err"].max()) * 1.05
         ax.scatter(merged["std_err"], merged["qft_err"],
                    c=METHOD_COLORS[method], alpha=0.6, s=40, edgecolors="none")
@@ -367,18 +380,25 @@ def plot_relative_improvement(
             ["model", "n_sites", "ansatz", "optimizer", "mean_rel_error"]
         ].rename(columns={"mean_rel_error": "qft_err"})
         merged = std_df.merge(qft_df, on=["model", "n_sites", "ansatz", "optimizer"])
+        # (std-qft)/std is meaningless when Standard already sits at numerical
+        # precision: a 1e-14% baseline turns any finite qft_err into a ~1e13%
+        # "regression" that dominates the aggregate. Exclude those configs.
+        merged = merged[merged["std_err"] >= _IMPROVEMENT_BASELINE_FLOOR]
         if merged.empty:
             continue
         merged["rel_improvement"] = (
-            (merged["std_err"] - merged["qft_err"]) / merged["std_err"].clip(lower=1e-10) * 100
+            (merged["std_err"] - merged["qft_err"]) / merged["std_err"] * 100
         )
+        # Median + IQR: the ratio is bounded above by +100 but unbounded
+        # below, so a mean +- std is dominated by a few large regressions.
         for model in merged["model"].unique():
-            m_sub = merged[merged["model"] == model]
+            vals = merged.loc[merged["model"] == model, "rel_improvement"]
             records.append({
                 "method": method,
                 "model": model,
-                "mean_improvement": m_sub["rel_improvement"].mean(),
-                "std_improvement": m_sub["rel_improvement"].std(),
+                "med": vals.median(),
+                "q1": vals.quantile(0.25),
+                "q3": vals.quantile(0.75),
             })
 
     if not records:
@@ -392,27 +412,28 @@ def plot_relative_improvement(
 
     fig, ax = plt.subplots(figsize=(12, 5))
     for k, method in enumerate(methods):
-        sub = df_imp[df_imp["method"] == method]
-        means = [sub[sub["model"] == m]["mean_improvement"].values[0]
-                 if m in sub["model"].values else np.nan for m in models]
-        stds  = [sub[sub["model"] == m]["std_improvement"].values[0]
-                 if m in sub["model"].values else np.nan for m in models]
+        sub = df_imp[df_imp["method"] == method].set_index("model")
+        med = np.array([sub.loc[m, "med"] if m in sub.index else np.nan for m in models])
+        lo = np.array([sub.loc[m, "q1"] if m in sub.index else np.nan for m in models])
+        hi = np.array([sub.loc[m, "q3"] if m in sub.index else np.nan for m in models])
+        yerr = np.nan_to_num(np.vstack([med - lo, hi - med]), nan=0.0)
         bars = ax.bar(
-            x + k * width - 0.4 + width / 2, means, width,
-            yerr=stds, label=method,
+            x + k * width - 0.4 + width / 2, med, width,
+            yerr=yerr, label=method,
             color=METHOD_COLORS[method], alpha=0.85, capsize=4,
         )
         # Colour negative bars differently
-        for bar, val in zip(bars, means):
-            if val is not None and not np.isnan(val) and val < 0:
+        for bar, val in zip(bars, med):
+            if not np.isnan(val) and val < 0:
                 bar.set_alpha(0.4)
 
     ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
     ax.set_xticks(x)
     ax.set_xticklabels(models, rotation=20, ha="right")
     ax.set_ylabel("Relative improvement over Standard (%)")
-    ax.set_title("Mean Relative Improvement of QFT Methods vs Standard\n"
-                 "(positive = QFT better, aggregated over all ansatz/optimizer/size)",
+    ax.set_title("Median Relative Improvement of QFT Methods vs Standard\n"
+                 "(positive = QFT better; bars = IQR; configs where Standard err "
+                 f"< {_IMPROVEMENT_BASELINE_FLOOR:g}% excluded)",
                  fontweight="bold")
     ax.legend()
 

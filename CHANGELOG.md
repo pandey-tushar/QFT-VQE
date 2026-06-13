@@ -33,6 +33,26 @@ comparable.
   non-positive/non-numeric factors raise ValueError; valid-but-unused keys
   are allowed, matching the shared-config style of the sweeps block.
 
+### Fixed (plotting)
+
+- **`02_win_rate_heatmap` / `05_improvement_scatter` panel grids**
+  (`src/plotting.py`): both sized their subplot row from the 20-method
+  `QFT_METHODS` registry instead of the methods present in the data — a
+  7-method campaign produced 18–21k-pixel figures that were mostly empty
+  axes. Panels now follow the methods-present pattern used everywhere else.
+- **Win rates are now matched comparisons** (`plot_win_rate_heatmap`): each
+  cell compared every QFT config against every Standard config (a 16×16
+  cross product mixing ansaetze and optimizers), contradicting the title's
+  "% of ansatz×optimizer configs where QFT wins". Each QFT config is now
+  paired with the *same* (ansatz, optimizer) Standard run.
+- **`06_relative_improvement` was numerically meaningless**: the baseline
+  guard `clip(lower=1e-10)` turned 2q configs where Standard sits at
+  numerical precision (1e-14% error, or exactly 0) into ~1e13% "regressions",
+  blowing the y-axis to 1e13 and rendering three model columns sub-pixel.
+  Configs with Standard error below 1e-3% are now excluded, and the
+  aggregate is median ± IQR — the ratio is bounded above by +100% but
+  unbounded below, so mean ± std is dominated by a few large regressions.
+
 ### Added (HPC scripts)
 
 - **`PLOTS=true` knob** (`run.sh`, `run_gpu.sh`, default `false`): after the
