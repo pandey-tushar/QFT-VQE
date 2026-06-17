@@ -100,6 +100,7 @@ This benchmark does **not** demonstrate that the framework outperforms the publi
 - `README.md` - this document.
 - `results.md` - the like-for-like comparison table from the QUICK validation run.
 - `comparison_baselines.py` - the standalone comparison cell that reads the sweep results and scores them against the published baselines.
+- `plots/` - rendered summary-plot images from the analysis stage (see Section 9).
 
 ---
 
@@ -109,3 +110,42 @@ This benchmark does **not** demonstrate that the framework outperforms the publi
 - Fidelity-based targets are not scorable without saving the optimized statevector.
 - QUICK-run numbers are single-seed and single-size; error bars are therefore absent (std = 0 by construction).
 - Per-site comparisons assume `n_qubits == n_sites`, which holds for the spin and spinless-fermion models in this notebook but would need revisiting for models with internal/spin degrees of freedom.
+
+
+---
+
+## 9. Results plots
+
+The following summary plots are produced by the analysis stage of the notebook (Section 12, "Summary plots"). They come from the same QUICK validation run as `results.md`, so they are diagnostic of the pipeline rather than publication-grade. Image files are stored in the `plots/` subfolder of this directory.
+
+### 9.1 Mean relative error: ansatz x composition
+Heatmap of mean relative error for each ansatz (HEA, HVA, RealAmplitudes) against each QFT composition (before, none, sandwich). Lower (darker) is better.
+
+![Mean relative error: ansatz x composition](plots/01_ansatz_x_composition_heatmap.png)
+
+### 9.2 Error scaling vs system size
+Median relative error versus number of qubits, one line per composition (log y-axis).
+
+![Error scaling vs system size](plots/02_error_scaling_vs_system_size.png)
+
+### 9.3 Error distribution by ansatz
+Boxplot of the relative-error distribution for each ansatz (clipped at 1.0).
+
+![Error distribution by ansatz](plots/03_error_distribution_by_ansatz.png)
+
+### 9.4 Mean relative error by optimizer
+Bar chart comparing mean relative error per optimizer (QUIVER shown in red, COBYLA in blue).
+
+![Mean relative error by optimizer](plots/04_mean_error_by_optimizer.png)
+
+### 9.5 Mean relative error heatmaps (ansatz / optimizer / QFT technique)
+Pairwise heatmaps of mean relative error across optimizer, ansatz, and QFT technique dimensions.
+
+![Mean relative error heatmaps](plots/05_mean_error_heatmaps.png)
+
+### 9.6 Optimizer x (ansatz x QFT) panels
+Per-optimizer heatmaps (COBYLA and QUIVER) of mean relative error over ansatz x QFT technique.
+
+![Optimizer ansatz x QFT panels](plots/06_optimizer_ansatz_x_qft_panels.png)
+
+> Note: these images are screen captures of the notebook's rendered figure outputs for the QUICK run. Regenerate them at higher resolution by adding `fig.savefig(...)` to the plotting cells and re-running the full sweep (`QUICK = False`).
