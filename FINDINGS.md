@@ -1,0 +1,51 @@
+# QFT-VQE Findings: When Does the Transform Help?
+
+One verdict row per Hamiltonian. "Proof" combines our measured best method
+(empirical) with the analytic reason (theory).
+
+## Scope & caveats (read first)
+
+- **Empirical numbers are conditional, not universal.** The strong sub-5% gains
+  below come from one favorable setting: optimizer **L-BFGS-B**, ansatz
+  **EfficientSU2_linear**, sizes **n = 4 and 6**, 5 seeds (`aqft_quick.csv`).
+  Absolute errors *and rankings* shift with ansatz, optimizer, and size.
+- **Gains shrink at larger n / averaged settings.** Across the full sweep
+  (4–10q, all optimizers incl. SPSA, all ansatze — `full_benchmark.csv`) a QFT
+  variant still beats Standard on **4 of 5 models**, but only by ~1% absolute
+  (e.g. TightBinding QFT-Sandwich 14.8% vs Std 15.7%; Heisenberg QFT-Only-Before
+  25.3% vs Std 26.8%). The headline gains are best-case, not typical.
+- **FFFT is not in any committed sweep yet.** FFFT rows/claims below are
+  **theory + single-seed smoke tests only**, explicitly tagged *(FFFT untested)*.
+  Do not cite FFFT numbers as results until the HPC sweep lands.
+- Rows tagged *(prov.)* lack a full Frac/FFFT sweep (only the 4 base methods run).
+
+## Table
+
+| Hamiltonian | Explicit formula | k-space structure | Hypothesis | Empirical proof (this setting) | Category |
+|---|---|---|---|---|---|
+| **TightBinding** | `H = -t Σ_j (c†_j c_{j+1} + h.c.)` | Diagonal: `Σ_k ε_k n_k`, `ε_k = -2t cos k` | Full Fourier/FFFT diagonalizes it; even truncated QFT should suffice | **AQFT2-Only-After 2.41% < Std 3.18%** (aqft_quick). FFFT expected to help but *(FFFT untested in committed data)*. Theory: quadratic, number-conserving → Fourier is the exact eigenbasis | **QFT-family helps (free fermion)** |
+| **XYModel** | `H = J Σ_j (X_jX_{j+1}+Y_jY_{j+1})` | Free-fermion via JW, **no pairing** (XX+YY → hopping only); gapless | Should behave like TightBinding — Fourier/FFFT natural | **QFT-Only-Before 20.9% < Std 21.4%** *(prov.: only 4 base methods run; Frac/FFFT not yet)*. Theory: maps to free fermions | **QFT-family helps (free fermion)** *(prov.)* |
+| **HeisenbergXXX** | `H = J Σ_j (X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})` | Not diagonal; GS in total-k=0 sector, finite correlation length | Interacting → full QFT may over-rotate; a partial rotation might help | **QFT-family beats Standard, variants bunched:** FracQFT-After 4.09%, QFT-After 4.17%, AQFT2-Before 4.34% — all ≈40% below Std 7.03% (aqft_quick). Data does **not** cleanly separate partial vs full QFT. Theory: no free-fermion map; QFT aligns symmetry sector only | **QFT-family helps (partial ≈ full, not separated)** |
+| **XXZModel** | `H = Σ_j [J_xy(X_jX_{j+1}+Y_jY_{j+1}) + J_z Z_jZ_{j+1}]`, `J_z=0.5` | Interacting; U(1) symmetric, gapless XY-like phase | Like Heisenberg — expect QFT-family to help once tested | **QFT-Only-Before 23.1% < Std 23.8%** *(prov.: Frac/FFFT not yet run)*. Theory: interacting, to confirm | **QFT-family helps** *(prov.)* |
+| **TransverseIsing (h/J=3)** | `H = -J Σ_j Z_jZ_{j+1} - h Σ_j X_j` | Free-fermion via JW **with pairing** (BdG); deep paramagnet, GS ≈ `|+⟩^⊗n` | Standard already near-exact; full FFFT wrong basis (needs Bogoliubov); at most a partial rotation | In this setting FracQFT-Before 0.035% vs Std 0.337% (aqft_quick) — but Standard is *already* ~10⁻³ and with RealAmplitudes reaches ~10⁻⁵, so "10× better" is ansatz-specific, not a robust QFT win. FFFT expected to fail (pairing) *(FFFT untested)*. Theory: pairing ⇒ pure Fourier insufficient | **Standard already strong; QFT marginal** |
+| **KitaevChain** | `H = Σ_j[-t(c†_jc_{j+1}+h.c.) + Δ(c_jc_{j+1}+h.c.)] - μ Σ_j(n_j-½)` | Free-fermion **with pairing** (BdG); topological for `|μ|<2t` | FFFT does spatial Fourier; ansatz must learn per-k Bogoliubov. Trivial phase (μ≫2t) more Fourier-like | *(prov.: HPC μ-sweep in progress; not in `HAMILTONIAN_BUILDERS` on master)*. Theory only: like TFIM, pairing ⇒ Fourier alone insufficient | **Provisional (theory only)** |
+
+## Working taxonomy (HYPOTHESIS, not yet proven)
+
+This 4-regime split is our organizing hypothesis. Regimes 1 and 3 have the most
+support; the pairing and interacting boundaries are partly theoretical and the
+gains are small once averaged over settings.
+
+1. **Number-conserving free fermions** (TightBinding, XY): Fourier is the exact
+   eigenbasis → QFT-family helps. *Best supported.*
+2. **Pairing free fermions** (TFIM, Kitaev): Fourier alone leaves a Bogoliubov
+   rotation undone → full FFFT expected to fail; partial/ansatz-completed needed.
+   *FFFT side untested in committed data.*
+3. **Interacting spin models** (Heisenberg, XXZ): no exact free-fermion map; QFT
+   variants help but partial-vs-full is **not** separated by current data.
+4. **Already-simple / symmetry-broken** (TFIM at large h): Standard is near-exact;
+   QFT adds little.
+
+**Open question (active):** whether a partial QFT^α (α≈0.5) is *genuinely* optimal
+for interacting models or just one of several bunched variants — current data
+cannot tell. See [HYPOTHESIS.md](HYPOTHESIS.md).
