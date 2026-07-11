@@ -102,29 +102,36 @@ def ffft(wires, inverse: bool = False) -> None:
 
 
 def _h_alpha_matrix(alpha: float) -> np.ndarray:
-    """H^alpha via eigendecomposition + SVD reprojection."""
+    """Fractional power of the Hadamard gate, exactly unitary for all alpha.
+
+    H is Hermitian AND unitary, so its eigenvalues are +-1 with projectors
+    P+- = (I +- H)/2, and the principal matrix power is
+
+        H^alpha = P+ + e^{i pi alpha} P-
+                = [ (1 + e^{i pi alpha}) I + (1 - e^{i pi alpha}) H ] / 2.
+
+    Endpoints H^0 = I and H^1 = H; group property H^a H^b = H^{a+b} holds
+    exactly (shared eigenbasis), so no SVD reprojection is needed.
+    """
     H = (1.0 / np.sqrt(2.0)) * np.array([[1, 1], [1, -1]], dtype=complex)
     if abs(alpha - 1.0) < 1e-12:
         return H
     if abs(alpha) < 1e-12:
         return np.eye(2, dtype=complex)
-    w, V = np.linalg.eig(H)
-    w_alpha = np.exp(1j * alpha * np.angle(w))
-    Ua = V @ np.diag(w_alpha) @ np.linalg.inv(V)
-    Vu, _, Wu = np.linalg.svd(Ua)
-    return Vu @ Wu
+    phase = np.exp(1j * np.pi * alpha)
+    return 0.5 * ((1.0 + phase) * np.eye(2, dtype=complex) + (1.0 - phase) * H)
 
 
-def fractional_qft(wires, alpha: float, inverse: bool = False) -> None:
-    """QFT^alpha via phase-interpolation: scale all controlled-phase angles by alpha,
-    replace Hadamards with H^alpha. inverse=True flips sign of alpha."""
+def _fractional_qft_forward(wires, alpha: float) -> None:
+    """Forward gate-interpolated QFT^alpha.
+
+    Scales every controlled-phase angle by alpha and replaces each Hadamard
+    with H^alpha. NOTE: this is a heuristic interpolation between identity
+    (alpha=0) and QFT (alpha=1); it is NOT the matrix power QFT^alpha.
+    """
     wires = list(wires)
     n = len(wires)
-    a = -alpha if inverse else alpha
-
-    if inverse and abs(a) > 0.05:
-        _swap_layer(wires)
-
+    a = alpha
     for i in range(n):
         if abs(a) > 1e-12:
             if abs(a - 1.0) < 1e-12:
@@ -137,9 +144,28 @@ def fractional_qft(wires, alpha: float, inverse: bool = False) -> None:
             angle = a * np.pi / (2 ** (j - i))
             if abs(angle) > 1e-12:
                 qml.ControlledPhaseShift(angle, wires=[wires[j], wires[i]])
-
-    if (not inverse) and abs(a) > 0.05:
+    if abs(a) > 0.05:
         _swap_layer(wires)
+
+
+def fractional_qft(wires, alpha: float, inverse: bool = False) -> None:
+    """Gate-interpolated QFT^alpha (forward) or its exact adjoint (inverse).
+
+    inverse=True applies qml.adjoint of the forward sequence — reversed gate
+    order with inverted gates — so inverse(forward(|psi>)) = |psi> exactly.
+
+    Bug fixed here (ported from the integration branch): the previous
+    implementation negated the angles but kept the FORWARD gate order.
+    H^alpha and the controlled phases acting on the same wire do not commute,
+    so that was not the adjoint (max|F_inv F - I| ~ 0.33-0.45 for alpha=0.5,
+    n=2-4). FracQFT-Sandwich / FracQFT-Only-After data produced before this
+    fix used a mislabeled unitary; forward-only methods (FracQFT-Only-Before)
+    were unaffected.
+    """
+    if inverse:
+        qml.adjoint(_fractional_qft_forward)(wires, alpha)
+    else:
+        _fractional_qft_forward(wires, alpha)
 
 
 # -----------------------------------------------------------------------------

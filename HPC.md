@@ -16,18 +16,20 @@ again; completed `run_key`s are skipped via the raw CSV.
 
 ## Why two cases
 
-A local n=4 test settled the optimizer question:
+A local n=4, single-seed smoke test settled the noiseless-optimizer question, and a
+follow-up 10-seed study confirmed the shot-noise story:
 
-| | noiseless (exact) | 1024 shots (exact-scored) |
+| | noiseless (exact, single-seed smoke) | 1024 shots, exact-scored (10-seed study) |
 |---|---|---|
-| QUIVER | 1.37% | **1.44%** (robust) |
-| L-BFGS-B | 1.35% | **108.7%** (collapses) |
+| QUIVER | 1.37% | **3.23%** (robust) |
+| COBYLA | — | 31.96% |
+| L-BFGS-B | 1.35% | **102.0%** (collapses) |
 
 - **Noiseless** favors gradient methods → use **L-BFGS-B** for the scaling sweep.
   It's ~5× faster and the question there is about the *circuit*, not the optimizer.
 - **Shot noise** destroys L-BFGS-B's numerical gradient → **QUIVER** (forward-gradient
-  + Adam, averages over V random directions) is the noise-robust choice. That's the
-  NISQ/hardware story.
+  + Adam, averages over V random directions) is the noise-robust choice, beating both
+  COBYLA and L-BFGS-B by a wide margin. That's the NISQ/hardware story.
 
 So Case 1 does **not** waste cycles running QUIVER, and Case 2 is where QUIVER earns
 its keep.

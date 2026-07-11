@@ -1,6 +1,6 @@
 # QFT-VQE — Experiment Ideas
 
-*Last updated: May 17, 2026*
+*Last updated: July 11, 2026*
 
 Working list of follow-up experiments to extend the existing 1D-Hamiltonian benchmark sweep. Goal: a stronger paper that doesn't just report a Standard-vs-QFT comparison on 5 vanilla 1D models, but characterises *when* QFT wrapping helps and why.
 
@@ -35,7 +35,7 @@ Working list of follow-up experiments to extend the existing 1D-Hamiltonian benc
 For each mixture, sweep the mixing ratio (e.g., $J_z / J_{xy}$ for the XXZ extension) and report QFT-Sandwich's relative advantage vs Standard as a function of the ratio. The headline result is then "QFT wins when the Hamiltonian is closer to free-fermion (or otherwise diagonal in momentum) and loses when interactions dominate."
 
 ### 3. Periodic boundary conditions (PBC)
-**Why:** Translational invariance is exact under PBC, broken under OBC. The current sweep uses (presumably) OBC. PBC should make QFT-Sandwich strictly better than under OBC, because the momentum quantum number is exactly conserved. This is a clean theoretical prediction worth verifying.
+**Why:** Translational invariance is exact under PBC, broken under OBC. The current sweep uses OBC (all builders are open chains). PBC should make QFT-Sandwich strictly better than under OBC, because the momentum quantum number is exactly conserved. This is a clean theoretical prediction worth verifying.
 
 **Test:** rerun the existing 5-model 1D sweep with PBC vs OBC; report the gap as a function of system size. If the gap closes as $N$ grows under OBC (boundary effects diminish), that's a publishable finding.
 
@@ -62,8 +62,8 @@ For each mixture, sweep the mixing ratio (e.g., $J_z / J_{xy}$ for the XXZ exten
 **Plan:** TightBinding with one impurity site (modified on-site energy or hopping). Sweep impurity strength from 0 → strong → trivial site.
 
 ### 7. Generalised QFT variants
-Beyond the four current methods (Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After), explore:
-- **Partial QFT**: apply QFT to only some qubits (e.g., interior of the chain, not edges)
+Beyond the current method families (full QFT, AQFT, FracQFT, FFFT, QFT-HRotated), explore:
+- **Partial QFT**: apply QFT to only some qubits (e.g., interior of the chain, not edges) (partially realized by the AQFT family)
 - **Inverse-only sandwich**: ansatz → QFT (without the QFT prefix)
 - **Iterated**: $\text{QFT} \to \text{Ansatz} \to \text{QFT}^\dagger \to \text{Ansatz}$ (deeper, more parameters)
 - **Adaptive QFT**: ansatz decides whether to apply QFT layer-by-layer based on gradient signal

@@ -4,8 +4,8 @@
 
 | Device | Best for | Avoid when |
 |---|---|---|
-| `default.qubit` | < 15 qubits, any worker count | Large systems |
-| `lightning.qubit` | 15+ qubits, large batches | Small systems, few jobs |
+| `default.qubit` | < 14 qubits, any worker count | Large systems |
+| `lightning.qubit` | 14+ qubits, large batches | Small systems, few jobs |
 | `lightning.gpu` | 20+ qubits | Small systems |
 
 ### Why lightning.qubit is slower for small qubit counts
@@ -24,7 +24,7 @@ For the current benchmark (4–12q, 800–4500 jobs, 15 workers):
 - `lightning.qubit` + `ProcessPoolExecutor` → slow startup (~60s), then same speed
 
 **Recommendation: use `default.qubit` for all runs ≤ 12 qubits.**
-Switch to `lightning.qubit` only when you add 16+ qubit experiments.
+Switch to `lightning.qubit` only when you add 14+ qubit experiments.
 
 ## Parallelism
 
@@ -55,12 +55,13 @@ From benchmarks on this machine (Windows, 16 cores):
 | COBYLA | 0.7–1.5s | Fastest, gradient-free |
 | L_BFGS_B | 1.5–5s | Slower but converges better |
 | SPSA | ~1s × max_iter / 3 | Two circuit calls per step |
+| QUIVER | ~2·V circuit evals per step (V adapts up toward n_params); several × L-BFGS-B cost | Use for finite-shot/NISQ runs only — see HPC.md |
 
 ## Recommendations by Run Type
 
 | Scenario | Config |
 |---|---|
 | Smoke test / debugging | `quick_test.yaml`, `default.qubit`, default workers |
-| Full local benchmark (≤12q) | `full_benchmark.yaml`, `default.qubit`, default workers |
+| Full local benchmark (4–10q) | `full_benchmark.yaml`, `default.qubit`, default workers |
 | HPC cluster (SLURM array) | any config, `--hpc` flag, one job per node |
 | Future 16q+ experiments | `lightning.qubit`, `--n-workers 4`, `ProcessPoolExecutor` |

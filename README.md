@@ -7,14 +7,16 @@ The question: **does wrapping a parameterized ansatz with the Quantum Fourier Tr
 ## What's tested
 
 - **5 Hamiltonians**: TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing (h/J=3)
-- **5 chain sizes**: 4, 6, 8, 10, 12 qubits
-- **3 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes
-- **3 optimizers**: COBYLA, SPSA, L-BFGS-B
-- **11 circuit methods**:
+- **5 chain sizes**: 4, 6, 8, 10, 12 qubits (the completed full sweep covered 4–10q)
+- **4 ansatze**: EfficientSU2 (linear / circular entanglement), RealAmplitudes, HVA (experimental)
+- **4 optimizers**: COBYLA, SPSA, L-BFGS-B, QUIVER (noise-robust, for finite-shot/NISQ runs)
+- **13 circuit methods**:
   - Baseline: Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After
   - AQFT (Coppersmith-truncated): AQFT2-Sandwich, AQFT3-Sandwich, AQFT2-Only-Before, AQFT2-Only-After
   - Fractional QFT^α (α=0.5): FracQFT-Sandwich-a05, FracQFT-Only-Before-a05, FracQFT-Only-After-a05
-- **5 random seeds** per configuration (statistics with mean ± std)
+  - Fermionic FT: FFFT-Sandwich
+  - Hamiltonian-rotated: QFT-HRotated
+- **5–10 random seeds** per configuration (statistics with mean ± std)
 
 Up to 4,500 independent VQE runs per full sweep.
 
@@ -41,9 +43,9 @@ python plot_results.py --results results/full_benchmark.csv
 ```
 qft_vqe/                  Core library
   hamiltonians.py         Pauli term builders + exact diagonalization for all 5 models
-  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes
+  ansatze.py              EfficientSU2 (linear/circular), RealAmplitudes, HVA
   circuits.py             QNode builder; wraps ansatz with QFT for each method
-  optimizers.py           COBYLA, SPSA (custom), L-BFGS-B; runs each VQE optimization
+  optimizers.py           COBYLA, SPSA, L-BFGS-B, QUIVER (forward-gradient + Adam); runs each VQE optimization
   runner.py               Batch experiment runner; ProcessPoolExecutor; resumable
   plotting.py             12 plot types: scaling, win-rate, distributions, tradeoffs, ...
 
@@ -52,12 +54,20 @@ configs/                  YAML experiment configs
   aqft_quick.yaml         330 runs, ~30 min — extended methods (AQFT, FracQFT)
   medium_benchmark.yaml   720 runs, ~30-60 min
   full_benchmark.yaml     ~4500 runs, several hours
+  quiver_shotnoise.yaml   local shot-noise smoke test (QUIVER vs COBYLA vs L-BFGS-B)
+  scaling_hpc.yaml        HPC noiseless scaling sweep (Case 1, see HPC.md)
+  shotnoise_hpc.yaml      HPC shot-noise optimizer sweep (Case 2, see HPC.md)
+
+scripts/                  SLURM submit scripts for HPC (see HPC.md)
 
 run_experiment.py         CLI entry point for running experiments
 plot_results.py           CLI entry point for generating plots
 
 REFERENCE.md              Theoretical motivation, literature, predictions
 PERFORMANCE.md            Device/parallelism notes (default.qubit vs lightning.qubit)
+FINDINGS.md               Canonical per-Hamiltonian findings table
+HYPOTHESIS.md             Working hypothesis
+HPC.md                     Cluster runbook
 ```
 
 ## Key features
@@ -86,30 +96,21 @@ Mean relative error (%) by method × model, averaged over all sizes/ansatze/opti
 - **Standard** wins TransverseIsing(h=3) — paramagnetic phase breaks momentum structure
 - **L-BFGS-B + EfficientSU2_linear** is the best optimizer/ansatz combo
 
-### Extended sweep with AQFT and Fractional QFT (4q + 6q, L-BFGS-B + EfficientSU2_linear)
+### Extended sweep with AQFT and Fractional QFT
 
-Mean rel error (%) — best per model, all methods compared:
+The extended AQFT/FracQFT sweep results are conditional (n=4/6, L-BFGS-B + EfficientSU2_linear only) and are maintained with full caveats in [FINDINGS.md](FINDINGS.md) — see that table for the canonical, caveated numbers before citing anything from this sweep. In that setting, truncated (AQFT2) and fractional (α=0.5) variants beat both Standard and full QFT, but the variants are closely bunched and the gains shrink at larger sizes.
 
-| Model | Standard | Best new method | Mean err | vs Standard |
-|---|---|---|---|---|
-| HeisenbergXXX | 7.03 | **FracQFT-Only-After-a0.5** | **4.09** | 42% better |
-| TightBinding | 3.18 | **AQFT2-Only-After** | **2.41** | 24% better |
-| TransverseIsing_h3 | 0.34 | **FracQFT-Only-Before-a0.5** | **0.035** | **10× better** |
+### Shot-noise study (NISQ optimizers)
 
-Best per (model, n_sites):
+10 seeds, n=4, 1024 shots (optimization under finite shots, final params scored exactly):
 
-| Model | n | Winner | Mean err (%) | Std |
-|---|---|---|---|---|
-| TightBinding | 4 | AQFT2-Only-After | 0.90 | 0.10 |
-| TightBinding | 6 | AQFT2-Only-After | 3.91 | 0.93 |
-| HeisenbergXXX | 4 | QFT-Sandwich | 1.83 | 1.12 |
-| HeisenbergXXX | 6 | FracQFT-Only-After-a0.5 | 5.32 | 1.69 |
-| TransverseIsing_h3 | 4 | **AQFT2-Only-Before** | **0.004** | 0.003 |
-| TransverseIsing_h3 | 6 | **FracQFT-Only-Before-a0.5** | **0.05** | 0.02 |
+| Optimizer | Mean rel error | Seed std |
+|---|---|---|
+| QUIVER | **3.23%** | **0.96%** |
+| COBYLA | 31.96% | ~11–12% |
+| L-BFGS-B | 102.0% (collapses — shot noise destroys its numerical gradients) | ~11–12% |
 
-- **AQFT2 (Coppersmith-truncated)** wins TightBinding — confirms theory: free-fermion problems don't need high-frequency phases
-- **Fractional QFT^0.5 Only-Before** crushes TransverseIsing: 10× better than Standard, std collapses from 0.48 to 0.02
-- **Std error shrinks dramatically** with AQFT/Frac variants — much less seed-sensitive than full QFT
+Tradeoff: QUIVER costs ~30× COBYLA wall time. See [HPC.md](HPC.md) for the two-track (noiseless scaling vs shot-noise) experimental design.
 
 See [REFERENCE.md](REFERENCE.md) for theory, `plots/full_benchmark/` and `plots/aqft_quick/` for visualizations.
 
@@ -125,14 +126,15 @@ device: default.qubit          # or lightning.qubit (16+ qubits)
 
 vqe:
   reps: 2                      # ansatz layer repetitions
-  max_iter: 400
+  max_iter: 150                # SPSA/L-BFGS-B/QUIVER capped at 150 internally
   seeds: [0, 1, 2, 3, 4]
+  # shots: 1024  # optional: finite-shot (NISQ) optimization; omit for exact
 
 models:    [TightBinding, HeisenbergXXX, XYModel, XXZModel, TransverseIsing_h3]
 ansatze:   [EfficientSU2_linear, EfficientSU2_circular, RealAmplitudes]
 optimizers: [COBYLA, SPSA, L_BFGS_B]
 methods:   [Standard, QFT-Sandwich, QFT-Only-Before, QFT-Only-After]
-chain_sizes: [4, 6, 8, 10, 12]
+chain_sizes: [4, 6, 8, 10]
 
 hamiltonian_params:
   TightBinding:       {t: 1.0}
@@ -158,7 +160,7 @@ python run_experiment.py \
 **Raw CSV** (`results/{exp}_raw.csv`): one row per (model, n_sites, ansatz, method, optimizer, seed)
 - `run_key`, `final_energy`, `exact_energy`, `rel_error_pct`, `wall_time_s`, `success`, ...
 
-**Summary CSV** (`results/{exp}.csv`): one row per config (5 seeds aggregated)
+**Summary CSV** (`results/{exp}.csv`): one row per config (per-seed values aggregated)
 - per-seed arrays (JSON): `seeds`, `rel_errors_pct`, `abs_errors`, `final_energies`, `wall_times_s`
 - aggregates: `mean_rel_error`, `std_rel_error`, `min_rel_error`, `max_rel_error`, `mean_wall_time_s`
 

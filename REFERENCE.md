@@ -2,7 +2,7 @@
 
 ## What This Experiment Tests
 
-We benchmark eleven circuit structures for the Variational Quantum Eigensolver (VQE):
+We benchmark thirteen circuit structures for the Variational Quantum Eigensolver (VQE):
 
 ### Baseline family (full QFT)
 
@@ -33,6 +33,13 @@ Continuous interpolation between identity (α=0) and full QFT (α=1): scale all 
 | **FracQFT-Sandwich-a05** | QFT^0.5 → Ansatz → QFT^-0.5 | 0.5 |
 | **FracQFT-Only-Before-a05** | QFT^0.5 → Ansatz | 0.5 |
 | **FracQFT-Only-After-a05** | Ansatz → QFT^-0.5 | 0.5 |
+
+### Fermionic and Hamiltonian-rotated variants
+
+| Method | Circuit | Interpretation |
+|---|---|---|
+| **FFFT-Sandwich** | FFFT → Ansatz → FFFT† | Fermionic Fourier transform via a Givens-rotation network, rather than the qubit QFT; untested in committed sweeps (see FINDINGS.md) |
+| **QFT-HRotated** | optimizes QFT† H QFT | Ansatz still acts in site space, but the Hamiltonian itself is rotated into the momentum basis before optimization — the meaningful "before" variant, since QFT\|0…0⟩ is a trivial product state and gains nothing from an ansatz applied beforehand |
 
 The core question: **does operating in (or partially projecting to) momentum space improve ground-state approximation accuracy, especially for lattice models with translational invariance?**
 
@@ -110,9 +117,11 @@ For a translationally invariant Hamiltonian, the relevant ground state lies in a
 
 ---
 
-## Empirical Findings: AQFT and Fractional QFT Are Better Than Textbook QFT
+## Empirical Findings (summary — see FINDINGS.md for the canonical, caveated table)
 
-A targeted sweep (4q + 6q × 3 models × L-BFGS-B × EfficientSU2_linear × 5 seeds, 11 methods, 330 jobs) revealed that **depth-truncated and fractional QFT variants beat the textbook QFT on every Hamiltonian we tested.**
+A targeted sweep (4q + 6q × 3 models × L-BFGS-B × EfficientSU2_linear × 5 seeds, 11 methods, 330 jobs) found that variants beat Standard on every tested Hamiltonian in this setting, but AQFT/Frac/full-QFT variants are closely bunched and do not cleanly separate (e.g. Heisenberg: FracQFT-Only-After 4.09% vs QFT-Only-After 4.17%).
+
+**Data caveat (FracQFT inverse):** the `fractional_qft(inverse=True)` implementation used for these runs applies angle-negated gates in forward order, which is *not* the exact adjoint of the forward transform (deviation ‖F⁻ᵃFᵃ − I‖ ≈ 0.3–0.45 at α=0.5). FracQFT-**Sandwich** and FracQFT-**Only-After** results therefore used a well-defined but mislabeled fixed unitary rather than a true QFT^±α pair; forward-only FracQFT-**Only-Before** results are unaffected. The implementation is now fixed on master (true `qml.adjoint` inverse, roundtrip deviation ≈ 10⁻¹⁶); affected rows were produced before the fix and should be re-run before publication.
 
 ### Best method per Hamiltonian
 
@@ -128,7 +137,7 @@ A targeted sweep (4q + 6q × 3 models × L-BFGS-B × EfficientSU2_linear × 5 se
 
 2. **Fractional QFT (α=0.5) wins TransverseIsing** by an order of magnitude — surprising and counter to the original theory, which said QFT shouldn't help in the paramagnetic phase at all. The explanation: a half-rotation toward the momentum basis still preserves enough of the X-basis structure that the paramagnetic ground state (≈ |+⟩^⊗n) is easy to express, but the partial rotation breaks degeneracies in the optimization landscape that trap full-QFT or no-QFT approaches.
 
-3. **Fractional QFT (α=0.5) wins Heisenberg** by ~40% — the textbook QFT over-rotates for this interacting model. A half-fractional QFT is the right "amount" of basis preprocessing.
+3. **Fractional QFT (α=0.5) wins Heisenberg** by ~40% — one hypothesis is that the textbook QFT over-rotates for this interacting model, though the margin over full-QFT variants is small (see the closely-bunched numbers above), so a half-fractional QFT being the "right amount" of basis preprocessing is not yet established.
 
 ### Seed variance collapse
 
@@ -211,7 +220,9 @@ Incorporates particle-number and momentum symmetries directly into the circuit a
 
 ---
 
-## What Your Results Should Show
+## Original Predictions (written before the experiments)
+
+Kept for the record; several were contradicted by the data — see FINDINGS.md for outcomes (e.g. the benefit did not grow with n_sites, and Standard outright wins TransverseIsing at h=3).
 
 | Observation | Interpretation |
 |---|---|
@@ -240,6 +251,7 @@ Incorporates particle-number and momentum symmetries directly into the circuit a
 |---|---|
 | QFT | Quantum Fourier Transform — maps site basis → momentum basis |
 | QFT† | Inverse QFT (adjoint) — maps momentum basis → site basis |
+| FFFT | Fermionic fast Fourier transform — single-particle Fourier rotation implemented as a Givens network |
 | VQE | Variational Quantum Eigensolver |
 | HVA | Hamiltonian Variational Ansatz — layers match Hamiltonian terms |
 | EfficientSU2 | Hardware-efficient ansatz: alternating RY/RZ layers + CNOTs |

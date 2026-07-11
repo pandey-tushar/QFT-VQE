@@ -7,3 +7,5 @@ which we confirmed for free fermion / translation invariant hopping (TightBindin
 **Uncertain:** why the half fractional QFT (alpha approx 0.5) beats both alpha=0 and
 alpha=1 on interacting models, whether there is a principled optimal alpha tied to
 correlation length or phase, or it is just landscape smoothing we cannot yet predict.
+
+Canonical findings table: see [FINDINGS.md](FINDINGS.md).
