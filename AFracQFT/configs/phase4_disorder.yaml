@@ -1,0 +1,26 @@
+# Phase 4 - FALSIFICATION (RQ5). Fourier is the eigenbasis only of translation-
+# invariant systems. Disorder should destroy the advantage. Confirming that is a result.
+phase: 4
+description: "Disordered 2D models - negative control"
+models:
+  - name: AndersonHubbard2D
+    lattices: [[2,3], [3,3]]
+    param_sweep:
+      U_over_t: [2.0]
+      W_over_t: [0.0, 0.5, 1.0, 2.0, 4.0]   # disorder strength
+  - name: RandomFieldIsing2D
+    lattices: [[4,4]]
+    param_sweep:
+      h_over_J: [3.044]
+      W_over_J: [0.0, 0.5, 1.0, 2.0]
+disorder_realisations: 10       # dominates cost: ~10x multiplier
+transforms: [none, FFFT-Only-Before, QFT-Only-Before]
+ansatze: [HVA, EfficientSU2]
+optimizers: [COBYLA, SPSA]
+seeds: [0, 1, 2]                # seeds x realisations
+max_iter: 300
+device: auto
+notes: |
+  Prediction (RQ5): FFFT advantage -> 0 as W grows.
+  If the advantage SURVIVES strong disorder, the mechanism is misunderstood -
+  that would be a major (and surprising) finding worth chasing.

@@ -1,0 +1,25 @@
+# Phase 2 - 2D spin models. QFT here is a HEURISTIC (no exact mode transform exists).
+phase: 2
+description: "2D TFIM / Heisenberg / XXZ - does the 1D QFT effect survive 2D? (RQ2)"
+models:
+  - name: TFIM2D
+    lattices: [[4,4]]                       # 16q
+    param_sweep: {h_over_J: [1.0, 2.0, 3.044, 4.0, 5.0]}   # h_c = 3.04497(18)
+  - name: Heisenberg2D
+    lattices: [[4,4]]
+    param_sweep: {J: [1.0]}
+  - name: XXZ2D
+    lattices: [[4,4]]
+    param_sweep: {Delta: [0.5, 1.0, 2.0]}
+transforms: [none, QFT-Only-Before, QFT-Only-After, QFT-Sandwich, AQFT2-Only-Before]
+ansatze: [HVA, EfficientSU2, HEA]
+ansatz_kwargs: {n_layers: 2}
+entanglement: [linear, grid]   # explicit axis - plausible 1D->2D confound
+optimizers: [COBYLA, SPSA, L-BFGS-B, Adam]
+seeds: [0, 1, 2, 3, 4]
+max_iter: 300
+device: auto
+notes: |
+  No FFFT arm: 2D Jordan-Wigner strings prevent exact free-fermionisation.
+  Label all QFT results as heuristic basis change, NOT diagonalisation.
+  Prediction (RQ2): the 1D QFT-Before advantage does not survive, and dies at h_c.

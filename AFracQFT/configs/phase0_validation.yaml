@@ -1,1 +1,19 @@
-placeholder
+# Phase 0 - Infrastructure validation. MUST PASS BEFORE ANYTHING ELSE.
+# Gate: 2D tight-binding + FFFT + Givens ansatz must reach rel_error < 1e-8.
+phase: 0
+description: "FFFT / fSWAP / ED correctness. The campaign's unit test."
+models:
+  - name: TightBinding2D
+    lattices: [[2,2], [2,3], [3,3]]
+    params: {t: 1.0}
+    boundary: periodic
+transforms: [none, FFFT-Only-Before]
+ansatze: [Givens]          # exact for free fermions
+optimizers: [L-BFGS-B]
+seeds: [0, 1, 2]
+max_iter: 200
+device: default.qubit
+exit_criteria:
+  ffft_offdiag_weight_max: 1.0e-10   # vs code/verify_ffft_vs_qft.py
+  vqe_rel_error_max: 1.0e-8
+  fswap_parity_check: true

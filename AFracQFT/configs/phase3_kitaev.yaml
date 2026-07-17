@@ -1,0 +1,22 @@
+# Phase 3 - Kitaev honeycomb. The bridge: a 2D SPIN model with an exact FFFT arm.
+# Deliverable: FFFT vs QFT head-to-head on the same Hamiltonian - the paper's key figure.
+phase: 3
+description: "Kitaev honeycomb - exactly solvable via Majorana fermionisation"
+models:
+  - name: KitaevHoneycomb
+    lattices: [[2,2], [2,3], [3,3]]    # unit cells (2 sites each)
+    param_sweep:
+      - {Kx: 1.0, Ky: 1.0, Kz: 1.0}    # isotropic, gapless spin liquid
+      - {Kx: 0.5, Ky: 0.5, Kz: 2.0}    # anisotropic, gapped (toric-code limit)
+      - {Kx: 1.0, Ky: 1.0, Kz: 1.5}    # near the phase boundary
+transforms: [none, QFT-Only-Before, FFFT-Only-Before, FFFT-Sandwich]
+ansatze: [HVA, EfficientSU2]
+optimizers: [COBYLA, L-BFGS-B]
+seeds: [0, 1, 2, 3, 4]
+max_iter: 300
+device: auto
+notes: |
+  Exact ground energy available analytically (Kitaev 2006) - strong ground truth.
+  Fermionic VQE formulation: N spins -> N/2 qubits (arXiv:2204.05322).
+  This is the ONLY place the correct transform and the heuristic one can be
+  compared on an identical spin Hamiltonian. Highest-value single comparison.

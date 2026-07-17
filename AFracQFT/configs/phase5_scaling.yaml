@@ -1,0 +1,23 @@
+# Phase 5 - Scaling + barren-plateau diagnostics.
+# Does any advantage survive n, or was it a small-system artifact?
+phase: 5
+description: "Scaling to 18-25 qubits + gradient-variance scan"
+scaling_runs:
+  - {model: FermiHubbard2D, lattices: [[2,2],[2,3],[3,3]], U_over_t: 2.0}   # 8,12,18q
+  - {model: TFIM2D,         lattices: [[4,4],[5,4],[5,5]], h_over_J: 3.044} # 16,20,25q
+transforms: [none, FFFT-Only-Before, QFT-Only-Before]
+ansatze: [HVA, EfficientSU2]
+optimizers: [COBYLA, SPSA]      # gradient-free only at n >= 18
+seeds: [0, 1, 2]
+max_iter: 400
+device: lightning.qubit
+plateau_scan:
+  enabled: true
+  n_random_param_samples: 30
+  qubit_counts: [8, 12, 16, 18, 20]
+  fit: log10_var_vs_n           # exponential decay => barren plateau
+feasibility_notes: |
+  18q = 4 MB statevector, comfortable. 20q = 16 MB. 25q = 512 MB.
+  32q (Hubbard 4x4) = 64 GB -> large node or tensor networks ONLY.
+  ED baselines are the bottleneck, not the VQE: full-Hilbert Lanczos caps ~20-24q.
+  Above that use symmetry-resolved ED, DMRG, or sign-free QMC - and state which.

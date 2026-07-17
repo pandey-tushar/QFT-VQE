@@ -1,0 +1,28 @@
+# Phase 1 - Fermi-Hubbard U/t sweep. THE CENTRAL EXPERIMENT (RQ1, RQ4).
+# Deliverable: gain-vs-U/t curve with bootstrap CIs.
+phase: 1
+description: "2D Fermi-Hubbard: free limit -> strongly correlated"
+models:
+  - name: FermiHubbard2D
+    lattices: [[2,2], [2,3], [3,3]]    # 8q, 12q, 18q  (2 qubits/site)
+    param_sweep:
+      U_over_t: [0.0, 1.0, 2.0, 4.0, 8.0]   # U=0 => FFFT exact (sanity)
+    filling: half
+    boundary: periodic
+transforms:
+  - none                 # baseline - ALWAYS run
+  - FFFT-Only-Before
+  - FFFT-Sandwich
+  - QFT-Only-Before      # explicit CONTROL for RQ2 - do not pool with FFFT arms
+ansatze: [HVA, NumberPreserving, EfficientSU2, HEA]
+ansatz_kwargs: {n_layers: 2}
+entanglement: [grid]     # 'linear' is a 1D artifact; grid matches lattice adjacency
+optimizers: [COBYLA, SPSA, L-BFGS-B, Adam]
+seeds: [0, 1, 2, 3, 4]
+max_iter: 300
+device: auto             # lightning.qubit for n >= 12
+jw_ordering: snake
+fswap_routing: diagonal  # Hagge arXiv:2001.08324 - lower depth than row interleaving
+notes: |
+  U/t = 0 is a mandatory sanity check: FFFT must be exact there.
+  If FFFT shows no advantage at U/t <= 1, that is a BUG, not physics. Stop and debug.
