@@ -1,0 +1,2 @@
+Raw benchmark CSVs land here, one file per phase (e.g. phase1_hubbard.csv).
+Runs are resumable: each row carries a unique run_key and completed keys are skipped.
