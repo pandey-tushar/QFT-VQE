@@ -17,7 +17,7 @@ transforms:
 ansatze: [HVA, NumberPreserving, EfficientSU2, HEA]
 ansatz_kwargs: {n_layers: 2}
 entanglement: [grid]     # 'linear' is a 1D artifact; grid matches lattice adjacency
-optimizers: [COBYLA, SPSA, L-BFGS-B, Adam]
+optimizers: [COBYLA, SPSA, L-BFGS-B, Adam, QUIVER]
 seeds: [0, 1, 2, 3, 4]
 max_iter: 300
 device: auto             # lightning.qubit for n >= 12

@@ -7,7 +7,7 @@ scaling_runs:
   - {model: TFIM2D,         lattices: [[4,4],[5,4],[5,5]], h_over_J: 3.044} # 16,20,25q
 transforms: [none, FFFT-Only-Before, QFT-Only-Before]
 ansatze: [HVA, EfficientSU2]
-optimizers: [COBYLA, SPSA]      # gradient-free only at n >= 18
+optimizers: [COBYLA, SPSA, QUIVER]      # gradient-free only at n >= 18
 seeds: [0, 1, 2]
 max_iter: 400
 device: lightning.qubit

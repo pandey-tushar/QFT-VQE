@@ -11,7 +11,7 @@ models:
       - {Kx: 1.0, Ky: 1.0, Kz: 1.5}    # near the phase boundary
 transforms: [none, QFT-Only-Before, FFFT-Only-Before, FFFT-Sandwich]
 ansatze: [HVA, EfficientSU2]
-optimizers: [COBYLA, L-BFGS-B]
+optimizers: [COBYLA, L-BFGS-B, QUIVER]
 seeds: [0, 1, 2, 3, 4]
 max_iter: 300
 device: auto

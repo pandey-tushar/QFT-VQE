@@ -15,7 +15,7 @@ transforms: [none, QFT-Only-Before, QFT-Only-After, QFT-Sandwich, AQFT2-Only-Bef
 ansatze: [HVA, EfficientSU2, HEA]
 ansatz_kwargs: {n_layers: 2}
 entanglement: [linear, grid]   # explicit axis - plausible 1D->2D confound
-optimizers: [COBYLA, SPSA, L-BFGS-B, Adam]
+optimizers: [COBYLA, SPSA, L-BFGS-B, Adam, QUIVER]
 seeds: [0, 1, 2, 3, 4]
 max_iter: 300
 device: auto

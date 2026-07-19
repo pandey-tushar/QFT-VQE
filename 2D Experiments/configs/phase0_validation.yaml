@@ -9,7 +9,7 @@ models:
     boundary: periodic
 transforms: [none, FFFT-Only-Before]
 ansatze: [Givens]          # exact for free fermions
-optimizers: [L-BFGS-B]
+optimizers: [L-BFGS-B, QUIVER]
 seeds: [0, 1, 2]
 max_iter: 200
 device: default.qubit

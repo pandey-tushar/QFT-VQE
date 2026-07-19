@@ -16,7 +16,7 @@ models:
 disorder_realisations: 10       # dominates cost: ~10x multiplier
 transforms: [none, FFFT-Only-Before, QFT-Only-Before]
 ansatze: [HVA, EfficientSU2]
-optimizers: [COBYLA, SPSA]
+optimizers: [COBYLA, SPSA, QUIVER]
 seeds: [0, 1, 2]                # seeds x realisations
 max_iter: 300
 device: auto
