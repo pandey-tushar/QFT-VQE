@@ -101,15 +101,35 @@ sweep mostly measures reference placement / 2-layer expressivity, compounded by
 the 2×2 Fermi-level degeneracy and single-seed noise — it does **not** yet answer
 "does the FFFT advantage fade with U."
 
-**Fair-baseline test (notebook Section 4).** To separate under-convergence from a
-real effect, the notebook now gives the `none` arm more HVA depth (L ∈ {2,4,6,…})
-and more seeds (best + median), exact L-BFGS-B, both arms, and checks: **(a)** does
-`none` at U=0 fall toward 0 as L grows (confirming L=2 was under-converged)? and
-**(b)** does any FFFT advantage survive at a converged, deeper baseline? An
-advantage that persists on a fair baseline is the RQ1 signal; if it collapses once
-`none` converges, the 0.45 was an artifact. A clean Phase-1 result additionally
-needs a non-degenerate lattice (2×3+), a fair warm-start reference, and
-median-over-≥5-seeds.
+**Fair-baseline test — result (notebook Section 4).** Giving the `none` arm more
+HVA depth (L ∈ {2,4,6}) and 4 seeds (best + median), exact L-BFGS-B, both arms:
+
+| U/t | L | none (best) | ffft (best) | advantage |
+|----:|--:|----:|----:|----:|
+| 0 | 2 | 4.51e-1 | 2.9e-15 | +4.51e-1 |
+| 0 | 4 | 4.17e-1 | 3.6e-14 | +4.17e-1 |
+| 0 | 6 | 4.17e-1 | 1.3e-11 | +4.17e-1 |
+| 2 | 2 | 5.77e-1 | 6.1e-2 | +5.16e-1 |
+| 2 | 4 | 5.36e-1 | 5.5e-2 | +4.82e-1 |
+| 2 | 6 | 5.34e-1 | 5.5e-2 | +4.79e-1 |
+
+**(a) Does `none` at U=0 fall toward 0 with depth? No — it plateaus** (0.451 →
+0.417 → 0.417 at L=2,4,6; median ≈ best, so not a lucky seed). More layers do not
+rescue it. **(b) The advantage survives** (+0.42 at U=0, +0.48 at U=2) **but is
+not an RQ1 signal.**
+
+This **refines** the "just under-converged" reading: the L=2 baseline was not
+merely under-*optimised* — the fixed real-space product reference leaves this HVA
+family on an **expressivity/landscape ceiling** that depth to L=6 doesn't break.
+So the FFFT advantage is **not** explained away as a lazy baseline, but it is
+**also not interaction physics**: at U=0 (free fermions) the FFFT maps the
+reference onto the *exact* ground state (rel ~1e-15 at every depth), so the +0.42
+advantage there is a **non-interacting reference-basis** effect that persists at
+U>0 only because `none` never recovers. **Net: the 2×2 sweep cannot decide "does
+the FFFT advantage fade with U" — the `none` baseline is structurally handicapped
+by reference placement, not under-optimised.** The decisive next step is a
+non-crippled (basis-matched / warm-started) `none` reference and/or a
+non-degenerate lattice (2×3+), with median-over-≥5-seeds.
 
 ---
 
@@ -127,9 +147,10 @@ median-over-≥5-seeds.
 - ✅ Phase 0 validated (M1 gate cleared).
 - ✅ QUIVER (arXiv:2606.09734) implemented inline and wired across the configs
   and the notebook.
-- ✅ Fair-baseline test added to the notebook (Section 4): HVA depth + seed sweep
-  for both arms with exact L-BFGS-B, to check whether the FFFT advantage survives
-  a converged `none` baseline.
+- ✅ Fair-baseline test **run** (Section 4): more depth does **not** rescue the
+  `none` arm (plateaus at ~0.42 at U=0 through L=6) → the FFFT advantage is a
+  reference-basis effect, not resolved interaction physics. Needs a non-crippled
+  baseline before RQ1 can be answered.
 - ▫️ Re-run the 2×3 `none` QUIVER cell with more seeds to remove the stall.
 - ▫️ Phase 1 proper: 2×3+ lattice, fair reference, fixed deeper ansatz, ≥5 seeds
   with median + IQR — then the FFFT-advantage-vs-U question can be answered.
