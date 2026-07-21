@@ -90,12 +90,26 @@ a quick look, **not** a Phase-1 result.
 shallow-ansatz floor.
 
 **Interpretation (read carefully).** FFFT strongly helps this shallow ansatz at
-every tested U, and the advantage does **not** fade over U ∈ [0, 4] — it grows.
-This *contradicts* the RQ1/RQ4 prediction, which is a signal to distrust the
-*setup*, not the prediction: the comparison is dominated by the weak `none`
-baseline and the 2×2 degeneracy. A clean test needs a non-degenerate lattice
-(2×3+), a fair warm-start reference, a deeper-but-fixed ansatz, and
-median-over-more-seeds.
+every tested U, and the advantage *grows* with U rather than fading. Before
+reading this as physics, note the tell: at **U = 0** the model is **free
+fermions**, whose exact ground state is a single Slater determinant a
+particle-conserving ansatz should reach easily — yet the `none` arm still sits at
+**~45%** error. That 45% at U = 0 almost certainly means the shallow L=2 `none`
+arm is **under-converged** (it cannot rotate the fixed clustered reference to the
+ground state without the FFFT), **not** that FFFT is genuinely 0.45 better. So the
+sweep mostly measures reference placement / 2-layer expressivity, compounded by
+the 2×2 Fermi-level degeneracy and single-seed noise — it does **not** yet answer
+"does the FFFT advantage fade with U."
+
+**Fair-baseline test (notebook Section 4).** To separate under-convergence from a
+real effect, the notebook now gives the `none` arm more HVA depth (L ∈ {2,4,6,…})
+and more seeds (best + median), exact L-BFGS-B, both arms, and checks: **(a)** does
+`none` at U=0 fall toward 0 as L grows (confirming L=2 was under-converged)? and
+**(b)** does any FFFT advantage survive at a converged, deeper baseline? An
+advantage that persists on a fair baseline is the RQ1 signal; if it collapses once
+`none` converges, the 0.45 was an artifact. A clean Phase-1 result additionally
+needs a non-degenerate lattice (2×3+), a fair warm-start reference, and
+median-over-≥5-seeds.
 
 ---
 
