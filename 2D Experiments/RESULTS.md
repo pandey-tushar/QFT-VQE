@@ -1,8 +1,9 @@
 # Results — 2D Benchmarking (Phase 0 validation, QUIVER, Phase 1 exploratory)
 
-Results produced by [`code/phase0_and_hubbard.ipynb`](code/phase0_and_hubbard.ipynb)
-and the runners in [`code/`](code/). Reproduce by running the notebook top to
-bottom (VS Code / Jupyter), or the scripts directly — see [Reproduce](#reproduce).
+Results produced by [`code/phase0.ipynb`](code/phase0.ipynb) — a single,
+self-contained notebook (Phase 0 validation, QUIVER, the Hubbard sweep, and a
+fair-baseline test). Reproduce by running it top to bottom (VS Code / Jupyter) —
+see [Reproduce](#reproduce).
 
 All figures below are from actual runs (`default.qubit`, PennyLane 0.42.3).
 
@@ -24,7 +25,8 @@ mode-filling, cross-checked by exact diagonalisation (ED).
   PRA **79**, 032316 (2009); Ferris, PRL **113**, 010401 (2014)).
 - **Optimisers** — `L-BFGS-B` (exact adjoint gradients, high precision) and
   **QUIVER** (arXiv:2606.09734), a shot-efficient forward-mode
-  directional-gradient + Adam optimiser. QUIVER implementation: [`code/quiver.py`](code/quiver.py).
+  directional-gradient + Adam optimiser. QUIVER is implemented inline in the
+  notebook (Section 2).
 
 ---
 
@@ -99,22 +101,21 @@ median-over-more-seeds.
 
 ## Reproduce
 
-- **Notebook:** open [`code/phase0_and_hubbard.ipynb`](code/phase0_and_hubbard.ipynb),
-  *Run All* (cell 1 installs `pennylane numpy scipy matplotlib`).
-- **Scripts:**
-  ```bash
-  python3 code/phase0_tightbinding_vqe.py                 # exact gate
-  python3 code/phase0_tightbinding_vqe.py --optimizer quiver
-  python3 code/hubbard_sweep_2d.py
-  ```
+- **One notebook:** open [`code/phase0.ipynb`](code/phase0.ipynb) and *Run All*
+  (cell 1 installs `pennylane numpy scipy matplotlib`). Sections: 1 Phase 0
+  (exact) · 2 QUIVER · 3 Hubbard `U/t` sweep (both arms × both optimisers) ·
+  4 fair-baseline depth/seed test.
 - Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/).
 - Optimiser configs list `QUIVER` in every phase ([`configs/`](configs/)).
 
 ## Status & next steps
 
 - ✅ Phase 0 validated (M1 gate cleared).
-- ✅ QUIVER (arXiv:2606.09734) implemented and wired across the runners, configs
-  and notebook.
+- ✅ QUIVER (arXiv:2606.09734) implemented inline and wired across the configs
+  and the notebook.
+- ✅ Fair-baseline test added to the notebook (Section 4): HVA depth + seed sweep
+  for both arms with exact L-BFGS-B, to check whether the FFFT advantage survives
+  a converged `none` baseline.
 - ▫️ Re-run the 2×3 `none` QUIVER cell with more seeds to remove the stall.
 - ▫️ Phase 1 proper: 2×3+ lattice, fair reference, fixed deeper ansatz, ≥5 seeds
   with median + IQR — then the FFFT-advantage-vs-U question can be answered.
