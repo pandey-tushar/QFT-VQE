@@ -1,9 +1,9 @@
 # Results — 2D Benchmarking (Phase 0 validation, QUIVER, Phase 1 exploratory)
 
 Results produced by [`code/phase0.ipynb`](code/phase0.ipynb) — a single,
-self-contained notebook (Phase 0 validation, QUIVER, the Hubbard sweep, and a
-fair-baseline test). Reproduce by running it top to bottom (VS Code / Jupyter) —
-see [Reproduce](#reproduce).
+self-contained notebook (Phase 0 validation, QUIVER, the Hubbard sweep, a
+fair-baseline test, and a matched-reference test). Reproduce by running it top to
+bottom (VS Code / Jupyter) — see [Reproduce](#reproduce).
 
 All figures below are from actual runs (`default.qubit`, PennyLane 0.42.3).
 
@@ -131,6 +131,30 @@ by reference placement, not under-optimised.** The decisive next step is a
 non-crippled (basis-matched / warm-started) `none` reference and/or a
 non-degenerate lattice (2×3+), with median-over-≥5-seeds.
 
+**Matched-reference test — the advantage was reference, not FFFT (notebook Section 5).**
+The plateau is a reference/symmetry-sector cap: the HVA conserves its generators'
+symmetries (N, Sᶻ, total momentum), so it can't leave the sector of the real-space
+reference |1111 0000⟩ — and the FFFT arm's reference FFFT|1111 0000⟩ *is* the Fermi
+sea. So we gave **both** arms the Fermi-sea (HF) reference and let FFFT enter as an
+**operator** (none/before/after/sandwich), sweeping U:
+
+| U/t | none | before | after | sandwich |
+|----:|----:|----:|----:|----:|
+| 0 | 1.1e-12 | 4.2e-1 | 1.0 | 2.8e-14 |
+| 1 | 3.0e-2 | 4.8e-1 | 1.0 | 3.2e-2 |
+| 2 | 5.5e-2 | 5.4e-1 | 1.0 | 6.6e-2 |
+| 4 | 8.6e-2 | 6.2e-1 | 1.0 | 1.3e-1 |
+
+*(Fermi-sea reference, best rel_error, L=4.)* Two **exact** identities: matched
+`none` = the old FFFT arm (advantage → 0), and `FS,before` = `clustered,none`
+(reflection). **With references matched, plain `none` is best at every U — no FFFT
+insertion wins**: `sandwich` ties at U=0 then gets *worse* with U (0.032 → 0.066 →
+0.134 vs none's 0.030 → 0.055 → 0.086), `before`/`after` are far worse. **So FFFT
+does NOT survive matched references on 2×2: the whole advantage was reference
+placement, not a basis / landscape / interaction effect. No RQ1 signal here — do
+not scale this number to Phase 1.** A real RQ1 test needs a non-degenerate lattice
+(2×3+) with a fair, matched reference.
+
 ---
 
 ## Reproduce
@@ -149,8 +173,12 @@ non-degenerate lattice (2×3+), with median-over-≥5-seeds.
   and the notebook.
 - ✅ Fair-baseline test **run** (Section 4): more depth does **not** rescue the
   `none` arm (plateaus at ~0.42 at U=0 through L=6) → the FFFT advantage is a
-  reference-basis effect, not resolved interaction physics. Needs a non-crippled
-  baseline before RQ1 can be answered.
+  reference-basis effect, not resolved interaction physics.
+- ✅ Matched-reference test **run** (Section 5): with both arms on the Fermi-sea
+  reference, plain `none` is best at every U and **no FFFT insertion wins** →
+  **the 2×2 advantage was reference placement, not FFFT. No RQ1 signal; do not
+  scale the 2×2 number to Phase 1.**
+- ▫️ Real RQ1 test: non-degenerate lattice (2×3+) with a fair, matched reference.
 - ▫️ Re-run the 2×3 `none` QUIVER cell with more seeds to remove the stall.
 - ▫️ Phase 1 proper: 2×3+ lattice, fair reference, fixed deeper ansatz, ≥5 seeds
   with median + IQR — then the FFFT-advantage-vs-U question can be answered.
