@@ -157,13 +157,54 @@ not scale this number to Phase 1.** A real RQ1 test needs a non-degenerate latti
 
 ---
 
+## Phase 1 — 2×3 RQ1: the real test on a NON-degenerate lattice (matched reference)
+
+2×2 is Fermi-level **degenerate** at half-filling, so its outcome could be dismissed as a
+degeneracy artifact. **2×3 (12 qubits) is the smallest non-degenerate 2D Hubbard lattice**
+(single-particle HOMO–LUMO gap = 1, enforced by a self-check gate in the notebook), so its
+Fermi sea is a *unique* reference — the first place FFFT can honestly help. Both arms start
+from the Fermi-sea (HF) reference; FFFT enters as an operator (`sandwich` = strongest
+insertion). Exact 12-qubit statevector VQE, analytic HVA gradients, HVA L=6.
+
+**QUICK preset** (`none` vs `sandwich`, 3 seeds, U ∈ {0,2,4,8}) — median rel_error:
+
+| U/t | none | FFFT-sandwich | winner |
+|----:|----:|----:|:---|
+| 0 | 5.9e-16 | 1.8e-10 | both ~exact (Fermi sea = U=0 ground state) |
+| 2 | 1.9e-3 | 1.9e-2 | **none** (10× better) |
+| 4 | 9.4e-3 | 7.1e-2 | **none** (7.6× better) |
+| 8 | 1.6e-2 | 1.9e-1 | **none** (12× better) |
+
+**A-priori diagnostic:** off-diagonal Frobenius weight of the hopping term, raw **1.0** →
+FFFT **4.2e-15**. So FFFT *perfectly* diagonalises the free-fermion hopping — and **still
+does not help the VQE**.
+
+**Interpretation (honest, no overclaim).** On the clean, non-degenerate 2×3 lattice with
+references matched, **FFFT gives NO advantage: plain `none` wins at every interaction
+strength, and inserting FFFT (`sandwich`) gets *worse* as U grows.** This is the **same
+pattern as 2×2** — so the 2×2 outcome was *not* merely a degeneracy artifact; FFFT
+genuinely does not help these models. **RQ1 looks NULL on 2×3.** Per the campaign's own
+design (PLAN.md §8, "the transform doesn't help" is a publishable outcome), this is a
+legitimate negative result.
+
+**Caveat:** this is the QUICK preset (3 seeds; only `none` vs `sandwich`; fixed HVA L=6).
+The full run (5 seeds, all four compositions, ~1 h) should be run to firm it up before it
+is a hard claim. Data: [`results/phase1_hubbard_2x3_matched.csv`](results/phase1_hubbard_2x3_matched.csv);
+figure [`results/phase1_2x3_rq1.png`](results/phase1_2x3_rq1.png). *(The committed CSV is a
+median summary reconstructed from the run; the full per-seed CSV with IQR is the local
+artifact.)*
+
+---
+
 ## Reproduce
 
 - **One notebook:** open [`code/phase0.ipynb`](code/phase0.ipynb) and *Run All*
   (cell 1 installs `pennylane numpy scipy matplotlib`). Sections: 1 Phase 0
   (exact) · 2 QUIVER · 3 Hubbard `U/t` sweep (both arms × both optimisers) ·
-  4 fair-baseline depth/seed test.
-- Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/).
+  4 fair-baseline depth/seed test · 5 matched-reference test (2×2) · 6 **2×3 RQ1**
+  (non-degenerate, matched reference; QUICK/full presets).
+- Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/),
+  [`results/phase1_hubbard_2x3_matched.csv`](results/).
 - Optimiser configs list `QUIVER` in every phase ([`configs/`](configs/)).
 
 ## Status & next steps
@@ -178,10 +219,16 @@ not scale this number to Phase 1.** A real RQ1 test needs a non-degenerate latti
   reference, plain `none` is best at every U and **no FFFT insertion wins** →
   **the 2×2 advantage was reference placement, not FFFT. No RQ1 signal; do not
   scale the 2×2 number to Phase 1.**
-- ▫️ Real RQ1 test: non-degenerate lattice (2×3+) with a fair, matched reference.
-- ▫️ Re-run the 2×3 `none` QUIVER cell with more seeds to remove the stall.
-- ▫️ Phase 1 proper: 2×3+ lattice, fair reference, fixed deeper ansatz, ≥5 seeds
-  with median + IQR — then the FFFT-advantage-vs-U question can be answered.
+- ✅ **Real RQ1 test DONE (Section 6): 2×3 (non-degenerate), matched reference.**
+  Plain `none` wins at every U (U=2: 10×, U=4: 7.6×, U=8: 12×); FFFT (`sandwich`)
+  worsens as U grows. Same pattern as 2×2 → **not a degeneracy artifact; FFFT gives
+  no advantage. RQ1 is NULL on 2×3** (a legitimate negative result). FFFT
+  diagonalises the hopping perfectly (off-diag 1.0 → 4.2e-15) yet does not help.
+- ▫️ Firm up 2×3 RQ1 with the **full run** (5 seeds, all 4 compositions, ~1 h)
+  before it is a hard claim.
+- ▫️ Next lattice up the ladder: **3×4 (24 qubits)** — verified non-degenerate.
+  *Not 3×3:* 9 sites is odd, no Sz=0 half-filling, nearest filling is 4-fold
+  degenerate (same confound as 2×2). Needs a circuit engine (dense build infeasible).
 
 ## References
 

@@ -4,8 +4,16 @@ Second campaign of the QFT-VQE project: extending the 1D benchmark suite to **tw
 dimensions**, where entanglement grows faster, fermionic sign structure becomes
 non-local, and 1D intuition stops being reliable.
 
-**Status:** design phase. Documentation and the validation script are complete;
-implementation has not started. See [`PLAN.md`](PLAN.md).
+**Status:** **Phase 0 validated; Phase 1 RQ1 first pass done.** FFFT + Givens VQE
+reaches the exact 2D tight-binding ground energy (`rel_error ≤ 1e-11`), the QUIVER
+optimiser is wired in, and the RQ1 test has been run on 2×2 and the smallest
+non-degenerate lattice, **2×3**. **Headline result so far: with references matched,
+FFFT gives *no* VQE advantage — plain `none` wins at every `U/t`, on both lattices —
+so RQ1 looks NULL** (a legitimate negative result, by design; see [§Honest scope
+note](#honest-scope-note)). Everything runs from one notebook,
+[`code/phase0.ipynb`](code/phase0.ipynb); full write-up in
+[`RESULTS.md`](RESULTS.md) and [`2D_phase0_hubbard_report.pdf`](2D_phase0_hubbard_report.pdf).
+Roadmap in [`PLAN.md`](PLAN.md).
 
 ---
 
@@ -61,19 +69,21 @@ python verify_ffft_vs_qft.py     # needs only numpy + scipy
 
 ```
 benchmark_2d/
-├── README.md                  <- you are here
-├── MODELS.md                  <- literature review: ~35 candidate 2D models
-├── PLAN.md                    <- roadmap, research questions, timeline, feasibility
+├── README.md                       <- you are here
+├── MODELS.md                       <- literature review: ~35 candidate 2D models
+├── PLAN.md                         <- roadmap, research questions, timeline, feasibility
+├── RESULTS.md                      <- full results write-up (Phase 0 → 2×3 RQ1)
+├── 2D_phase0_hubbard_report.pdf    <- report with all tables + figures
 ├── code/
-│   └── verify_ffft_vs_qft.py  <- the FFFT-vs-QFT proof (runs standalone)
-├── configs/
-│   ├── phase0_validation.yaml
-│   ├── phase1_hubbard.yaml
-│   ├── phase2_spin.yaml
-│   ├── phase3_kitaev.yaml
-│   ├── phase4_disorder.yaml
-│   └── phase5_scaling.yaml
-└── results/                   <- raw CSVs (populated as the campaign runs)
+│   ├── phase0.ipynb                <- THE notebook: Phase 0, QUIVER, Hubbard, fair-baseline,
+│   │                                  matched-reference (2×2), and 2×3 RQ1 (Sections 1–6)
+│   └── verify_ffft_vs_qft.py       <- the FFFT-vs-QFT proof (runs standalone)
+├── configs/                        <- phase0–5 YAMLs (QUIVER listed in each)
+└── results/                        <- raw CSVs + figures
+    ├── phase0_tightbinding.csv
+    ├── phase1_hubbard_2x2.csv
+    ├── phase1_hubbard_2x3_matched.csv
+    └── phase1_2x3_rq1.png
 ```
 
 ---

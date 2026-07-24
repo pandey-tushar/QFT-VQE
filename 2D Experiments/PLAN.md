@@ -47,7 +47,20 @@ are met.
 
 The `U/t` sweep from free to strongly-correlated. This is the paper's spine.
 
-- Lattices: 2×2 (8q) → 2×3 (12q) → 3×3 (18q)
+> **Correction (2026-07, from the RQ1 runs).** The scaling ladder is **2×3 → 3×4**,
+> **not** 2×3 → 3×3. **3×3 is Fermi-level DEGENERATE at half-filling**: 9 sites is odd, so
+> there is no `Sz=0` half-filling, and the nearest filling lands in a **4-fold-degenerate
+> shell** — the *same* confound that made the 2×2 result a reference-placement artifact.
+> On a degenerate lattice the Fermi-sea reference is not unique, so the matched-reference
+> RQ1 test is ill-defined there. The next **clean (non-degenerate)** lattice is **3×4
+> (24 qubits)**, which needs a circuit/tensor engine (dense 24-qubit build is infeasible,
+> ~1 TB). Use 3×3 only for geometry/JW **unit tests**, never as an RQ1 data point.
+>
+> **RQ1 first pass is done** on 2×2 and 2×3 (both non-degenerate check enforced in the
+> notebook): with matched references, FFFT gives **no** advantage on either — see
+> [`RESULTS.md`](RESULTS.md). RQ1 looks null; firm it up with the full 2×3 run, then 3×4.
+
+- Lattices: 2×2 (8q) → 2×3 (12q) → **3×4 (24q)**  *(3×3 skipped — degenerate; see above)*
 - `U/t ∈ {0, 1, 2, 4, 8}`, half-filling
 - Transforms: `none` / `FFFT-Before` / `FFFT-Sandwich` / `QFT-Before` (as an
   explicit *control* to test RQ2)
@@ -82,7 +95,8 @@ QFT arms can be compared *on the same spin Hamiltonian*.
 
 ### Phase 5 — Scaling
 
-- Hubbard 3×3 (18q) → 4×4 (32q, tensor-network or large node only)
+- Hubbard **3×4 (24q)** → 4×4 (32q, tensor-network or large node only)  *(3×3 is
+  degenerate at half-filling — skip for RQ1; see Phase 1 correction)*
 - TFIM 4×4 (16q) → 5×4 (20q) → 5×5 (25q)
 - Gradient-variance (barren-plateau) scan vs *n* per transform arm
 - Deliverable: does any advantage survive scaling, or is it a small-system artifact?
