@@ -52,6 +52,18 @@ gains are small once averaged over settings.
    variants help but partial-vs-full is **not** separated by current data.
 4. **Already-simple / symmetry-broken** (TFIM at large h): Standard is near-exact;
    QFT adds little.
+5. **Interacting fermions with a local interaction** (2D Fermi-Hubbard): the
+   transform actively **hurts**. The FFFT diagonalizes the hopping exactly
+   (off-diag 1.0 → 4e-15) but a real-space-local U term becomes dense in momentum
+   space, so the ground state is *not* simpler and FFFT worsens as U grows
+   (matched-reference 2x2 and 2x3: plain none wins at every U, FFFT ~10–12× worse
+   at large U). Lesson: momentum rotation only helps when the interaction stays
+   local in the rotated basis. See `2D Experiments/2D_phase0_hubbard_report.pdf`.
+
+> **Caveat on regime 3.** The "interacting → QFT helps" evidence is 1D spin
+> chains at small n with one optimizer/ansatz, and a matched-reference test on
+> 2D Hubbard showed the apparent advantage there was reference placement, not the
+> transform. Treat regime 3 as provisional until re-checked with fair references.
 
 **Open question (active):** whether a partial QFT^α (α≈0.5) is *genuinely* optimal
 for interacting models or just one of several bunched variants — current data
