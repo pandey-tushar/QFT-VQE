@@ -157,42 +157,51 @@ not scale this number to Phase 1.** A real RQ1 test needs a non-degenerate latti
 
 ---
 
-## Phase 1 — 2×3 RQ1: the real test on a NON-degenerate lattice (matched reference)
+## Phase 1 — full U/t sweep (2×3 anisotropic, matched reference)
 
-2×2 is Fermi-level **degenerate** at half-filling, so its outcome could be dismissed as a
-degeneracy artifact. **2×3 (12 qubits) is the smallest non-degenerate 2D Hubbard lattice**
-(single-particle HOMO–LUMO gap = 1, enforced by a self-check gate in the notebook), so its
-Fermi sea is a *unique* reference — the first place FFFT can honestly help. Both arms start
-from the Fermi-sea (HF) reference; FFFT enters as an operator (`sandwich` = strongest
-insertion). Exact 12-qubit statevector VQE, analytic HVA gradients, HVA L=6.
+Full report: [`2D_phase1_hubbard_report.pdf`](2D_phase1_hubbard_report.pdf). Notebook:
+[`code/phase1.ipynb`](code/phase1.ipynb). This is the definitive Phase 1 run and supersedes
+the earlier quick preset.
 
-**QUICK preset** (`none` vs `sandwich`, 3 seeds, U ∈ {0,2,4,8}) — median rel_error:
+**Correction on the lattice (important).** Making 2×3 *non-degenerate* under periodic
+boundaries requires the `pbc_multi` convention, where the length-2 direction wraps and
+carries its bond **twice** → |t_x| ≠ |t_y| (bond magnitudes {1, 2}). The single-particle gap
+is genuinely 1 (non-degenerate), but this is an **anisotropic** tight-binding model, *not*
+the isotropic 2×3 Hubbard model — the notebook's self-check gate prints this and refuses to
+mislabel it. **The clean isotropic lattice is 3×4 (24 qubits)**, the next target. Read the
+numbers below as "non-degenerate but *anisotropic* 2×3."
 
-| U/t | none | FFFT-sandwich | winner |
-|----:|----:|----:|:---|
-| 0 | 5.9e-16 | 1.8e-10 | both ~exact (Fermi sea = U=0 ground state) |
-| 2 | 1.9e-3 | 1.9e-2 | **none** (10× better) |
-| 4 | 9.4e-3 | 7.1e-2 | **none** (7.6× better) |
-| 8 | 1.6e-2 | 1.9e-1 | **none** (12× better) |
+Setup: 5 arms (`none`, `FFFT-Before/After/Sandwich`, `QFT-Before` control), U ∈ {0,1,2,4,8},
+depths {2,4,6}, **5 seeds** (median + bootstrap 95% CI), L-BFGS-B, half-filling (N=6). 375 runs.
 
-**A-priori diagnostic:** off-diagonal Frobenius weight of the hopping term, raw **1.0** →
-FFFT **4.2e-15**. So FFFT *perfectly* diagonalises the free-fermion hopping — and **still
-does not help the VQE**.
+**Median rel_error at depth L=6:**
 
-**Interpretation (honest, no overclaim).** On the clean, non-degenerate 2×3 lattice with
-references matched, **FFFT gives NO advantage: plain `none` wins at every interaction
-strength, and inserting FFFT (`sandwich`) gets *worse* as U grows.** This is the **same
-pattern as 2×2** — so the 2×2 outcome was *not* merely a degeneracy artifact; FFFT
-genuinely does not help these models. **RQ1 looks NULL on 2×3.** Per the campaign's own
-design (PLAN.md §8, "the transform doesn't help" is a publishable outcome), this is a
-legitimate negative result.
+| U/t | none | FFFT-Sandwich | FFFT-Before | FFFT-After | QFT-Before |
+|----:|----:|----:|----:|----:|----:|
+| 0 | 1.2e-15 | 1.6e-10 | 0.314 | 1.000 | 0.970 |
+| 1 | 1.1e-3 | 5.7e-3 | 0.354 | 0.974 | 0.971 |
+| 2 | 1.9e-3 | 2.0e-2 | 0.400 | 0.948 | 0.969 |
+| 4 | 9.3e-3 | 7.1e-2 | 0.420 | 0.906 | 0.973 |
+| 8 | 1.6e-2 | 1.9e-1 | 0.500 | 0.862 | 0.973 |
 
-**Caveat:** this is the QUICK preset (3 seeds; only `none` vs `sandwich`; fixed HVA L=6).
-The full run (5 seeds, all four compositions, ~1 h) should be run to firm it up before it
-is a hard claim. Data: [`results/phase1_hubbard_2x3_matched.csv`](results/phase1_hubbard_2x3_matched.csv);
-figure [`results/phase1_2x3_rq1.png`](results/phase1_2x3_rq1.png). *(The committed CSV is a
-median summary reconstructed from the run; the full per-seed CSV with IQR is the local
-artifact.)*
+- **RQ1 (null):** `none` wins at every U and every depth; the best FFFT arm (`Sandwich`) is
+  ~10–12× worse at large U and the gap *widens* with U. **Cliff's δ = −1 (maximal) for every
+  basis-change arm vs `none`, at every U** — `none` beats each alternative on every seed.
+  Depth helps `none` (0.26 → 0.016 at U=8, from L=2 to L=6) but the FFFT arms plateau.
+- **RQ2 (strong negative):** the qubit-QFT control `QFT-Before` sits at **~97% error at every
+  U** — the 1D "QFT-before helps" effect does **not** survive in 2D. (Diagnostic: the qubit
+  QFT leaves off-diagonal weight = 1.0 at every U; it never diagonalises anything.)
+- **RQ3 (not supported):** the a-priori off-diagonal weight climbs with U (FFFT: 0 → 0.13 →
+  0.25 → 0.46 → 0.69), confirming "U goes dense in momentum," but its correlation with VQE
+  error is only Spearman ρ = 0.40, p = 0.083 (n=20) — **not significant**;
+  composition/placement dominates over off-diagonal weight.
+- **Mechanism:** FFFT diagonalises the hopping but the local U goes dense in momentum space,
+  so a momentum-space ansatz loses the locality that makes U cheap → worse as U grows. FFFT's
+  right role is state prep of the Fermi-sea reference (how it enters here), not a change of
+  variables around the ansatz.
+
+Data: [`results/phase1_hubbard.csv`](results/phase1_hubbard.csv) (+ derived `phase1_*.csv`);
+figures in [`results/figures/`](results/figures/).
 
 ---
 
@@ -203,8 +212,12 @@ artifact.)*
   (exact) · 2 QUIVER · 3 Hubbard `U/t` sweep (both arms × both optimisers) ·
   4 fair-baseline depth/seed test · 5 matched-reference test (2×2) · 6 **2×3 RQ1**
   (non-degenerate, matched reference; QUICK/full presets).
+- **Phase 1 full sweep:** [`code/phase1.ipynb`](code/phase1.ipynb) — U/t sweep, 5 arms,
+  depths {2,4,6}, 5 seeds; writes [`results/phase1_hubbard.csv`](results/) + derived
+  `phase1_*.csv` and [`results/figures/`](results/figures/). Report:
+  [`2D_phase1_hubbard_report.pdf`](2D_phase1_hubbard_report.pdf).
 - Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/),
-  [`results/phase1_hubbard_2x3_matched.csv`](results/).
+  [`results/phase1_hubbard_2x3_matched.csv`](results/), [`results/phase1_hubbard.csv`](results/).
 - Optimiser configs list `QUIVER` in every phase ([`configs/`](configs/)).
 
 ## Status & next steps
@@ -224,8 +237,11 @@ artifact.)*
   worsens as U grows. Same pattern as 2×2 → **not a degeneracy artifact; FFFT gives
   no advantage. RQ1 is NULL on 2×3** (a legitimate negative result). FFFT
   diagonalises the hopping perfectly (off-diag 1.0 → 4.2e-15) yet does not help.
-- ▫️ Firm up 2×3 RQ1 with the **full run** (5 seeds, all 4 compositions, ~1 h)
-  before it is a hard claim.
+- ✅ **Full Phase 1 sweep DONE** ([`code/phase1.ipynb`](code/phase1.ipynb),
+  [report](2D_phase1_hubbard_report.pdf)): 5 arms, depths {2,4,6}, 5 seeds. **RQ1 null**
+  (`none` best at every U and depth; Cliff's δ = −1); **RQ2 strong negative** (`QFT-Before`
+  ~97% at all U — the 1D heuristic dies in 2D); **RQ3 not supported** (ρ = 0.40, p = 0.083).
+  Caveat: 2×3 under `pbc_multi` is **anisotropic** (|t_x| ≠ |t_y|) — 3×4 is the clean test.
 - ▫️ Next lattice up the ladder: **3×4 (24 qubits)** — verified non-degenerate.
   *Not 3×3:* 9 sites is odd, no Sz=0 half-filling, nearest filling is 4-fold
   degenerate (same confound as 2×2). Needs a circuit engine (dense build infeasible).
