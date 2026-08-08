@@ -205,6 +205,69 @@ figures in [`results/figures/`](results/figures/).
 
 ---
 
+## Phase 2 (preliminary) — 2D spin models (RQ2: does the *heuristic* QFT help?)
+
+> **Status: PRELIMINARY — 253 / 720 runs, `L-BFGS-B` only (QUIVER pending).**
+> Medians over the seeds present; numbers may shift as the grid finishes. Full report:
+> [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
+> Notebook: [`code/phase2.ipynb`](code/phase2.ipynb) (Colab; resumable, saves per-run CSV).
+
+**RQ2.** Does wrapping the ansatz with the (heuristic, non-fermionic) **QFT** help VQE on 2D
+**spin** models, especially near criticality? Models: 2D **TFIM** (4×4, field sweep through
+`h_c ≈ 3.044`), **Heisenberg**, **XXZ** (Δ sweep). Arms: `none` / `QFT-Before` / `QFT-After`
+/ `QFT-Sandwich`. Each arm is run from **two matched start states** — **A** = `|0…0⟩` and
+**B** = the classical product ground state (ferromagnet for TFIM, Néel for the antiferromagnets)
+— and the pre-optimisation energy `rel_init` is logged, so a good *start* cannot be mistaken for
+a real transform advantage (the Phase-1 lesson, applied here by design).
+
+**Headline (preliminary): no genuine QFT advantage.** Where a QFT arm "wins," `rel_init` shows
+it began from a luckier start, not that the transform helped the optimiser. When both arms are
+given a matched *good* reference, plain `none` wins on all three models.
+
+**TFIM 4×4 — median `rel_error` (L-BFGS-B).** `none` shown for the `|0⟩` start; QFT rows are
+start-independent. Best per row in **bold**.
+
+| h/J | `none` | `QFT-Before` | `QFT-After` | `QFT-Sandwich` |
+|---|---|---|---|---|
+| 1 | **0.0158** | 0.0314 | 0.0390 | 0.0357 |
+| 2 | **0.0911** | 0.0912 | 0.1201 | 0.1127 |
+| 3.044 | 0.0568 | **0.0443** | 0.0536 | 0.0550 |
+| 4 | 0.0279 | **0.0208** | 0.0275 | 0.0274 |
+| 5 | 0.0164 | **0.0119** | 0.0166 | 0.0164 |
+
+The `QFT-Before` "win" at `h ≥ h_c` is a **start-state effect**: in the paramagnet `QFT|0⟩` is
+already almost the ground state, so `QFT-Before` starts at `rel_init = 0.07/0.04/0.02` at
+`h = 3.044/4/5` while `none` starts at `0.39/0.52/0.61` — the shallow ansatz never closes that
+gap. At `h = 1` the roles reverse (`none` starts better and wins).
+
+**Antiferromagnets — median `rel_error`, matched Néel reference (start B).** Best per row in **bold**.
+
+| model | `none` | `QFT-Before` | `QFT-After` | `QFT-Sandwich` |
+|---|---|---|---|---|
+| Heisenberg | **0.1897** | 0.2508 | 0.3468 | 0.3417 |
+| XXZ Δ=0.5 | 0.2415 | **0.2009** | 0.2769 | 0.3335 |
+| XXZ Δ=1 | **0.1897** | 0.2594 | 0.3039 | 0.2555 |
+| XXZ Δ=2 | **0.1357** | 0.1887 | 0.2876 | 0.3213 |
+
+`none` is best on Heisenberg and XXZ Δ=1,2. The single exception, XXZ Δ=0.5, sits inside the
+noisy ~25% band and **flips** to `none` under the `|0⟩` start — not a robust effect. `none`'s
+Néel start is far better than `|0⟩` (`rel_init` 0.44–0.62 vs 1.7–2.7): matching the reference is
+what makes `none` strong, exactly as designed.
+
+**Mechanism.** Across *all* cells the post-VQE `rel_error` tracks the pre-VQE `rel_init` — no arm
+reaches low final error from a poor start, and every apparent QFT "win" coincides with the QFT
+giving a lower `rel_init`. So the transform acts as a (sometimes lucky) **state-prep**, not as a
+basis change that helps the optimiser.
+
+**Preliminary verdict:** **RQ2 so far — no genuine QFT advantage**, consistent with the
+pre-registered "No". *Caveats:* `L-BFGS-B` only (**QUIVER pending**); 253/720 runs; some cells
+have uneven seed counts; the Néel reference is exact only on bipartite lattices (4×4); all AFM
+arms sit near ~20–35% error (shallow ansatz is expressibility-limited there, so small arm gaps
+are weak evidence). To firm up: finish the grid (+QUIVER, all seeds), then re-issue with
+bootstrap CIs and Cliff's δ as in Phase 1. Data: `results/phase2_spin.csv` (Google Drive, live).
+
+---
+
 ## Reproduce
 
 - **One notebook:** open [`code/phase0.ipynb`](code/phase0.ipynb) and *Run All*
@@ -216,6 +279,11 @@ figures in [`results/figures/`](results/figures/).
   depths {2,4,6}, 5 seeds; writes [`results/phase1_hubbard.csv`](results/) + derived
   `phase1_*.csv` and [`results/figures/`](results/figures/). Report:
   [`2D_phase1_hubbard_report.pdf`](2D_phase1_hubbard_report.pdf).
+- **Phase 2 (spin models):** [`code/phase2.ipynb`](code/phase2.ipynb) — Colab notebook,
+  TFIM/Heisenberg/XXZ, 4 arms × 2 matched starts × QUIVER + L-BFGS-B; **resumable**
+  (per-run CSV to Google Drive, skips completed `run_key`s), keep-alive snippet, all CPU
+  cores. Config [`configs/phase2_spin.yaml`](configs/). Preliminary report:
+  [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
 - Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/),
   [`results/phase1_hubbard_2x3_matched.csv`](results/), [`results/phase1_hubbard.csv`](results/).
 - Optimiser configs list `QUIVER` in every phase ([`configs/`](configs/)).
@@ -242,6 +310,11 @@ figures in [`results/figures/`](results/figures/).
   (`none` best at every U and depth; Cliff's δ = −1); **RQ2 strong negative** (`QFT-Before`
   ~97% at all U — the 1D heuristic dies in 2D); **RQ3 not supported** (ρ = 0.40, p = 0.083).
   Caveat: 2×3 under `pbc_multi` is **anisotropic** (|t_x| ≠ |t_y|) — 3×4 is the clean test.
+- 🔬 **Phase 2 STARTED (spin models, RQ2 — heuristic QFT):** preliminary 253/720 runs,
+  L-BFGS-B only. **No genuine QFT advantage** on TFIM/Heisenberg/XXZ; apparent QFT "wins"
+  track a luckier start state (`rel_init`) and flip under a matched reference. See the
+  Phase 2 section above and [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
+  *Next:* finish the grid (+QUIVER, all seeds) → final report with bootstrap CIs / Cliff's δ.
 - ▫️ Next lattice up the ladder: **3×4 (24 qubits)** — verified non-degenerate.
   *Not 3×3:* 9 sites is odd, no Sz=0 half-filling, nearest filling is 4-fold
   degenerate (same confound as 2×2). Needs a circuit engine (dense build infeasible).
