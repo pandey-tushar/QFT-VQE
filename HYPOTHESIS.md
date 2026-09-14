@@ -19,4 +19,12 @@ helps only when the interaction stays local in the rotated basis. It also backs 
 own caveat that the 1D "QFT-Before helps" gains were largely reference/landscape
 placement, which the matched-reference test then showed directly.
 
+**Refinement (start state, September 2026):** the transform mostly acts through the state it
+prepares. The energy of the state a method starts from (θ=0) predicts final error across our
+runs (Spearman ρ +0.73 on 2D Hubbard, +0.45 to +0.60 on 1D with L-BFGS-B), QFT-Before on
+|0…0⟩ is just a |+…+⟩ state prep, and on 2D Hubbard the FFFT wins in every U/depth cell when it
+builds the Fermi-sea reference (Cliff's δ = −1) but never when it wraps the ansatz. Working rule:
+a transform helps when the state it hands the ansatz is closer to the ground state, not because
+it rotates the problem into an easier basis.
+
 Canonical findings table: see [FINDINGS.md](FINDINGS.md).

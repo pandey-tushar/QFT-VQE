@@ -268,6 +268,46 @@ bootstrap CIs and Cliff's δ as in Phase 1. Data: `results/phase2_spin.csv` (Goo
 
 ---
 
+## State-prep experiment: FFFT as state preparation (2×3, L-BFGS-B)
+
+Spec: [`STATEPREP_SPEC.md`](STATEPREP_SPEC.md). Script: [`code/stateprep.py`](code/stateprep.py). 225 runs.
+
+Phase 1 showed the FFFT loses when it wraps the ansatz. Here the real-space HVA is fixed and
+only the reference changes: `product` (|clustered⟩), `hf` (FFFT|clustered⟩ = Fermi sea, FFFT
+discarded after state prep) and `random` (Haar-random state at half filling, Sᶻ=0).
+`hf_givens` (the same Fermi sea written as a Slater determinant, which is what a Givens network
+prepares) matches `hf` to 12 decimals in the sanity gate, so it isn't swept separately.
+U ∈ {0,1,2,4,8}, depths {2,4,6}, 5 seeds, same init params and optimizer settings as Phase 1.
+
+**Median rel_error at L=6:**
+
+| U/t | product | hf | random |
+|----:|----:|----:|----:|
+| 0 | 0.315 | 1.4e-14 | 0.887 |
+| 1 | 0.354 | 1.1e-3 | 0.899 |
+| 2 | 0.397 | 1.9e-3 | 0.896 |
+| 4 | 0.420 | 9.4e-3 | 0.905 |
+| 8 | 0.499 | 1.6e-2 | 0.895 |
+
+- `hf` beats `product` and `random` in all 15 (U, L) cells, **Cliff's δ = −1 in every cell**. The
+  gap doesn't close with depth (U=4: 0.104 vs 0.651 at L=2, 9.4e-3 vs 0.420 at L=6), which is
+  the spec's "strong result".
+- Starting error (median `rel_init`): `hf` goes 0 → 0.31 as U goes 0 → 8, `product` 1.00 → 1.69,
+  `random` ≈ 1.0. From a good start depth keeps helping; from `product` or `random` it barely moves.
+- Reproduction: `hf` is the same setup as Phase 1's matched `none`. 65 of 75 runs match to
+  ~1e-14. The other 10 are L=6 runs that hit the L-BFGS-B iteration cap in both, where tiny
+  float differences change the path (one U=8 run landed in a worse minimum, 0.074 vs 0.029).
+- **Reading:** with Phase 1 this separates the two roles. The FFFT wrapped around the ansatz
+  never helps; the FFFT used to build the Fermi-sea reference is what makes the HVA work at all.
+  Caveats: anisotropic 2×3 only, noiseless L-BFGS-B only, and a Hartree-Fock start beating a bad
+  start is expected physics. The new part is showing that this is the whole of the FFFT's value here.
+
+Data: [`results/stateprep_hubbard.csv`](results/stateprep_hubbard.csv),
+[`results/stateprep_summary.csv`](results/stateprep_summary.csv); figure
+[`results/figures/stateprep_rel_error.png`](results/figures/stateprep_rel_error.png).
+
+---
+
 ## Reproduce
 
 - **One notebook:** open [`code/phase0.ipynb`](code/phase0.ipynb) and *Run All*
@@ -284,6 +324,9 @@ bootstrap CIs and Cliff's δ as in Phase 1. Data: `results/phase2_spin.csv` (Goo
   (per-run CSV to Google Drive, skips completed `run_key`s), keep-alive snippet, all CPU
   cores. Config [`configs/phase2_spin.yaml`](configs/). Preliminary report:
   [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
+- **State-prep experiment:** [`code/stateprep.py`](code/stateprep.py), plain Python, run from
+  the repo root. `--check` runs only the sanity gate, `--analyze` rebuilds the tables and figure
+  from the CSV. About 70 min on a laptop, ~2.5 GB RAM peak.
 - Raw CSVs: [`results/phase0_tightbinding.csv`](results/), [`results/phase1_hubbard_2x2.csv`](results/),
   [`results/phase1_hubbard_2x3_matched.csv`](results/), [`results/phase1_hubbard.csv`](results/).
 - Optimiser configs list `QUIVER` in every phase ([`configs/`](configs/)).
@@ -315,6 +358,10 @@ bootstrap CIs and Cliff's δ as in Phase 1. Data: `results/phase2_spin.csv` (Goo
   track a luckier start state (`rel_init`) and flip under a matched reference. See the
   Phase 2 section above and [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
   *Next:* finish the grid (+QUIVER, all seeds) → final report with bootstrap CIs / Cliff's δ.
+- ✅ **State-prep experiment DONE** ([spec](STATEPREP_SPEC.md)): same real-space HVA, only the
+  reference changes. The FFFT-built Fermi sea beats product and random references in every
+  U/depth cell (Cliff's δ = −1) and the gap holds at L=6. The FFFT's value is state prep, not
+  basis rotation.
 - ▫️ Next lattice up the ladder: **3×4 (24 qubits)** — verified non-degenerate.
   *Not 3×3:* 9 sites is odd, no Sz=0 half-filling, nearest filling is 4-fold
   degenerate (same confound as 2×2). Needs a circuit engine (dense build infeasible).
