@@ -69,22 +69,34 @@ gains are small once averaged over settings.
 
 ## What actually drives the gains: the starting state
 
-- **Final error tracks where the circuit starts.** Energy at θ=0 (the state each method
-  hands the ansatz) vs final error, Spearman ρ: 2D Hubbard Phase 1 **+0.73**; 1D L-BFGS-B
-  **+0.45** (`full_benchmark`) and **+0.60** (`aqft_quick_v2`); 1D COBYLA +0.34; SPSA ≈ 0
-  (optimizer noise dominates). The random initial parameters themselves predict nothing
-  (ρ ≈ 0). It's a strong trend, not a rule: the method with the best reference also ends
-  best in about half of the 1D settings. Script `scripts/start_error.py`, plot
-  `plots/start_vs_final.png`.
-- **"Before" transforms on |0…0⟩ are just state prep.** QFT and AQFT both map |0…0⟩ to
-  |+…+⟩, so QFT-Only-Before and AQFT2-Only-Before give identical numbers in every
-  `aqft_quick_v2` setting. The TFIM (h/J=3) "Before" wins come from |+…+⟩ being close to the
-  paramagnetic ground state, and 2D TFIM shows the same thing (Phase 2 preliminary).
-- **FFFT as state prep wins, FFFT as a wrapper loses** (2D Hubbard 2×3). With the same
-  real-space HVA and only the reference changed, the FFFT-built Fermi sea beats product and
-  random references in all 15 U/depth cells (Cliff's δ = −1), e.g. U=4, L=6: 0.9% vs 42%.
-  Wrapping the ansatz with the FFFT instead (Phase 1) loses to `none` everywhere. See
-  `2D Experiments/RESULTS.md`.
+*(Revised Sept 2026 after an independent review; the first version overstated the 1D
+correlation. Paper draft: `paper/main.tex`.)*
+
+- **2D Hubbard 2×3: FFFT as state prep wins, FFFT as a wrapper loses.** Wrapping the HVA
+  in the FFFT loses to `none` in 56 of 60 comparisons (Cliff's δ = −1; exceptions are
+  FFFT-Sandwich at L=4, U≥2, δ = −0.84, and at U=0, L=2 where both are at machine
+  precision). With no wrapper and only the reference changed, the free-fermion (FFFT)
+  reference beats clustered-product and random references in all 15 U/depth cells
+  (δ = −1, e.g. U=4, L=6: 0.9% vs 42%) and a Néel-like product reference in 13 of 15. At
+  U/t=8, where the Néel-like and free-fermion references start equally close (0.31), the
+  Néel-like start wins at L=2 (0.13 vs 0.26). Final error follows reference error here
+  (ρ = +0.73 over the 375 wrapper runs, init θ in [−0.5, 0.5]).
+- **1D: the reference only matters when parameters start near zero.** With init in
+  [−π, π] the starting state is essentially random (median start error 1.0) and within a
+  fixed model, size and ansatz the reference/final correlation is ≈ 0 (mean ρ = 0.00 over 51
+  settings). The pooled ρ = 0.45 is just differences in difficulty between models. With
+  init in [−0.1, 0.1] (`init_small`, 90 runs), QFT-Only-Before (reference |+…+⟩) cuts the
+  TFIM h/J=3 error 10× at n=4 (δ = −0.68) and 26× at n=6 (δ = −1); the gain is gone with
+  wide init.
+- **A better reference energy is not enough, and basis effects can be large.** QFT-Only-After
+  has the same |+…+⟩ reference as QFT-Only-Before but is ~100× worse than no transform on TFIM
+  (δ = +1) and over 1000× worse than QFT-Before, so a harmful basis effect can exceed the
+  reference effect. For tight binding |+…+⟩ has lower energy than |0…0⟩ but QFT-Before is worse
+  with small init (δ = +1.00, +0.80). For Heisenberg both references are related by a global
+  spin rotation, yet QFT-Only-After is 12 to 24% better in the median at both sizes and inits
+  (δ between −0.12 and −1), a modest basis effect in the helpful direction. Cliff's δ in 1D
+  treats per-seed differences below 1e-3 percentage points as ties.
+  QFT-Before and AQFT2-Before agree to within 3e-6 (same reference, same local moves).
 
 **Open question (active):** whether a partial QFT^α (α≈0.5) is *genuinely* optimal
 for interacting models or just one of several bunched variants — current data

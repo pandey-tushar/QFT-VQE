@@ -19,12 +19,14 @@ helps only when the interaction stays local in the rotated basis. It also backs 
 own caveat that the 1D "QFT-Before helps" gains were largely reference/landscape
 placement, which the matched-reference test then showed directly.
 
-**Refinement (start state, September 2026):** the transform mostly acts through the state it
-prepares. The energy of the state a method starts from (θ=0) predicts final error across our
-runs (Spearman ρ +0.73 on 2D Hubbard, +0.45 to +0.60 on 1D with L-BFGS-B), QFT-Before on
-|0…0⟩ is just a |+…+⟩ state prep, and on 2D Hubbard the FFFT wins in every U/depth cell when it
-builds the Fermi-sea reference (Cliff's δ = −1) but never when it wraps the ansatz. Working rule:
-a transform helps when the state it hands the ansatz is closer to the ground state, not because
-it rotates the problem into an easier basis.
+**Refinement (reference state, September 2026, revised after review):** the large effects of a
+transform come through the reference state it prepares, and only when the initialization keeps
+the circuit near that reference. On 2D Hubbard (init near zero) the FFFT wins as a reference
+compiler and loses as a wrapper. In 1D, QFT-Before's |+…+⟩ reference cuts TFIM error 10 to 26×
+with init in [−0.1, 0.1] and does nothing with init in [−π, π]. A lower reference energy is not
+sufficient (tight binding gets worse, and QFT-After with the same reference is 100× worse on TFIM),
+and basis effects at a fixed reference are real and of either sign (12 to 24% better for
+Heisenberg, over 1000× worse for TFIM with QFT-After versus QFT-Before). Working rule: a transform helps when it hands the ansatz a reference the ansatz
+can improve locally, and the optimizer starts near it.
 
 Canonical findings table: see [FINDINGS.md](FINDINGS.md).
