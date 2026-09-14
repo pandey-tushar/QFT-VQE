@@ -1,4 +1,7 @@
-# Phase 2 Spec — FFFT as State Preparation, Not Basis Rotation
+# State-Prep Spec: FFFT as State Preparation, Not Basis Rotation
+
+(Renamed from PHASE2_SPEC.md so it doesn't clash with the campaign's Phase 2,
+the spin models in PLAN.md.)
 
 Executable spec. Phase 1 killed FFFT as a change of variables around the ansatz
 (none wins at every U, Cliff's delta = -1, and none is cheaper). Phase 1's own
@@ -51,7 +54,9 @@ Sweeps:
 Optimizer: L-BFGS-B with analytic gradients (exact, matches Phase 1 so numbers
 are directly comparable).
 
-Total: 4 arms x 5 U x 3 depths x 5 seeds = 300 runs.
+Total: 3 swept arms (product, hf, random) x 5 U x 3 depths x 5 seeds = 225 runs.
+`hf_givens` is not swept: in a state-vector simulator it gives the same vector as
+`hf`, so the sanity gate asserts the two are equal (overlap 1) instead.
 
 ## Metrics
 
@@ -91,4 +96,7 @@ Per run, record what Phase 1 recorded so results are comparable:
 - `hf` and `hf_givens` must produce the same state up to global phase. Assert
   this in a unit test before running the sweep, it catches most bugs.
 - Keep the Fermi-level degeneracy self-check gate from Phase 1.
-- Write raw results to `results/phase2_reference.csv` with one row per run.
+- Runner: `code/stateprep.py`. Raw results go to `results/stateprep_hubbard.csv`,
+  one row per run.
+- `hf` uses the same reference, init params and L-BFGS-B settings as Phase 1's
+  matched `none` arm, so its rows should reproduce Phase 1 exactly.
