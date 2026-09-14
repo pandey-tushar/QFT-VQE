@@ -1,0 +1,257 @@
+\documentclass[reprint,aps,pra,superscriptaddress,amsmath,amssymb]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{braket}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\begin{document}
+
+\title{Reference state or basis rotation? How Fourier transforms affect variational quantum eigensolvers}
+
+\author{Tushar Pandey}
+\author{Oussama Turki}
+\affiliation{[Affiliation]}
+
+\date{\today}
+
+\begin{abstract}
+Inserting a quantum Fourier transform (QFT) or a fermionic Fourier transform (FFFT) around a
+variational ansatz is usually motivated as rotating the problem into a momentum basis. A
+transform placed in the circuit also changes the reference state the ansatz starts from. We
+separate the two effects in noiseless variational quantum eigensolver (VQE) simulations of
+one-dimensional spin and fermion chains (4 to 10 qubits) and of the two-dimensional
+Fermi-Hubbard model ($2\times3$, 12 qubits). On 2D Hubbard with a Hamiltonian variational
+ansatz, wrapping the ansatz in the FFFT gives higher error than no transform on every seed pair
+in 41 of 45 comparisons, while the same ansatz started from the free-fermion reference, which the
+FFFT prepares, beats clustered and random references in all 15 $(U,L)$ cells and a N\'eel-like
+reference in 13; the exceptions are shallow circuits at $U/t=8$, where both references have the
+same energy. In a controlled 1D sweep (three models, $n=4,6$) the QFT maps $\ket{0\cdots0}$ to
+$\ket{+\cdots+}$, which lowers the transverse-field Ising error by 10 to 26 times when the
+parameters start near zero but not when they are drawn from $[-\pi,\pi]$. A lower reference
+energy is not sufficient (tight binding gets worse with near-zero initialization), and basis
+effects at a fixed reference have either sign: modest gains for the Heisenberg chain, but losses
+of up to three orders of magnitude for the transverse-field Ising chain. The largest benefits of Fourier transforms come from
+the reference states they prepare, and comparisons between ansätze should control both the
+reference and the initialization.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The variational quantum eigensolver (VQE)~\cite{peruzzo2014,cerezo2021} prepares a trial state
+$\ket{\psi(\theta)}$ with a parameterized circuit and minimizes
+$\braket{\psi(\theta)|H|\psi(\theta)}$. Its accuracy depends on the ansatz, the optimizer and
+the starting point, and random deep circuits suffer from barren plateaus~\cite{mcclean2018}. For
+lattice models a recurring idea is to insert a Fourier transform around the ansatz. For free
+fermions the fermionic Fourier transform (FFFT) maps position modes to momentum modes and
+diagonalizes the hopping~\cite{verstraete2009,ferris2014,babbush2018,kivlichan2018}, so the hope
+is that the ground state becomes simpler in the rotated frame. The qubit quantum Fourier
+transform (QFT) and its approximate version~\cite{coppersmith2002} can be inserted the same way,
+although they act on binary-encoded indices rather than fermionic modes.
+
+A transform placed in a circuit does two things at once: it changes the basis in which the
+ansatz acts, and it changes the state the ansatz starts from. An improvement in final energy can
+come from either. Here we separate the two. We find that (i) on the 2D Fermi-Hubbard model the
+FFFT helps only as a way to prepare the reference, never as a wrapper around the ansatz; (ii) in
+small 1D chains the reference produced by the QFT gives large gains only when the optimizer
+starts near it, and only for the model where it lies close to the ground state; and (iii) basis
+effects at a fixed reference exist, have either sign, and when harmful can exceed the reference
+effect.
+
+\section{Setup}
+
+\emph{Placements and reference.} For a transform $F$, an ansatz $A(\theta)$ and a fixed input
+state $\ket{\psi_\mathrm{in}}$ ($\ket{0\cdots0}$ in 1D, the Fermi sea in the Hubbard wrapper
+test) we compare no transform $A$, ``before'' $AF$, ``after'' $F^\dagger A$ and ``sandwich''
+$F^\dagger AF$, always measuring the original $H$. Every ansatz we use satisfies $A(0)=I$, so at
+$\theta=0$ the circuit prepares the \emph{reference} $F\ket{\psi_\mathrm{in}}$ (before),
+$F^\dagger\ket{\psi_\mathrm{in}}$ (after) or $\ket{\psi_\mathrm{in}}$ (none and sandwich). The QFT
+and $\mathrm{QFT}^\dagger$ both map $\ket{0\cdots0}$ to the uniform superposition $\ket{+\cdots+}$,
+and so does the approximate QFT, so in 1D ``before'' and ``after'' share a reference. We report
+the reference error $\epsilon_\mathrm{ref}=|E(\theta{=}0)-E_0|/|E_0|$ and the final error
+$\epsilon=|E_\mathrm{VQE}-E_0|/|E_0|$, with $E_0$ from exact diagonalization of the full Hilbert
+space (dense in 1D, Lanczos in 2D). With 5 seeds per arm we report medians and Cliff's
+$\delta=P(\epsilon_A>\epsilon_B)-P(\epsilon_A<\epsilon_B)$ over all 25 seed
+pairs~\cite{cliff1993}; $\delta=-1$ means arm $A$ has lower error in every pair (exact
+Mann-Whitney $p\approx0.008$).
+
+\emph{1D chains.} Open chains with
+tight binding $H=-\tfrac{t}{2}\sum_j(X_jX_{j+1}+Y_jY_{j+1})$ (the Jordan-Wigner form of
+$-t\sum_j c^\dagger_jc_{j+1}+\mathrm{h.c.}$), the XY model $J\sum_j(X_jX_{j+1}+Y_jY_{j+1})$, the
+Heisenberg model $J\sum_j(X_jX_{j+1}+Y_jY_{j+1}+Z_jZ_{j+1})$, the XXZ model with $J_{xy}=1$,
+$J_z=0.5$, and the transverse-field Ising model (TFIM) $H=-J\sum_jZ_jZ_{j+1}-h\sum_jX_j$ at
+$h/J=3$ (paramagnetic), all with $t=J=1$. Ansätze are hardware-efficient
+EfficientSU2 ($R_Y,R_Z$ layers with a linear or circular CNOT chain) and
+RealAmplitudes~\cite{kandala2017}, two repetitions. The \emph{full sweep} covers $n=4$ to 10
+(tight binding also $n=12$, incomplete), all three ansätze, COBYLA, SPSA and L-BFGS-B with
+initial parameters uniform in $[-\pi,\pi]$, up to 400 iterations (3769 runs). The
+\emph{controlled sweep} fixes $n=4,6$, linear EfficientSU2 and L-BFGS-B (finite-difference
+gradients, at most 150 iterations) and compares initialization in $[-\pi,\pi]$ (330 runs,
+including approximate and fractional QFTs) with initialization in $[-0.1,0.1]$ (90 runs: none,
+QFT-before, QFT-after).
+
+\emph{2D Fermi-Hubbard.} Spinful Hubbard model
+$H=-\sum_{\langle ij\rangle\sigma}t_{ij}(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.})
++U\sum_i(n_{i\uparrow}-\tfrac12)(n_{i\downarrow}-\tfrac12)$ on a periodic $2\times3$ lattice at
+half filling (12 qubits, Jordan-Wigner, row-major ordering). With periodic boundaries the
+length-2 direction carries its bond twice, so $t_x=2t_y$; this makes the Fermi level
+non-degenerate and we report it as an anisotropic lattice. The FFFT is the Gaussian unitary of
+$F_x\otimes F_y$ per spin. The ansatz is a Hamiltonian variational ansatz
+(HVA)~\cite{wecker2015,cade2020} with one hopping angle and one interaction angle per layer,
+$A=\prod_{l=L}^{1}e^{-i\phi_lH_U}e^{-i\theta_lH_\mathrm{hop}}$ (layer 1 acts first), depth
+$L\in\{2,4,6\}$, which conserves particle number and $S^z$. We sweep $U/t\in\{0,1,2,4,8\}$ with
+L-BFGS-B (analytic gradients, at most 200 iterations), initial parameters uniform in
+$[-0.5,0.5]$.
+
+Two Hubbard experiments share this setup. In the \emph{wrapper} test (375 runs) every arm uses
+the Fermi sea as input and $F\in\{\mathrm{FFFT},\mathrm{QFT}\}$ enters as an operator in one of
+the placements. In the \emph{state-prep} test (300 runs) there is no transform around the
+ansatz and only the reference changes: a clustered product state with one leg ($x=0$) of the
+ladder doubly occupied; a N\'eel-like product state with one electron per site and spin set by
+$(x+y)\bmod 2$ (frustrated here, since the periodic length-3 direction is not bipartite); the
+free-fermion reference obtained by applying the FFFT to the clustered state; or a Haar-random
+state at half filling with $S^z=0$. The free-fermion reference is the $U=0$ ground state. It
+matches the Slater determinant of the lowest orbitals to overlap $1-10^{-12}$, the state a
+Givens network prepares~\cite{jiang2018,kivlichan2018}; on this small lattice it is also a
+product of rung bonding orbitals, so the FFFT is one of several ways to compile it.
+
+\section{Results}
+
+\emph{Hubbard: the FFFT as a wrapper.} With every arm fed the Fermi sea, no transform has the
+lowest median error in every $(U,L)$ cell except $U=0$, $L=2$, where both it and the FFFT
+sandwich are at machine precision [Fig.~\ref{fig:hubbard}(a)]. Cliff's $\delta=-1$ in 56 of 60
+comparisons (41 of 45 for the three FFFT arms); the exceptions are the FFFT sandwich at $L=4$, $U/t\ge2$ ($\delta=-0.84$) and at
+$U=0$, $L=2$. The sandwich matches no transform only at $U=0$, where the Fermi sea is exact, and
+falls behind as $U$ grows, reaching $0.19$ versus $0.016$ at $U/t=8$, $L=6$. This is consistent
+with the structure of $H$: the FFFT diagonalizes the hopping to $10^{-15}$, but the on-site
+interaction becomes dense in momentum space, and the off-diagonal Frobenius weight of $H$ in the
+FFFT basis rises from 0 at $U=0$ to $0.69$ at $U/t=8$ (its rank correlation with VQE error across
+cells is $0.40$, $p=0.08$, so we do not claim it as a predictor). The qubit QFT, which acts on
+binary-encoded indices rather than fermionic modes and does not conserve particle number, sits
+near 97\% error at every $U$.
+
+\emph{Hubbard: the FFFT as state preparation.} Keeping the real-space HVA fixed and changing only
+the reference gives the opposite ranking [Fig.~\ref{fig:hubbard}(b)]. The free-fermion reference
+beats the clustered and random references in all 15 $(U,L)$ cells with Cliff's $\delta=-1$. At
+$U/t=4$ the median error is $0.104$ versus $0.651$ (clustered) at $L=2$ and $9.4\times10^{-3}$
+versus $0.42$ at $L=6$, so the ratio grows from 6 to 45 with depth. The clustered reference only
+reaches 0.3 to 0.5 at $L=6$ and the random reference stays near 0.9. The N\'eel-like reference is
+the informative comparison: its reference error falls from 1.0 at $U=0$ to 0.31 at $U/t=8$, where
+it equals that of the free-fermion reference. The free-fermion start wins in 13 of 15 cells
+($\delta=-1$). The exceptions are at $U/t=8$: the N\'eel-like start is better at $L=2$ (0.13
+versus 0.26, $\delta=+0.60$) and has twice the median error at $L=4$ (0.12 versus 0.061,
+$\delta=-0.52$), and it loses clearly at $L=6$ (0.11 versus 0.016). The free-fermion start wins
+wherever it starts closer; when both start equally close, the winner depends on depth. Across
+both Hubbard experiments the final error follows the reference error [Fig.~\ref{fig:start}(b);
+Spearman $\rho=0.73$ over the 375 wrapper runs, $0.67$ with the 225 other state-prep runs added]. The two experiments
+are also consistent run by run: FFFT-before applied to the Fermi sea returns the clustered state,
+and the free-fermion runs of the state-prep test are the no-transform runs of the wrapper test.
+In both pairings the runs agree to better than $10^{-8}$, except ten $L=6$ runs per pairing, most
+near the iteration limit, where floating-point and library-version differences change the
+trajectory (largest: $0.074$ versus $0.029$ at $U/t=8$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_start_vs_final.pdf}
+  \caption{Final VQE error versus reference error. (a) 1D full sweep, L-BFGS-B, initialization
+  in $[-\pi,\pi]$, medians over seeds per model, size, ansatz and method, colored by model. The
+  clusters are models; within a model, size and ansatz the final error does not follow the
+  reference. (b) 2D
+  Hubbard $2\times3$, initialization in $[-0.5,0.5]$, medians over seeds per $U$, arm and depth,
+  for the wrapper test (circles, open diamonds for QFT-before) and the non-free-fermion references
+  of the state-prep test (squares). Errors below $10^{-7}$ are drawn at $10^{-7}$; the dashed
+  line is $\epsilon=\epsilon_\mathrm{ref}$.}
+  \label{fig:start}
+\end{figure*}
+
+\emph{1D chains: the reference needs a nearby start.} With parameters drawn from $[-\pi,\pi]$ the
+circuit starts in an essentially random state whatever the transform (median starting error
+$1.0$). Across the full sweep the final and reference errors are rank-correlated
+(Spearman $\rho=0.45$ with L-BFGS-B, $n=1249$), but within a fixed model, size and ansatz the
+mean correlation is $0.00$ over 51 settings: the pooled value reflects differences in difficulty
+between models
+[Fig.~\ref{fig:start}(a)]. The controlled sweep (Table~\ref{tab:1d}) shows what changes when the
+parameters start near zero. For the paramagnetic TFIM, $\ket{+\cdots+}$ is close to the ground
+state (2\% reference error versus 73 to 76\% for $\ket{0\cdots0}$). With initialization in
+$[-0.1,0.1]$, QFT-before lowers the median error 10-fold at $n=4$ ($\delta=-0.68$) and 26-fold at
+$n=6$ ($\delta=-1$); with initialization in $[-\pi,\pi]$ the gain is gone and at $n=6$ QFT-before
+is worse. QFT-after has the same reference but is about 100 times worse than no transform
+($\delta=+1$ at both sizes) and over 1000 times worse than QFT-before, a basis effect larger than
+the reference effect. Since $F\ket{+\cdots+}=\ket{0\cdots0}$, QFT-before applies the ansatz to
+$\ket{+\cdots+}$ while QFT-after applies the nonlocal conjugate $F^\dagger A(\theta)F$ to the same
+state. For tight binding, $\ket{+\cdots+}$ has lower energy than $\ket{0\cdots0}$ (28 to 33\%
+versus 100\%) and also spreads over all magnetization sectors; QFT-before is nevertheless worse
+than no transform with near-zero initialization ($\delta=+1.00$ and $+0.80$). For Heisenberg the two references are
+fully polarized states related by a global spin rotation that leaves $H$ invariant, so any
+difference is a basis effect: QFT-after is lower than no transform at both sizes and both
+initializations ($\delta$ between $-0.12$ and $-1$), by 12 to 24\% in the median. QFT-before and AQFT$_2$-before agree to within $3\times10^{-6}$ in every
+controlled-sweep cell.
+
+\begin{table*}[t]
+\caption{\label{tab:1d}Controlled 1D sweep (linear EfficientSU2, L-BFGS-B). Reference errors of
+$\ket{0\cdots0}$ (no transform) and $\ket{+\cdots+}$ (QFT-before and QFT-after), and median final
+errors over 5 seeds, all in \%, for two initialization ranges. Parentheses give Cliff's $\delta$
+against no transform at the same initialization; negative means the transform is better, and
+per-seed differences below $10^{-3}$ percentage points count as ties.}
+\begin{ruledtabular}
+\begin{tabular}{llcccccccc}
+ & & \multicolumn{2}{c}{$\epsilon_\mathrm{ref}$} & \multicolumn{3}{c}{$\epsilon$, init $[-\pi,\pi]$} & \multicolumn{3}{c}{$\epsilon$, init $[-0.1,0.1]$} \\
+model & $n$ & $\ket{0\cdots0}$ & $\ket{+\cdots+}$ & none & before & after & none & before & after \\
+\hline
+TFIM, $h/J=3$ & 4 & 75.5 & 2.05 & 0.0028 & 0.0039 ($-0.28$) & 0.21 ($+0.20$) & 0.0018 & 0.00019 ($-0.68$) & 0.21 ($+1.00$) \\
+ & 6 & 72.9 & 2.27 & 0.033 & 0.49 ($+0.28$) & 0.44 ($+0.76$) & 0.0069 & 0.00026 ($-1.00$) & 0.56 ($+1.00$) \\
+tight binding & 4 & 100 & 32.9 & 1.53 & 1.53 ($-0.16$) & 1.48 ($-0.12$) & 1.53 & 8.38 ($+1.00$) & 2.33 ($+0.60$) \\
+ & 6 & 100 & 28.4 & 4.61 & 6.50 ($+0.48$) & 4.69 ($-0.12$) & 5.92 & 6.41 ($+0.80$) & 4.37 ($-0.60$) \\
+Heisenberg & 4 & 146 & 146 & 3.55 & 3.55 ($-0.16$) & 2.71 ($-0.76$) & 3.55 & 3.55 ($-0.40$) & 2.71 ($-1.00$) \\
+ & 6 & 150 & 150 & 6.15 & 5.20 ($-0.36$) & 5.42 ($-0.12$) & 6.15 & 5.79 ($-0.08$) & 5.04 ($-0.28$) \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\emph{2D spin models (preliminary).} The same pattern appears in a partial sweep of 2D spin models
+on a periodic $4\times4$ lattice (16 qubits; grid-entangled hardware-efficient ansatz of depth 4,
+L-BFGS-B, initialization in $[-0.1,0.1]$, 253 of 720 planned runs). QFT-before beats no transform
+on the TFIM only for $h\ge h_c\approx3.04$, where its reference error is 0.02 to 0.07 versus 0.39
+to 0.61, and the ranking reverses at $h/J=1$. With a N\'eel reference, no transform is best for
+the Heisenberg model and for XXZ at $\Delta=1$ and $2$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_hubbard_prep_vs_wrapper.pdf}
+  \caption{2D Hubbard $2\times3$ at HVA depth $L=6$, median over 5 seeds, bars show the
+  interquartile range. (a) Wrapper test: all arms take the Fermi sea as input and the transform
+  surrounds the ansatz. (b) State-prep test: the same real-space HVA with no surrounding transform,
+  started from the free-fermion reference prepared by the FFFT, a N\'eel-like product state, a
+  clustered product state or a random state; dotted lines are the reference errors. Errors below
+  $10^{-7}$ are drawn at $10^{-7}$.}
+  \label{fig:hubbard}
+\end{figure*}
+
+\section{Discussion}
+
+In these benchmarks the large effects of a Fourier transform on VQE come through the reference
+state, and they appear only when the initialization keeps the circuit near that reference and
+the reference sits within reach of the ansatz. On 2D Hubbard this makes the FFFT valuable as a
+compiler for the free-fermion reference and harmful as a change of frame for the ansatz, since
+the local interaction is simplest in real space. In 1D the QFT reference helps the paramagnetic
+TFIM by an order of magnitude with near-zero initialization and does not help with random
+initialization. Basis effects at a fixed reference are real and of either sign, from a 12 to 24\%
+median gain for Heisenberg to a thousandfold loss for the TFIM (QFT-after versus QFT-before, same
+reference). Comparisons between
+transformed and untransformed ansätze should therefore report the reference error and the
+initialization range, or match references, before attributing a gain to the basis.
+
+These conclusions are limited to small, noiseless simulations: at most 12 qubits for complete
+data (16 for the preliminary spin sweep), 5 seeds per arm, one anisotropic $2\times3$ Hubbard
+lattice and gradient-based optimizers in the controlled comparisons. Next steps are the isotropic
+$3\times4$ Hubbard lattice, finite-shot optimization and completing the 2D spin-model sweep.
+
+\begin{acknowledgments}
+[Acknowledgments.]
+\end{acknowledgments}
+
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,6 @@
+Title: Reference state or basis rotation? How Fourier transforms affect variational quantum eigensolvers
+
+Authors: Tushar Pandey, Oussama Turki
+
+Abstract:
+Inserting a quantum Fourier transform (QFT) or a fermionic Fourier transform (FFFT) around a variational ansatz is usually motivated as a rotation into a momentum basis, but the transform also changes the reference state the ansatz starts from. We separate the two effects in noiseless VQE simulations of 1D chains and the 2D Fermi-Hubbard model (2x3, 12 qubits). On 2D Hubbard, an FFFT wrapped around a Hamiltonian variational ansatz is worse than no transform on every seed pair in 41 of 45 comparisons, while the same ansatz started from the free-fermion reference that the FFFT prepares beats clustered and random references at every U/t and depth, and a Neel-like reference in 13 of 15 cells; the exceptions are shallow circuits at U/t=8, where both references have the same energy. In a controlled 1D sweep the QFT turns |0...0> into |+...+>, which lowers the transverse-field Ising error 10 to 26 times when parameters start near zero, but not when they are drawn from [-pi, pi]. Basis effects at a fixed reference have either sign, from modest gains for the Heisenberg chain to thousandfold losses for the Ising chain. Comparisons between ansatze should control both the reference and the initialization.
