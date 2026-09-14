@@ -1,0 +1,47 @@
+# Re-run of aqft_quick on current code:
+#   - FracQFT inverse is now the exact adjoint (commit 018d224)
+#   - L-BFGS-B uses ftol=1e-7, gtol=1e-5 (original aqft_quick predates this)
+# Every method re-run so all rows share the same code and optimizer settings.
+# 3 models x 2 sizes x 1 ansatz x 1 optimizer x 11 methods x 5 seeds = 330 jobs
+experiment:
+  name: aqft_quick_v2
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4]
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Sandwich
+  - QFT-Only-Before
+  - QFT-Only-After
+  - AQFT2-Sandwich
+  - AQFT3-Sandwich
+  - AQFT2-Only-Before
+  - AQFT2-Only-After
+  - FracQFT-Sandwich-a05
+  - FracQFT-Only-Before-a05
+  - FracQFT-Only-After-a05
+
+chain_sizes: [4, 6]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  XYModel:            {J: 1.0}
+  XXZModel:           {Jxy: 1.0, Jz: 0.5}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
