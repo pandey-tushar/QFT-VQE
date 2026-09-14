@@ -44,12 +44,15 @@ class RunSpec:
     ham_params: dict
     device_name: str
     shots: int | None = None
+    init_scale: float = np.pi  # init params ~ uniform(-init_scale, init_scale)
 
     def __post_init__(self):
         self.run_key = (
             f"{self.model}__{self.n_sites}q__{self.ansatz}"
             f"__{self.optimizer}__{self.method}__seed{self.seed}"
         )
+        if self.init_scale != np.pi:  # keep default keys unchanged
+            self.run_key += f"__init{self.init_scale:g}"
 
     @property
     def config_key(self) -> str:
@@ -71,7 +74,7 @@ def execute_single_run(spec: RunSpec) -> dict:
 
         n_params = count_params(spec.ansatz, spec.n_sites, spec.reps)
         # Seed controls only initial parameters
-        init_params = np.random.default_rng(spec.seed).uniform(-np.pi, np.pi, n_params)
+        init_params = np.random.default_rng(spec.seed).uniform(-spec.init_scale, spec.init_scale, n_params)
 
         circuit = build_qnode(
             spec.n_sites, H, spec.method, spec.ansatz, spec.reps, spec.device_name,
@@ -189,6 +192,7 @@ def build_job_list(config: dict) -> list[RunSpec]:
                                 ham_params=ham_params_map.get(model, {}),
                                 device_name=device_name,
                                 shots=shots,
+                                init_scale=float(vqe.get("init_scale", np.pi)),
                             ))
     return specs
 

@@ -1,0 +1,37 @@
+# Does the theta=0 reference matter when the optimizer starts near it?
+# Same cells as aqft_quick_v2 (EfficientSU2_linear, L-BFGS-B, n=4,6, 5 seeds) but init
+# params ~ uniform(-0.1, 0.1) instead of uniform(-pi, pi). Compare to aqft_quick_v2.
+# 3 models x 2 sizes x 3 methods x 5 seeds = 90 jobs
+experiment:
+  name: init_small
+
+device: default.qubit
+
+vqe:
+  reps: 2
+  max_iter: 150
+  seeds: [0, 1, 2, 3, 4]
+  init_scale: 0.1
+
+models:
+  - TightBinding
+  - HeisenbergXXX
+  - TransverseIsing_h3
+
+ansatze:
+  - EfficientSU2_linear
+
+optimizers:
+  - L_BFGS_B
+
+methods:
+  - Standard
+  - QFT-Only-Before
+  - QFT-Only-After
+
+chain_sizes: [4, 6]
+
+hamiltonian_params:
+  TightBinding:       {t: 1.0}
+  HeisenbergXXX:      {J: 1.0}
+  TransverseIsing_h3: {J: 1.0, h: 3.0}
