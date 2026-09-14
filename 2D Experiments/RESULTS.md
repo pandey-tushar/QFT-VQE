@@ -270,7 +270,7 @@ bootstrap CIs and Cliff's δ as in Phase 1. Data: `results/phase2_spin.csv` (Goo
 
 ## State-prep experiment: FFFT as state preparation (2×3, L-BFGS-B)
 
-Spec: [`STATEPREP_SPEC.md`](STATEPREP_SPEC.md). Script: [`code/stateprep.py`](code/stateprep.py). 225 runs.
+Spec: [`STATEPREP_SPEC.md`](STATEPREP_SPEC.md). Script: [`code/stateprep.py`](code/stateprep.py). 300 runs (225 + a `neel` arm added after review).
 
 Phase 1 showed the FFFT loses when it wraps the ansatz. Here the real-space HVA is fixed and
 only the reference changes: `product` (|clustered⟩), `hf` (FFFT|clustered⟩ = Fermi sea, FFFT
@@ -281,14 +281,22 @@ U ∈ {0,1,2,4,8}, depths {2,4,6}, 5 seeds, same init params and optimizer setti
 
 **Median rel_error at L=6:**
 
-| U/t | product | hf | random |
-|----:|----:|----:|----:|
-| 0 | 0.315 | 1.4e-14 | 0.887 |
-| 1 | 0.354 | 1.1e-3 | 0.899 |
-| 2 | 0.397 | 1.9e-3 | 0.896 |
-| 4 | 0.420 | 9.4e-3 | 0.905 |
-| 8 | 0.499 | 1.6e-2 | 0.895 |
+| U/t | product | neel | hf | random |
+|----:|----:|----:|----:|----:|
+| 0 | 0.315 | 0.307 | 1.4e-14 | 0.887 |
+| 1 | 0.354 | 0.262 | 1.1e-3 | 0.899 |
+| 2 | 0.397 | 0.241 | 1.9e-3 | 0.896 |
+| 4 | 0.420 | 0.185 | 9.4e-3 | 0.905 |
+| 8 | 0.499 | 0.112 | 1.6e-2 | 0.895 |
 
+- **Added after review: `neel` arm** (75 more runs, 300 total). Checkerboard product state,
+  one electron per site, spin (x+y) mod 2 (frustrated, since Ly=3 is periodic and odd). Its
+  reference error falls from 1.0 at U=0 to 0.31 at U=8, where it equals `hf`'s. `hf` beats it in
+  13 of 15 cells; at U=8 `neel` wins at L=2 (0.13 vs 0.26, δ = +0.60) and is close at L=4
+  (δ = −0.52). Which reference wins tracks which starts closer.
+- Note: on this lattice the free-fermion reference is also a product of rung bonding orbitals
+  (single-particle spectrum {−4, −1, −1, 0, 3, 3}), so a handful of Givens rotations prepares it
+  too; the FFFT is one compiler for it, not the only one.
 - `hf` beats `product` and `random` in all 15 (U, L) cells, **Cliff's δ = −1 in every cell**. The
   gap doesn't close with depth (U=4: 0.104 vs 0.651 at L=2, 9.4e-3 vs 0.420 at L=6), which is
   the spec's "strong result".
@@ -359,9 +367,10 @@ Data: [`results/stateprep_hubbard.csv`](results/stateprep_hubbard.csv),
   Phase 2 section above and [`2D_phase2_spin_report_PRELIMINARY.pdf`](2D_phase2_spin_report_PRELIMINARY.pdf).
   *Next:* finish the grid (+QUIVER, all seeds) → final report with bootstrap CIs / Cliff's δ.
 - ✅ **State-prep experiment DONE** ([spec](STATEPREP_SPEC.md)): same real-space HVA, only the
-  reference changes. The FFFT-built Fermi sea beats product and random references in every
-  U/depth cell (Cliff's δ = −1) and the gap holds at L=6. The FFFT's value is state prep, not
-  basis rotation.
+  reference changes. The FFFT-built Fermi sea beats clustered-product and random references in
+  every U/depth cell (Cliff's δ = −1) and a Néel-like product reference in 13 of 15 (the Néel-like
+  start wins at U=8, L=2, where both start equally close). The FFFT's value here is preparing a
+  good reference, not basis rotation.
 - ▫️ Next lattice up the ladder: **3×4 (24 qubits)** — verified non-degenerate.
   *Not 3×3:* 9 sites is odd, no Sz=0 half-filling, nearest filling is 4-fold
   degenerate (same confound as 2×2). Needs a circuit engine (dense build infeasible).

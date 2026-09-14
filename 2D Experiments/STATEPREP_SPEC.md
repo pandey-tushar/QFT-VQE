@@ -55,6 +55,8 @@ Optimizer: L-BFGS-B with analytic gradients (exact, matches Phase 1 so numbers
 are directly comparable).
 
 Total: 3 swept arms (product, hf, random) x 5 U x 3 depths x 5 seeds = 225 runs.
+A fourth arm, `neel` (checkerboard product state, one electron per site), was added after
+review as a physically reasonable product baseline: 300 runs in total.
 `hf_givens` is not swept: in a state-vector simulator it gives the same vector as
 `hf`, so the sanity gate asserts the two are equal (overlap 1) instead.
 

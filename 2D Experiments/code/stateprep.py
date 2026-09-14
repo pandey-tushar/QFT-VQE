@@ -49,7 +49,7 @@ LX, LY = 2, 3
 US = [0.0, 1.0, 2.0, 4.0, 8.0]
 DEPTHS = [2, 4, 6]
 SEEDS = list(range(5))
-ARMS = ["product", "hf", "random"]
+ARMS = ["product", "hf", "random", "neel"]
 MAXITER = 200
 
 RUN_FIELDS = ["run_key", "lattice", "n_qubits", "convention", "U", "arm", "depth", "seed",
@@ -202,6 +202,15 @@ def reference(ENG, arm, seed):
         return ENG["ref"].copy()
     if arm == "hf":
         return ENG["FS"].copy()
+    if arm == "neel":
+        # checkerboard product state, one electron per site, spin (x+y)%2. The U -> infinity
+        # style reference; Ly=3 is odd so the periodic lattice is not bipartite (frustrated).
+        N, Ly = ENG["N"], ENG["Ly"]; b = 0
+        for i in range(ENG["ns"]):
+            x, y = divmod(i, Ly)
+            b |= 1 << (N - 1 - (2 * i + (x + y) % 2))
+        psi = np.zeros(ENG["dim"], complex); psi[b] = 1.0
+        return psi
     if arm == "random":
         rng = np.random.default_rng(10_000 + seed)
         nf = ENG["ns"] // 2
@@ -269,6 +278,7 @@ def sweep(ENG):
         E0 = ground_energy(ENG, U)
         for arm in ARMS:
             for L in DEPTHS:
+                rel_init = rel = float("nan")   # stays nan if every seed was already done
                 for s in SEEDS:
                     key = f"{lat}|{CONVENTION}|U{U:g}|{arm}|L{L}|L-BFGS-B|s{s}"
                     if key in done: continue
@@ -323,8 +333,8 @@ def analyze():
         e = {a: g[g["arm"] == a]["rel_error"].values for a in ARMS}
         rows.append(dict(U=U, depth=L,
                          **{f"med_{a}": float(np.median(e[a])) if len(e[a]) else np.nan for a in ARMS},
-                         cliffs_hf_vs_product=cliffs_delta(e["hf"], e["product"]) if len(e["hf"]) and len(e["product"]) else np.nan,
-                         cliffs_hf_vs_random=cliffs_delta(e["hf"], e["random"]) if len(e["hf"]) and len(e["random"]) else np.nan))
+                         **{f"cliffs_hf_vs_{a}": cliffs_delta(e["hf"], e[a]) if len(e["hf"]) and len(e[a]) else np.nan
+                            for a in ARMS if a != "hf"}))
     summ = pd.DataFrame(rows)
     summ.to_csv(SUMMARY_CSV, index=False)
     print("\nCliff's delta per (U, L), negative = hf has lower error")
@@ -344,7 +354,7 @@ def analyze():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, len(DEPTHS), figsize=(15, 4.5), sharey=True)
-    colors = {"product": "#D55E00", "hf": "#0072B2", "random": "#999999"}
+    colors = {"product": "#D55E00", "hf": "#0072B2", "random": "#999999", "neel": "#CC79A7"}
     for ax, L in zip(axes, DEPTHS):
         g = df[df["depth"] == L]
         for arm in ARMS:
