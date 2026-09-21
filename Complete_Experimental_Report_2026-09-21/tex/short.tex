@@ -1,0 +1,552 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.3cm,includehead]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}\graphicspath{{../}{./}}
+\usepackage{booktabs,longtable,pdflscape,array,xcolor,siunitx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr,enumitem,url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=[rgb]{0.05,0.25,0.5},urlcolor=[rgb]{0.6,0.15,0.15},
+ pdftitle={QFT-assisted VQE: design, methods and results}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\flag}[1]{\textcolor[rgb]{0.6,0.1,0.1}{\textbf{#1}}}
+\DeclareUrlCommand\brkpath{\urlstyle{tt}}
+\providecommand{\path}[1]{\brkpath{#1}}
+\newcommand{\code}[1]{\brkpath{#1}}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small QFT-assisted VQE --- design, methods, results}\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\title{\vspace{-1.2cm}\textbf{QFT-Assisted VQE}\\[4pt]
+\large Experimental Design, Methods and Results}
+\author{Benchmark campaign \texttt{pandey-tushar/QFT-VQE}, branch \texttt{master}\\
+\small commit \texttt{f9fdcc09} \quad$\cdot$\quad analysis 2026-09-21}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+We ask whether wrapping a variational ansatz in a Fourier transform improves the converged energy of
+a VQE. The campaign comprises 28 experiments, 22 of which produced results; the \textbf{17 that form
+the experimental programme} are listed in Table~\ref{tab:design}. Together they cover
+\textbf{6\,651 recorded one-dimensional runs} (4\,249 distinct configurations) over five spin and
+fermion chains at 4--12 qubits, and \textbf{701 two-dimensional runs} on the $2\times3$ Fermi-Hubbard
+model at 12 qubits, across 13 transform variants, 3 ansatz families and 4 optimizers. Every comparison reported here is paired within matched cells, with bootstrap confidence
+intervals and Cliff's $\delta$.
+
+The answer is \textbf{no}. In the largest 1D campaign no transform arm improves on the untransformed
+baseline with a non-negligible effect size; two of the three are measurably worse. In 2D three of
+four transform arms lose \emph{every one} of 75 matched comparisons. We show that this is not an
+accident of tuning: among the exact QFT and AQFT variants there are only \textbf{two distinct
+$\theta=0$ reference states}, verified to $10^{-15}$, so eleven named methods collapse to two
+starting points. A dedicated experiment that varies \emph{only} the reference state, with no
+transform anywhere, then reproduces and exceeds the entire observed effect
+($\rho=+0.764$, $p=1.1\times10^{-58}$, three decades of median error). We also record the campaign's
+one large positive result --- the QUIVER optimizer under shot noise --- together with the evidence
+that it does not generalise: noiselessly the same optimizer loses 53 of 60 matched pairs.
+\end{abstract}
+
+\vspace{-0.3cm}
+{\small\noindent This document covers design, methods and results. The full archival record --- the
+28-experiment inventory, artifact traceability, chronology and completeness audit --- is in
+\path{QFT_VQE_complete_experimental_report.pdf} in this folder.}
+
+\vspace{0.3cm}
+\hrule
+\vspace{0.3cm}
+\tableofcontents
+\vspace{0.3cm}
+\hrule
+
+\section{The question and why it is not obvious}
+
+A VQE minimises $E(\theta)=\bra{\psi(\theta)}H\ket{\psi(\theta)}$ over a parameterised circuit. The
+hypothesis under test is that inserting a quantum Fourier transform around the ansatz,
+\begin{equation}
+\ket{\psi(\theta)} = \mathcal{F}^{\dagger}\,U(\theta)\,\mathcal{F}\,\ket{0\cdots0},
+\label{eq:sandwich}
+\end{equation}
+helps, because for a translation-invariant hopping Hamiltonian the Fourier basis is the eigenbasis
+and the optimizer would then be working in coordinates where $H$ is diagonal.
+
+There are two distinct mechanisms hidden in Eq.~\eqref{eq:sandwich}, and the campaign was ultimately
+designed to separate them:
+
+\begin{description}[leftmargin=1.6em,style=nextline,itemsep=2pt]
+\item[The basis effect] $\mathcal{F}$ conjugates the ansatz, changing the coordinates in which the
+optimizer searches. This is the mechanism the hypothesis invokes.
+\item[The reference effect] $\mathcal{F}$ also moves the state the circuit starts from, because
+$U(\theta=0)=\mathbb{I}$ and so the run begins at $\mathcal{F}^{\dagger}\mathcal{F}\ket{0\cdots0}$ or
+$\mathcal{F}\ket{0\cdots0}$ depending on the composition. This is ordinary state preparation and has
+nothing to do with the basis.
+\end{description}
+
+\noindent An experiment that changes both at once cannot attribute a gain to either. Much of the
+design below exists to hold one fixed while varying the other.
+
+\section{Experimental design}
+\label{sec:design}
+
+\subsection{Factors}
+Six factors were varied. Table~\ref{tab:design} gives the grid for each experiment.
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.6cm}p{12.2cm}@{}}
+\toprule
+\textbf{Factor} & \textbf{Levels} \\
+\midrule
+Transform arm & 13 implemented; up to 11 used in one experiment. See Section~\ref{sec:transforms}. \\
+Model & 1D: \texttt{TightBinding}, \texttt{HeisenbergXXX}, \texttt{XYModel}, \texttt{XXZModel},
+\texttt{TransverseIsing\_h3}. 2D: Fermi-Hubbard, tight-binding, TFIM, Heisenberg, XXZ. \\
+System size & 4, 6, 8, 10, 12 qubits (1D); 4 and 12 (2D); 16 (2D spin). \\
+Ansatz & \texttt{EfficientSU2\_linear}, \texttt{EfficientSU2\_circular}, \texttt{RealAmplitudes}
+(1D, $\text{reps}=2$); HVA at depth 2, 4, 6 and a Givens network (2D). \\
+Optimizer & COBYLA, SPSA, L-BFGS-B, QUIVER. \\
+Seed & 0--4 (most), 0--9 (optimizer studies), 42 (independent replication). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Controls built into the design}
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{A baseline arm in every campaign.} \texttt{Standard} (no transform) is present in all
+1D experiments and \texttt{none} in all 2D experiments, so every comparison is internal.
+\item \textbf{A positive control.} EXP-015 required the pipeline to reach the exact 2D tight-binding
+ground energy to $10^{-8}$ before any downstream result was allowed to count.
+\item \textbf{An analytic pre-check.} EXP-014 measures, before any VQE runs, whether each candidate
+transform actually diagonalises the target Hamiltonian (Section~\ref{sec:diag}).
+\item \textbf{A matched-reference re-run.} After an early 2D result appeared positive, EXP-017
+repeated it with the reference state held identical between arms.
+\item \textbf{A reference-only experiment.} EXP-020 removes the transform entirely and varies only
+the starting state, which is the clean test of the reference mechanism.
+\item \textbf{Pre-registered predictions.} The 2D research questions RQ1--RQ5 were recorded with
+their expected answers before the runs, and two of them were written so that ``the transform does not
+help'' is a reportable outcome rather than a failure.
+\end{enumerate}
+
+\subsection{What the design does not control}
+Stated here so the results are read correctly:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \flag{Circuit cost is not measured.} No result file records gate counts or depth. A QFT wrapper
+adds $O(n^2)$ controlled-phase gates, so every accuracy comparison is made at unequal cost, with the
+transform arms paying more.
+\item \flag{Optimizer budgets are not matched.} COBYLA runs uncapped (up to 338 evaluations) while
+SPSA, L-BFGS-B and QUIVER stop at 150.
+\item \flag{Ansatz parameter counts differ} by a factor of two between \texttt{EfficientSU2}
+($2n(\text{reps}{+}1)$) and \texttt{RealAmplitudes} ($n(\text{reps}{+}1)$), so results pooled across
+ansätze pool across budgets.
+\item \flag{\texttt{reps} is 2 almost everywhere in 1D}, so ansatz depth is essentially unvaried
+there.
+\end{itemize}
+
+\input{tables/S1_design}
+
+\section{Methods}
+
+\subsection{Hamiltonians}
+The five 1D models are nearest-neighbour spin chains built as sums of Pauli strings. \flag{All five
+builders loop over $i \in [0, n-2)$ and add no wrap-around term, so every 1D Hamiltonian has open
+boundary conditions.} This is not stated in the configuration files and matters for
+Section~\ref{sec:diag}. \texttt{XXZModel} uses $J_{xy}=1$, $J_z=0.5$; \texttt{TransverseIsing\_h3}
+uses $J=1$, $h=3$.
+
+The 2D Fermi-Hubbard runs use a $2\times3$ lattice under the anisotropic \texttt{pbc\_multi}
+convention ($t_x = 2t_y$), Jordan-Wigner encoded onto 12 qubits, swept over
+$U/t \in \{0,1,2,4,8\}$ at half filling.
+
+Exact ground energies come from dense \code{numpy.linalg.eigvalsh} for $n\le12$ and sparse
+\code{scipy.sparse.linalg.eigsh} (\texttt{k=1}, \texttt{which='SA'}) above. These energies are
+internally consistent across all ten result files to \emph{exactly} zero spread, and agree with an
+independent reimplementation to $4.8\times10^{-7}$ (Section~\ref{sec:verify}).
+
+\subsection{Transform arms}
+\label{sec:transforms}
+Thirteen arms are implemented, in four families and three compositions
+(\emph{before}: $U(\theta)\mathcal{F}$; \emph{after}: $\mathcal{F}^{\dagger}U(\theta)$;
+\emph{sandwich}: $\mathcal{F}^{\dagger}U(\theta)\mathcal{F}$).
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{11.7cm}@{}}
+\toprule
+\textbf{Family} & \textbf{Definition, as implemented} \\
+\midrule
+QFT & The textbook $n$-qubit quantum Fourier transform. \\
+AQFT2, AQFT3 & Coppersmith truncation: controlled-phase gates $R_k$ with $k=j-i+1>k_{\max}$ are
+dropped, halving or better the two-qubit count. \\
+FracQFT ($\alpha{=}0.5$) & \flag{A heuristic gate interpolation between identity and QFT. It is
+\emph{not} the matrix power $\mathrm{QFT}^{\alpha}$}, as its own docstring states. A swap layer is
+applied only when $|\alpha|>0.05$, making the construction discontinuous as $\alpha\to0$. \\
+FFFT & The fermionic Fourier transform: a Givens/matchgate rotation network implementing the
+single-particle mode transform $c^{\dagger}_r\mapsto\sum_k U_{kr}c^{\dagger}_k$. \\
+\midrule
+\texttt{QFT-HRotated} & Not a wrapper: a forward QFT followed by measurement in the Hadamard basis. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Two implementation facts the naming obscures, both load-bearing later. First,
+\texttt{FFFT-Sandwich} and \texttt{FFFT-after} are \textbf{one and the same circuit}: the fermionic
+vacuum is invariant under the FFFT, so an FFFT placed before the ansatz is the identity. Second,
+\flag{neither \texttt{FFFT-Sandwich} nor \texttt{QFT-HRotated} appears in any 1D result file} --- the
+sole configuration that would have exercised them was never run.
+
+\subsection{Protocol}
+Initial parameters are drawn as $\theta_0 \sim \mathrm{Uniform}(-s,+s)$ with $s=\pi$ by default and
+$s=0.1$ in the initialisation-scale experiment, seeded per run. Optimization is analytic
+(\texttt{shots=None}) except in the shot-noise study, where the optimizer sees energies sampled at
+1024 shots but \textbf{the returned parameters are re-scored exactly}. That protocol measures the
+quality of parameters found under noise, not a noisy energy estimate, and must be quoted alongside
+the result.
+
+The reported metric is
+\begin{equation}
+\mathrm{rel\_error} \;=\; \frac{\lvert E_{\mathrm{VQE}} - E_0\rvert}{\lvert E_0\rvert},
+\end{equation}
+given as a percentage in 1D and as a fraction in 2D. Since $E_0<0$ for all models here, an error of
+100\% means the variational energy reached zero; above 100\% it went positive.
+
+\flag{One asymmetry must be carried with every optimizer comparison:} QUIVER returns the best energy
+seen along its trajectory, SPSA returns its last iterate, and the SciPy optimizers return
+\texttt{res.fun}. Best-of-trajectory is systematically the more favourable statistic, most strongly
+under noise.
+
+\subsection{Statistics}
+VQE errors here are strongly heavy-tailed --- in the largest campaign the mean (22.5\%) is twice the
+median (11.3\%) and the maximum exceeds 100\%. Accordingly, all comparisons use:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item medians with interquartile ranges, never means alone;
+\item 95\% bootstrap confidence intervals on the median (4\,000--5\,000 resamples);
+\item \textbf{paired} differences within matched (model, size, ansatz, optimizer, seed) cells, because
+unpaired comparisons across a heterogeneous grid confound the arm with the cell composition;
+\item Cliff's $\delta$ for effect size, read as negligible below 0.147, small below 0.33, medium
+below 0.474;
+\item no winner declared from a single seed, and no claim made where the bootstrap interval spans
+zero.
+\end{itemize}
+
+\section{Results}
+
+\subsection{Headline: no transform arm improves on its baseline}
+Table~\ref{tab:summary} is the core result of the campaign.
+
+\input{tables/S2_summary}
+
+In 1D, \texttt{QFT-Only-Before} wins 501 of 945 paired comparisons --- 53.0\%, a coin flip --- with a
+median difference of $-0.0000$~pp and $\delta=-0.020$. The other two arms are measurably
+\emph{worse}, by $+1.20$ and $+1.10$ percentage points. In 2D the result is far starker:
+\texttt{FFFT-Before}, \texttt{FFFT-After} and \texttt{QFT-Before} win \textbf{0 of 75} matched cells
+each, giving $\delta=+1.000$ --- the maximal possible effect size, in the adverse direction.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R1_fullbench_by_method.pdf}
+\caption[1D error by transform arm]{EXP-001, 3\,769 runs. Left: error distributions by arm (outliers
+suppressed). Right: medians with 95\% bootstrap intervals. \texttt{Only-Before} is indistinguishable
+from the baseline; \texttt{Only-After} and \texttt{Sandwich} separate from it in the adverse
+direction.}
+\label{fig:R1}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R2_paired_forest.pdf}
+\caption[Paired differences]{Paired median difference against the baseline with 95\% bootstrap
+intervals. Points left of the dashed line would favour the transform. Left: EXP-001. Right: EXP-007,
+where all eleven arms were tested and \emph{every} interval spans zero.}
+\label{fig:R2}
+\end{figure}
+
+\subsection{The result is stable across models and optimizers}
+Tables~\ref{tab:bymodel} and~\ref{tab:byopt} break EXP-001 down. No model and no optimizer produces a
+transform arm that separates from the baseline.
+
+\input{tables/S3_bymodel}
+\input{tables/S4_byoptimizer}
+
+\subsection{Why: only two reference states exist}
+\label{sec:refstruct}
+For all 4\,099 successful runs of the two main 1D campaigns we reconstructed the energy at
+$\theta=0$ --- the reference state each method places the circuit in before optimization. Comparing
+it row by row across arms within identical cells gives an exact structural result:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Arm pair} & \textbf{Rows} & \textbf{max $|$diff$|$} & \textbf{Identical?} \\
+\midrule
+\texttt{QFT-Sandwich} vs \texttt{Standard} & 970 & $2.2\times10^{-16}$ & yes \\
+\texttt{AQFT2-Sandwich} vs \texttt{Standard} & 30 & $1.3\times10^{-15}$ & yes \\
+\texttt{AQFT3-Sandwich} vs \texttt{Standard} & 30 & $1.3\times10^{-15}$ & yes \\
+\texttt{QFT-Only-Before} vs \texttt{QFT-Only-After} & 969 & $1.8\times10^{-15}$ & yes \\
+\texttt{AQFT2-Only-Before} vs \texttt{AQFT2-Only-After} & 30 & $0$ & yes \\
+\texttt{QFT-Only-Before} vs \texttt{AQFT2-Only-Before} & 30 & $6.0\times10^{-16}$ & yes \\
+\midrule
+\texttt{FracQFT-Sandwich} vs \texttt{Standard} & 30 & $3.6\times10^{-1}$ & \flag{no} \\
+\texttt{FracQFT-Only-Before} vs \texttt{-Only-After} & 30 & $4.2\times10^{-1}$ & \flag{no} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every \texttt{-Sandwich} arm starts at $\ket{0\cdots0}$, because the transform and its inverse cancel
+when $U(\theta)=\mathbb{I}$. Every \texttt{-Only-Before} and \texttt{-Only-After} arm starts at
+$\ket{+}^{\otimes n}$, because
+\begin{equation}
+\mathrm{QFT}\ket{0\cdots0} \;=\; \mathrm{QFT}^{\dagger}\ket{0\cdots0} \;=\; \ket{+}^{\otimes n}
+\;=\; H^{\otimes n}\ket{0\cdots0}.
+\label{eq:hadamard}
+\end{equation}
+Truncating to AQFT2 or AQFT3 changes nothing, because the dropped controlled-phase gates act
+trivially on $\ket{0\cdots0}$. Across the whole dataset, 765 cells contain exactly two distinct
+references and 180 contain one.
+
+\medskip\noindent\textbf{Consequence.} Eleven named arms provide two starting points, and
+Eq.~\eqref{eq:hadamard} says the \emph{reference-setting} role of a before-QFT is reproduced exactly
+by a layer of Hadamards --- $O(n)$ single-qubit gates instead of $O(n^2)$ controlled phases. The
+expensive part of the transform does no work on this input. \flag{The obvious control --- replacing
+the QFT with a Hadamard layer --- was never run.}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R3_reference_structure.pdf}
+\caption[Reference structure]{Left: the $\theta=0$ reference error in EXP-001 collapses onto two
+loci, matching the structural identities. Right: final error against reference error by arm.}
+\label{fig:R3}
+\end{figure}
+
+\subsection{Does a better reference give a better answer?}
+Only conditionally, and the conditions matter.
+
+\begin{center}\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{Dataset} & \textbf{Optimizer} & \textbf{$n$} & \textbf{Spearman $\rho$} & \textbf{Reading} \\
+\midrule
+EXP-007 & L-BFGS-B & 330 & $+0.595$ \, ($p=5\times10^{-33}$) & moderate \\
+EXP-001 & L-BFGS-B & 1249 & $+0.445$ \, ($p=7\times10^{-62}$) & moderate \\
+EXP-001 & COBYLA & 1260 & $+0.337$ \, ($p=9\times10^{-35}$) & weak--moderate \\
+EXP-001 & SPSA & 1260 & \flag{$-0.023$ \, ($p=0.42$)} & \flag{none} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The reference predicts the outcome for local optimizers and \emph{not at all} for SPSA. It is also
+model-dependent: $\rho=+0.491$ on \texttt{HeisenbergXXX} but $-0.124$ on \texttt{TightBinding} and
+$-0.021$ on \texttt{TransverseIsing\_h3}.
+
+\medskip\noindent\flag{One result cuts against the simple story and should not be smoothed over.}
+In EXP-001 the median $\theta=0$ reference error is 1.501 for \texttt{QFT-Only-Before} against 1.000
+for \texttt{Standard} --- the transform gives a strictly \emph{worse} start --- yet its median final
+error is marginally lower (10.67\% vs 11.26\%). Whatever the small ``before'' effect is in that
+dataset, it is a landscape effect, not a reference effect. The reference account holds in EXP-007 and
+throughout 2D; it is not uniform across the project.
+
+\subsection{The decisive experiment: reference only, no transform}
+\label{sec:stateprep}
+EXP-020 removes the transform entirely and varies only the starting state on the same 2D Hubbard
+model, ansatz and optimizer.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Reference} & \textbf{$\theta{=}0$ error} & \multicolumn{5}{c}{\textbf{median rel.\ error at $U/t=$}} \\
+ & (median) & 0 & 1 & 2 & 4 & 8 \\
+\midrule
+\texttt{hf} (Hartree-Fock) & 0.036 & $4\times10^{-15}$ & 0.0033 & 0.0143 & 0.0501 & 0.0838 \\
+\texttt{neel} & 0.759 & 0.3403 & 0.3209 & 0.2817 & 0.2039 & 0.1211 \\
+\texttt{product} & 1.241 & 0.4172 & 0.4209 & 0.4651 & 0.5405 & 0.6397 \\
+\texttt{random} & 1.004 & 0.9196 & 0.9191 & 0.9170 & 0.9181 & 0.9160 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Spearman $\rho(\text{start},\text{final}) = \mathbf{+0.764}$, $p=1.1\times10^{-58}$,
+$n=300$. Changing nothing but the reference moves the median error across \textbf{three decades} ---
+a far larger range than any transform arm produced. This is the cleanest effect in the campaign, and
+it contains no Fourier transform of any kind.
+
+\medskip\noindent\textbf{A physics result inside the null.} The Néel reference improves monotonically
+with interaction strength, from 0.340 at $U/t=0$ to 0.121 at $U/t=8$, while Hartree-Fock degrades
+from $10^{-15}$ to 0.084. At $U/t=8$ and depth 2 the crossover completes and Néel \emph{overtakes}
+Hartree-Fock ($\delta=+0.60$ for HF vs Néel, i.e.\ HF is worse). That is the expected
+weak-coupling-to-Mott transition in reference quality, and it is the campaign's clearest positive
+physical finding.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R4_2D_reference_dominates.pdf}
+\caption[2D results]{Left: EXP-018 --- no transform arm beats the untransformed baseline at any
+interaction strength. Centre: EXP-020 --- varying only the reference, with no transform present,
+spans three decades. Right: the same data as a scatter coloured by $U/t$.}
+\label{fig:R4}
+\end{figure}
+
+\subsection{Approximate and fractional variants}
+In EXP-007 all eleven arms are statistically indistinguishable from the baseline: every bootstrap
+interval spans zero and every $|\delta|\le0.144$. \texttt{AQFT2-Sandwich} gives $\delta=-0.009$,
+\texttt{AQFT2-Only-Before} $-0.064$, \texttt{AQFT3-Sandwich} $+0.100$. The honest reading is that
+\textbf{truncation costs nothing measurable because the full transform delivers nothing measurable}.
+
+A code defect in the fractional inverse was fixed partway through the campaign, and because the
+identical 330-run grid was executed on both sides of the fix its exact scope could be measured rather
+than assumed:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Arm} & \textbf{Rows} & \textbf{Changed} & \textbf{Median $|\Delta|$ (pp)} & \textbf{Max $|\Delta|$} \\
+\midrule
+All eight non-FracQFT arms & 240 & \textbf{0} & --- & --- \\
+\texttt{FracQFT-Only-Before} (forward path only) & 30 & 30 & $6\times10^{-6}$ & $8\times10^{-4}$ \\
+\texttt{FracQFT-Only-After} & 30 & 30 & $0.391$ & $2.453$ \\
+\texttt{FracQFT-Sandwich} & 30 & 30 & $0.407$ & $3.168$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only the arms that invoke the inverse moved. The 240 rows that never touch the fractional code path
+reproduce \textbf{bit-for-bit} across a four-month gap --- incidentally the strongest determinism
+check available for the pipeline as a whole.
+
+\subsection{The one large positive result, and its boundary}
+Under 1024-shot sampling at 4 qubits, the QUIVER optimizer is an order of magnitude better than the
+alternatives, with non-overlapping confidence intervals:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Optimizer} & \textbf{$n$} & \textbf{Median (\%)} & \textbf{IQR} & \textbf{95\% CI} & \textbf{Noiseless (EXP-009)} \\
+\midrule
+QUIVER & 60 & \textbf{2.99} & 3.95 & $[1.69,\ 4.27]$ & 5.12\% --- wins 7 of 60 pairs, $\delta=+0.413$ \\
+COBYLA & 60 & 34.20 & 19.65 & $[25.13,\ 37.74]$ & --- \\
+L-BFGS-B & 60 & 102.10 & 13.71 & $[98.05,\ 106.22]$ & \textbf{2.79\%} --- best noiselessly \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R5_shotnoise.pdf}
+\caption[Optimizer comparison]{Left: 1024 shots --- QUIVER wins by an order of magnitude. Right:
+noiseless --- the ordering reverses. The result is about robustness to sampling noise, not about
+optimizer quality in general.}
+\label{fig:R5}
+\end{figure}
+
+\noindent Three qualifications travel with this result. It is confined to \textbf{4 qubits}, one
+ansatz and two transform arms; the configuration that would have scaled it was never run. It
+\textbf{reverses without noise}. And its magnitude is an \textbf{upper bound}, because QUIVER reports
+best-of-trajectory while its competitors do not.
+
+\subsection{Independent verification}
+\label{sec:verify}
+A separate, self-contained reimplementation of the benchmark --- which does not share code with the
+main package --- was recovered during this analysis. Its stored log yields 54 runs and 25 exact
+ground energies. For the 21 (model, size) pairs present in both, the energies agree to
+$4.8\times10^{-7}$, which is the precision of the log's printing rather than a discrepancy. Its 54
+VQE runs show no arm separating from the baseline, but with a single seed no winner can be declared
+from them.
+
+\section{Discussion}
+
+\subsection{Could the transform have worked?}
+\label{sec:diag}
+Two independent obstacles, both measured rather than argued.
+
+\textbf{The encoding is wrong for the job.} The $n$-qubit QFT is the discrete Fourier transform over
+$\mathbb{Z}_{2^n}$ acting on the \emph{amplitudes} of computational basis states. Under
+Jordan-Wigner, fermionic occupations live in the basis \emph{labels}. A direct measurement of
+off-diagonal Frobenius weight --- $0$ meaning the transform \emph{is} the eigenbasis, $1$ meaning it
+achieves nothing --- gives:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{System (periodic)} & \textbf{raw $H$} & \textbf{FFFT} & \textbf{QFT} \\
+\midrule
+2D $2\times2$ & 1.0000 & $1.3\times10^{-15}$ & 0.9354 \\
+2D $2\times3$ & 1.0000 & $2.3\times10^{-15}$ & 0.9718 \\
+1D $N=4$ & 1.0000 & $8.0\times10^{-16}$ & 0.9014 \\
+1D $N=6$ & 1.0000 & $4.4\times10^{-15}$ & 0.8898 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The FFFT diagonalises free fermions to machine precision; the textbook QFT leaves 89--97\% of the
+weight off-diagonal. Across the interacting sweep the QFT's off-diagonal weight is \textbf{exactly
+1.000 at every $U/t$} --- it removes no weight at all.
+
+\textbf{The boundary conditions are wrong too.} Plane waves diagonalise a hopping chain only when it
+is translation-invariant. \flag{Every 1D Hamiltonian here is an open chain}, whose eigenmodes are
+standing waves --- a discrete \emph{sine} transform --- not the running waves the DFT provides. So
+the 1D campaign never had a basis-diagonalisation mechanism available to it, whichever Fourier
+transform was used. Note also that the diagnostic above uses \emph{periodic} boundaries, which is the
+best case for the transforms; the QFT fails even there.
+
+\subsection{What the evidence supports}
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item In the tested configurations, \textbf{no Fourier wrapper produced a consistent accuracy
+improvement}, and in 2D three of four arms lost every matched comparison.
+\item \textbf{Where a wrapper appeared to help, a reference-state difference was present.} An early
+2D result showing a large FFFT advantage inverted once the references were matched.
+\item \textbf{The exact QFT/AQFT family offers two reference states}, not eleven, and the
+before-transform's reference role equals a Hadamard layer.
+\item \textbf{The reference state is the dominant controllable factor} in the 2D Hubbard setting,
+with no transform involved.
+\item That dominance is \textbf{optimizer- and model-dependent}, and in one large dataset the
+transform with the \emph{worse} reference had the better outcome.
+\item \textbf{QUIVER is markedly more robust to shot noise} at 4 qubits, and worse without it.
+\item \textbf{A Néel reference overtakes Hartree-Fock at strong coupling}, as expected physically.
+\end{enumerate}
+
+\subsection{What it does not support}
+That the QFT diagonalises these Hamiltonians; that the 1D ``before'' effect is a reference effect;
+that any transform confers an advantage in 2D; that off-diagonal weight predicts VQE gain (tested and
+recorded unsupported, $\rho=0.397$, $p=0.083$); or that QUIVER is a better optimizer in general.
+
+\section{Limitations}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item \textbf{Scale.} At most 12 qubits in 1D and 16 in 2D, all exact statevector. Nothing here
+speaks to the regime where VQE is actually needed.
+\item \textbf{Power.} Most cells carry 5 seeds against a heavy-tailed error distribution. Pairing is
+essential; unpaired cell comparisons at this size are close to uninformative.
+\item \textbf{Breadth.} One ansatz family dominates 1D and \texttt{reps} is unvaried there; the 2D
+campaign uses one lattice, one model family and one optimizer.
+\item \textbf{Coverage.} \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated} were implemented and never
+run. FracQFT was tested at a single $\alpha$. The pre-registered disorder falsification test (RQ5),
+identified in the plan as the decisive negative control, was never run.
+\item \textbf{Cost.} No gate counts were recorded anywhere, so the efficiency side of every
+comparison is unquantified.
+\item \textbf{Provenance.} One campaign's data file was never committed and its numbers could not be
+recomputed. 3\,800 further 1D runs were configured and never executed.
+\end{itemize}
+
+\section{What to run next}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{The Hadamard control.} Replace the QFT with $H^{\otimes n}$. Eq.~\eqref{eq:hadamard}
+predicts identical results at a fraction of the gate cost; confirming that would close the question
+cleanly.
+\item \textbf{A boundary-matched transform.} Implement the discrete sine transform, which \emph{is}
+the eigenbasis of an open chain, and test whether a correctly matched basis produces the effect the
+QFT could not.
+\item \textbf{Record gate counts.} Without them no accuracy result can be converted into a resource
+claim.
+\item \textbf{Run the disorder negative control} (RQ5). It is the designed falsification test and
+costs little.
+\item \textbf{Scale the shot-noise study past 4 qubits}, and equalise the energy-reporting convention
+across optimizers before doing so.
+\item \textbf{Pursue the reference axis, not the wrapper axis.} It is where the measured effect lives,
+and the Néel/Hartree-Fock crossover at strong coupling is a concrete, physical, publishable result.
+\end{enumerate}
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.2cm}
+{\small\noindent\textbf{Data and reproduction.} All numbers were recomputed from the committed
+result files by the scripts in \path{scripts/}; none was transcribed from an earlier write-up.
+Re-run them and rebuild this document with \texttt{tectonic tex/short.tex}. The full archival
+record, including the 28-experiment inventory and per-artifact traceability, is in
+\path{QFT_VQE_complete_experimental_report.pdf}.}
+
+\end{document}

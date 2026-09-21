@@ -1,0 +1,19 @@
+\begin{table}[htbp]\centering\small
+\caption[Table 2 --- headline paired results]{\textbf{Table 2 --- headline paired results.} Every comparison is paired within matched cells. EXP-001 is in percentage points; the 2D rows are in fractional relative error. A negative median difference would favour the arm. $\delta>0$ means the arm is worse; $|\delta|<0.147$ is negligible.}\label{tab:summary}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+\textbf{Exp} & \textbf{Arm vs baseline} & \textbf{Pairs} & \textbf{Wins} & \textbf{Median $\Delta$} & \textbf{95\% CI} & \textbf{Cliff's $\delta$} & \textbf{Reading} \\
+\midrule
+EXP-001 & \texttt{QFT-Only-Before} & 945 & 501 (53.0\%) & -0.0000 & [-0.096, +0.000] & -0.020 & no effect \\
+EXP-001 & \texttt{QFT-Only-After} & 939 & 362 (38.6\%) & +1.1987 & [+0.769, +1.999] & +0.081 & no effect \\
+EXP-001 & \texttt{QFT-Sandwich} & 940 & 381 (40.5\%) & +1.1027 & [+0.730, +1.704] & +0.067 & no effect \\
+EXP-018 & \texttt{FFFT-Sandwich} & 75 & 4 (5.3\%) & +0.0078 & [+0.0055, +0.0147] & +0.269 & adverse \\
+EXP-018 & \texttt{FFFT-Before} & 75 & 0 (0.0\%) & +0.4565 & [+0.4454, +0.4964] & +1.000 & adverse \\
+EXP-018 & \texttt{FFFT-After} & 75 & 0 (0.0\%) & +0.9732 & [+0.9508, +0.9868] & +1.000 & adverse \\
+EXP-018 & \texttt{QFT-Before} & 75 & 0 (0.0\%) & +0.9619 & [+0.9572, +0.9680] & +1.000 & adverse \\
+EXP-020 & \texttt{neel} vs \texttt{hf} & 75 & 5 (6.7\%) & +0.2614 & [+0.2176, +0.2851] & +0.927 & adverse \\
+EXP-020 & \texttt{product} vs \texttt{hf} & 75 & 0 (0.0\%) & +0.4565 & [+0.4454, +0.4903] & +1.000 & adverse \\
+EXP-020 & \texttt{random} vs \texttt{hf} & 75 & 0 (0.0\%) & +0.8982 & [+0.8881, +0.9031] & +1.000 & adverse \\
+\bottomrule
+\end{tabular}
+\end{table}

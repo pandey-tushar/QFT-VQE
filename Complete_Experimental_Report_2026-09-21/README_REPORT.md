@@ -12,12 +12,20 @@ visibly missing (`Not available in repository` / `Could not be established`) and
 
 ---
 
+## Two documents
+
+- **`QFT_VQE_experiments_methods_results.pdf`** — the 13-page scientific paper: what was designed,
+  how it was measured, what came out, and what to run next. Start here.
+- **`QFT_VQE_complete_experimental_report.pdf`** — the 65-page archival record: every experiment,
+  every artifact, chronology, traceability and completeness audit. Reference material.
+
 ## Start here
 
 | If you want… | Read |
 |---|---|
-| The whole record | **`QFT_VQE_complete_experimental_report.pdf`** (65 pages) |
-| Just the findings | Executive summary, pp. 3–4 |
+| **The science: design, methods, results** | **`QFT_VQE_experiments_methods_results.pdf`** (13 pages) |
+| The whole archival record | `QFT_VQE_complete_experimental_report.pdf` (65 pages) |
+| Just the findings | Executive summary of the full report, pp. 3–4 |
 | What each experiment was | `experiment_inventory.csv` (28 experiments × 45 fields) |
 | Where a file came from | `result_traceability.csv` (4,572 artifacts) |
 | To re-derive every number | `scripts/` (see below) |
@@ -69,7 +77,8 @@ visibly missing (`Not available in repository` / `Could not be established`) and
 ## Deliverables
 
 ```
-QFT_VQE_complete_experimental_report.pdf   the report (65 pp, 7 parts, 19 chapters, 4 appendices)
+QFT_VQE_experiments_methods_results.pdf    short paper (13 pp): design, methods, results, discussion
+QFT_VQE_complete_experimental_report.pdf   full archival record (65 pp, 7 parts, 19 chapters, 4 appendices)
 README_REPORT.md                           this file
 experiment_inventory.csv / .json           28 experiments × 45 fields
 result_traceability.csv                    4,572 artifacts → experiment, config, code, commit, SHA-256
@@ -96,7 +105,9 @@ data/                                      intermediate extractions + recovered 
 | `pdftext.py` | recovers EXP-019 from its committed report PDF |
 | `build_inventory.py` | builds `experiment_inventory.csv` / `.json` |
 | `build_traceability.py` | builds `result_traceability.csv` |
-| `make_tables.py` | generates all 14 LaTeX tables |
+| `make_tables.py` | generates the 14 tables of the full report |
+| `make_short_tables.py` | generates the 4 tables of the short paper |
+| `final_audit.py` | re-verifies all 25 headline counts against the data |
 | `make_report_figures.py` | generates all 7 figures |
 
 ### Regenerating
@@ -107,9 +118,14 @@ Requires Python 3.9+ with `pandas`, `numpy`, `scipy`, `matplotlib`, `pyyaml`, an
 ```bash
 for s in profile_csv reconcile reconcile2 structural_checks stats_1d stats_2d \
          crossval recover_example2 build_inventory build_traceability \
-         make_tables make_report_figures; do python3 scripts/$s.py; done
-tectonic tex/main.tex && cp tex/main.pdf QFT_VQE_complete_experimental_report.pdf
+         make_tables make_short_tables make_report_figures final_audit; do
+  python3 scripts/$s.py
+done
+tectonic tex/main.tex  && cp tex/main.pdf  QFT_VQE_complete_experimental_report.pdf
+tectonic tex/short.tex && cp tex/short.pdf QFT_VQE_experiments_methods_results.pdf
 ```
+
+`final_audit.py` prints `ALL CONSISTENT` when every count stated in the documents matches the data.
 
 Every statistic in the report is recomputed by these scripts from committed data. None was
 transcribed from a prior write-up; where the repository and an earlier write-up disagreed, the

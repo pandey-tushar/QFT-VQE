@@ -1,0 +1,28 @@
+\begin{landscape}
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table 1 --- experimental design]{\textbf{Table 1 --- experimental design.} The 17 experiments forming the experimental programme. Five further result-producing experiments are omitted here as non-experimental (a pipeline smoke test, two literature/analysis exercises, a superseded early run, and the write-up); all 28 are catalogued in the full report. ``Arms'' lists the levels of the factor under test. Starred run counts are partial: EXP-019 recorded 253 of 720 and its data file was not committed; EXP-028 survives only as 54 runs of a truncated log.}\label{tab:design}
+\begin{tabular}{@{}p{1.5cm}p{4.8cm}p{2.4cm}p{1.3cm}p{1.3cm}p{3.4cm}p{4.2cm}p{1.4cm}p{1.2cm}@{}}
+\toprule
+\textbf{Exp} & \textbf{Question asked} & \textbf{Models} & \textbf{Qubits} & \textbf{Ans\"atze} & \textbf{Optimizers} & \textbf{Arms} & \textbf{Seeds} & \textbf{Runs} \\
+\midrule
+EXP-001 & Does a QFT wrapper improve VQE accuracy? & 5 spin/fermion & 4--12 & 3 & COBYLA, SPSA, L-BFGS-B & Std, Before, After, Sand. & 0--4 & 3769 \\
+EXP-002 & Reduced-cost replication of EXP-001 & 3 & 4--8 & 2 & COBYLA, L-BFGS-B & Std, Before, After, Sand. & 0--4 & 720 \\
+EXP-003 & Five-model screen on \texttt{lightning} & 5 & 4, 6 & 2 & COBYLA, L-BFGS-B & Std, Before, After, Sand. & 0--4 & 800 \\
+EXP-004 & Baseline-only control (no transform arm) & 5 & 4, 6 & 3 & COBYLA, L-BFGS-B & Standard only & 0--4 & 300 \\
+EXP-006 & Do truncated/fractional QFTs retain any gain? & 3 & 4, 6 & 1 & L-BFGS-B & 11 arms incl. AQFT2/3, FracQFT & 0--4 & 330 \\
+EXP-007 & Rerun of EXP-006 after the FracQFT fix & 3 & 4, 6 & 1 & L-BFGS-B & same 11 arms & 0--4 & 330 \\
+EXP-008 & Is QUIVER robust to shot noise? & 3 & 4 & 1 & COBYLA, L-BFGS-B, QUIVER & Std, Sandwich & 0--9 & 180 \\
+EXP-009 & Does that advantage survive without noise? & 2 & 4, 6 & 1 & L-BFGS-B, QUIVER & Std, Sand., FracQFT-Before & 0--9 & 130 \\
+EXP-010 & Does a small init scale expose a reference gain? & 3 & 4, 6 & 1 & L-BFGS-B & Std, Before, After & 0--4 & 90 \\
+EXP-011 & Is the final error governed by the start state? & 5 (re-analysis) & 4--12 & 3 & all three & all 11 arms & 0--4 & 4099 \\
+EXP-014 & Does the QFT diagonalise free fermions? & tight-binding & 4, 6 & --- & --- (analytic) & QFT vs FFFT & --- & 5 \\
+EXP-015 & Positive control: can the pipeline hit $E_0$? & 2D tight-binding & 4 & Givens & L-BFGS-B & none, FFFT & --- & 2 \\
+EXP-017 & Does the 2D gain survive reference matching? & 2D Hubbard $2\times3$ & 12 & HVA $L{=}6$ & L-BFGS-B & none, sandwich & 3 seeds & 24 \\
+EXP-018 & RQ1/RQ2/RQ3 on 2D Hubbard & 2D Hubbard $2\times3$ & 12 & HVA $L{=}2,4,6$ & L-BFGS-B & none + 4 transform arms & 0--4 & 375 \\
+EXP-019 & Does the QFT help 2D spin models near $h_c$? & TFIM, Heis., XXZ & 16 & shallow & L-BFGS-B & none, Before, After, Sand. & uneven & 253* \\
+EXP-020 & Does the reference alone reproduce the effect? & 2D Hubbard $2\times3$ & 12 & HVA $L{=}2,4,6$ & L-BFGS-B & \textbf{no transform}; 4 references & 0--4 & 300 \\
+EXP-028 & Independent reimplementation (recovered) & 5 & 8--12 & 3 & COBYLA, SPSA, L-BFGS-B & Std, Before, After, Sand. & 42 only & 54* \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{landscape}

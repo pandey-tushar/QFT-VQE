@@ -1,0 +1,12 @@
+\begin{table}[htbp]\centering\small
+\caption[Table 4 --- 1D median error by optimizer and arm]{\textbf{Table 4 --- EXP-001 median relative error (\%) by optimizer and transform arm.} Best per row in bold. Optimizer budgets are not matched: COBYLA is uncapped while SPSA and L-BFGS-B stop at 150 iterations.}\label{tab:byopt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Optimizer} & \textbf{Runs} & \textbf{Standard} & \textbf{Before} & \textbf{After} & \textbf{Sandwich} & \textbf{$\delta$ Before} \\
+\midrule
+\texttt{COBYLA} & 1260 & 10.620 & \textbf{9.731} & 15.297 & 14.304 & -0.050 \\
+\texttt{L\_BFGS\_B} & 1249 & \textbf{5.279} & 5.279 & 5.418 & 5.380 & -0.021 \\
+\texttt{SPSA} & 1260 & \textbf{48.017} & 49.781 & 53.604 & 52.964 & +0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}
