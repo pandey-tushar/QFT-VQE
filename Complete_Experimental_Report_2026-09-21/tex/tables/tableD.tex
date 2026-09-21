@@ -1,0 +1,13 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table D --- EXP-001 error distribution by transform arm]{\textbf{Table D --- EXP-001, error distribution by transform arm} (3\,769 runs, 5 models, 3 optimizers, 3 ans\"atze, sizes 4--12). Cliff's $\delta$ is against \texttt{Standard}; positive means \emph{worse}.}\label{tab:D}
+\begin{tabular}{@{}p{3.3cm}rrrrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{$n$} & \textbf{Median} & \textbf{IQR} & \textbf{95\% CI} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{Max} & \textbf{$\delta$} \\
+\midrule
+\texttt{Standard} & 945 & 11.262 & [5.275, 33.101] & [9.852, 13.598] & 22.510 & 24.409 & \num{5.8e-13} & 102.63 & 0.000 \\
+\texttt{QFT-Only-Before} & 945 & 10.671 & [5.044, 31.302] & [9.563, 12.445] & 22.182 & 24.870 & \num{4.9e-13} & 101.70 & -0.020 \\
+\texttt{QFT-Only-After} & 939 & 15.396 & [6.388, 35.737] & [14.376, 16.407] & 24.639 & 24.457 & 0.118 & 96.42 & 0.084 \\
+\texttt{QFT-Sandwich} & 940 & 14.411 & [6.625, 36.138] & [13.054, 15.560] & 24.145 & 24.490 & 0.004 & 98.61 & 0.070 \\
+\bottomrule
+\end{tabular}
+\end{table}

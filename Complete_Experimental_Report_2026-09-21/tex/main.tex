@@ -1,0 +1,1350 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm,includehead]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{../}{./}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=[rgb]{0.05,0.25,0.5},citecolor=[rgb]{0.05,0.25,0.5},
+            urlcolor=[rgb]{0.6,0.15,0.15},pdftitle={QFT-VQE: Complete Experimental History},
+            pdfauthor={Archival reconstruction}}
+\sisetup{output-exponent-marker=\text{e}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\NA}{\textcolor[rgb]{0.65,0.1,0.1}{\textsf{Not available in repository}}}
+\newcommand{\NE}{\textcolor[rgb]{0.65,0.1,0.1}{\textsf{Could not be established}}}
+\newcommand{\flag}[1]{\textcolor[rgb]{0.6,0.1,0.1}{\textbf{#1}}}
+\DeclareUrlCommand\brkpath{\urlstyle{tt}}
+\renewcommand{\path}[1]{\brkpath{#1}}
+\newcommand{\code}[1]{\brkpath{#1}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small QFT-VQE --- Complete Experimental History}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.6cm}
+{\Huge\bfseries QFT-Assisted VQE\par}
+\vspace{0.5cm}
+{\LARGE A Complete Reconstruction of the\\[2pt] Experimental History\par}
+\vspace{1.2cm}
+{\large\itshape Archival report: every experiment, result, variant, sweep,\\
+figure, table, script, commit and intermediate result\\ recovered from the repository\par}
+\vspace{1.6cm}
+\rule{0.75\textwidth}{0.6pt}\\[0.7cm]
+\begin{tabular}{@{}rl@{}}
+\textbf{Repository} & \url{https://github.com/pandey-tushar/QFT-VQE}\\
+\textbf{Branch} & \texttt{master}\\
+\textbf{Commit audited} & \texttt{f9fdcc093139a7d36fe68efadf8eb32beed8f78f}\\
+\textbf{History span} & 2026-05-11 to 2026-09-14 (87 commits)\\
+\textbf{Contributors} & Tushar Pandey (21 commits), Oussema-t (66 commits)\\
+\textbf{Analysis date} & 2026-09-21\\
+\textbf{Experiments catalogued} & 28 (\texttt{EXP-001} -- \texttt{EXP-028})\\
+\textbf{Artifacts traced} & 4\,572 tracked files\\
+\textbf{Individual VQE runs} & 6\,651 recorded rows / 4\,249 distinct run keys (1D)\\
+ & {} + 701 (2D) + 54 recovered (EXP-028)\\
+\end{tabular}\\[0.7cm]
+\rule{0.75\textwidth}{0.6pt}\\
+\vfill
+{\small\textbf{Reading order.} Part~I records \emph{what was done}; Part~II records \emph{what was
+observed}; Part~III offers interpretation; Part~IV states limitations; Part~V lists what was never
+tested. Parts~I and~II are intended to stand without Part~III.\par}
+\vspace{0.4cm}
+{\small Missing information is printed as \NA{} or \NE{} and is left visibly missing.
+No date, parameter or measurement in this report has been inferred where the repository does not record it.\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\chapter*{Executive summary}
+\addcontentsline{toc}{chapter}{Executive summary}
+\markboth{Executive summary}{}
+
+This report reconstructs the full experimental history of the QFT-VQE project from the repository
+alone. It catalogues \textbf{28 experiments}, of which 22 produced results and 6 were configured but
+never run. It accounts for \textbf{6\,651 recorded 1D run rows} (4\,249 distinct run keys),
+\textbf{701 2D runs}, \textbf{4\,249 convergence traces}, \textbf{218 committed image files} and
+\textbf{38 result and analysis CSVs}, and traces every one of the \textbf{4\,572 tracked files} to an
+experiment.
+
+\medskip\noindent\textbf{The central question.} Does wrapping a VQE ansatz in a Fourier transform
+improve the converged energy? Across every campaign in which the comparison was run under matched
+conditions, the answer recorded in the data is \textbf{no}.
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item In the largest 1D campaign (EXP-001, 3\,769 runs), paired against the untransformed baseline:
+\texttt{QFT-Only-Before} wins 53.0\% of 945 pairs with a median difference of $-0.0000$~pp
+(95\% CI $[-0.096,+0.000]$, Cliff's $\delta=-0.020$); \texttt{QFT-Only-After} and
+\texttt{QFT-Sandwich} are \emph{worse} by $+1.20$ and $+1.10$~pp. All effect sizes are negligible.
+\item In the 2D Fermi-Hubbard campaign (EXP-018, 375 runs) the untransformed arm is best at every
+interaction strength. Three of the four transform arms win \textbf{0 of 75} matched cells
+($\delta=+1.000$, the maximal value, in the adverse direction).
+\item The strongest and cleanest effect in the entire project involves \textbf{no transform at all}:
+varying only the reference state (EXP-020, 300 runs) moves the median error across three decades,
+with $\rho(\mathrm{rel\_init},\mathrm{rel\_error})=+0.764$ ($p=1.1\times10^{-58}$).
+\end{itemize}
+
+\noindent\textbf{A structural result, verified to machine precision.} Among the exact
+QFT/AQFT variants there are only \emph{two} distinct $\theta=0$ reference states
+(Section~\ref{sec:refstructure}): every \texttt{-Sandwich} variant starts from $\ket{0\cdots0}$,
+identical to the baseline to $1.3\times10^{-15}$, and every \texttt{-Only-Before} and
+\texttt{-Only-After} variant starts from $\ket{+}^{\otimes n}$, identical to each other to
+$1.8\times10^{-15}$. The 2D campaign reproduces this independently.
+
+\medskip\noindent\textbf{The one large positive result is about an optimizer, not a transform.}
+Under 1024-shot sampling (EXP-008) the QUIVER optimizer reaches a median error of 2.99\%
+against 34.20\% for COBYLA and 102.10\% for L-BFGS-B, with non-overlapping confidence intervals.
+Without shot noise (EXP-009) the advantage \emph{reverses}: QUIVER wins only 7 of 60 matched pairs.
+
+\medskip\noindent\textbf{Defects and gaps found.} A fractional-QFT inverse defect whose blast radius
+is confirmed empirically here (Section~\ref{sec:fracqft}); a run-key scheme that omits
+\texttt{max\_iter}, \texttt{reps} and \texttt{shots} and consequently overwrote 2\,402 convergence
+traces (Section~\ref{sec:runkey}); an asymmetric energy-reporting convention that favours QUIVER
+(Chapter~\ref{sec:artifacts}); one campaign (EXP-019) whose data file was never committed; and two
+implemented transform methods, \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated}, that appear in
+\emph{no} 1D result file at all.
+
+\medskip\noindent\textbf{A forgotten experiment.} A second-pass sweep recovered
+\path{QFT_Helps_VQE_Example_2.ipynb}, an independent 900-job reimplementation whose stored log had
+never been catalogued. Its 54 surviving runs and 25 exact ground energies were extracted for this
+report; the energies agree with the committed package to $4.8\times10^{-7}$
+(Chapter~\ref{sec:exp028}).
+\clearpage
+\part{What Was Done}
+
+\chapter{Scope, provenance and audit method}
+
+\section{What this report is}
+This is an \emph{archival reconstruction} first and an interpretation second. Its governing rule is
+that nothing observed in the repository is discarded: redundant campaigns, superseded runs,
+exploratory sweeps, partial grids, negative results and failed lines of enquiry are all recorded.
+Interpretation is confined to Part~III and is separated from the record by construction.
+
+Where the repository does not contain a fact, this report prints \NA{} or \NE{} and leaves the gap
+visible. No date has been invented. Where a date is known only from version control, it is labelled
+as a commit date, and the distinction between \emph{execution date}, \emph{commit date} and
+\emph{analysis date} is maintained throughout.
+
+\section{Provenance of the audited material}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Repository & \url{https://github.com/pandey-tushar/QFT-VQE} \\
+Branch & \texttt{master} \\
+Commit (HEAD at audit) & \texttt{f9fdcc093139a7d36fe68efadf8eb32beed8f78f} \\
+Commits in history & 87 \\
+First commit & 2026-05-11, \texttt{80eebf7a}, ``Initial commit'' \\
+Last commit & 2026-09-14, \texttt{f9fdcc09}, ``Add APS short paper draft and abstract'' \\
+Other branches present & \texttt{integration}, \texttt{val}, \texttt{valentine} \\
+Analysis date & 2026-09-21 \\
+Tracked files & 4\,572 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Environment}
+The environment in which the \emph{original} experiments ran is only partially recorded. What the
+repository does state is authoritative and is reproduced here; what it does not state is marked
+missing rather than guessed.
+
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{5.4cm}p{5.2cm}@{}}
+\toprule
+Item & Value & Source \\
+\midrule
+PennyLane (all 1D runs) & \texttt{0.44.1} & \texttt{pennylane\_version} column, all 6\,651 rows \\
+PennyLane (EXP-028 Colab) & \texttt{0.44.1} & notebook cell 0 stored output \\
+NumPy / SciPy (2D runs) & recorded per row & \texttt{numpy}, \texttt{scipy} columns of the 2D CSVs \\
+Python version & \NE & not recorded in any result file \\
+Operating system & \NE & not recorded \\
+CPU / node type & \NE & not recorded; SLURM scripts exist but were not used \\
+Random seeds & 0--4 (most), 0--9 (QUIVER studies), 42 (EXP-028) & config files \\
+SPSA internal seed & 42, fixed & \path{qft_vqe/optimizers.py} \\
+Wall-clock recorded & yes, per run & \texttt{wall\_time\_s} column \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The total recorded compute across all committed 1D rows is \textbf{320.84 hours};
+\path{results/full_benchmark_raw.csv} alone accounts for 224.97 hours. These figures are the sum of
+the per-run \texttt{wall\_time\_s} column and therefore double-count runs that appear in more than
+one campaign file.
+
+\section{How the audit was conducted}
+The procedure followed the order: repository audit $\rightarrow$ experiment inventory $\rightarrow$
+chronology $\rightarrow$ code/data/result mapping $\rightarrow$ raw-result extraction $\rightarrow$
+completeness verification $\rightarrow$ statistical analysis $\rightarrow$ figures and tables
+$\rightarrow$ interpretation. Every number in Part~II was recomputed from the committed CSVs by the
+scripts shipped alongside this report; none was transcribed from a prior write-up. The tables in
+this document are generated programmatically from those recomputations.
+
+A deliberate second pass was made over all 4\,572 tracked files specifically to find experiments not
+covered by the first pass. It found one (Chapter~\ref{sec:exp028}) and a stray one-byte file.
+
+\chapter{The experimental engine, as implemented}
+\label{ch:engine}
+
+The mandate for this audit requires that experiment names not be taken at face value. This chapter
+records what the code actually does, including where it diverges from what its names suggest.
+
+\section{Hamiltonians and boundary conditions}
+\label{sec:bc}
+All five 1D Hamiltonian builders in \path{qft_vqe/hamiltonians.py} loop over
+\texttt{for i in range(n-1)} and add no wrap-around term. \flag{Every 1D Hamiltonian in this project
+therefore has open boundary conditions.} This is not stated in the configuration files and is
+consequential: see Section~\ref{sec:diagonalise}.
+
+Exact ground energies use dense \code{numpy.linalg.eigvalsh} for $n\le12$ and sparse
+\code{scipy.sparse.linalg.eigsh} (\texttt{k=1}, \texttt{which='SA'}) above. Table~\ref{tab:C} lists the models.
+
+\section{Transform methods}
+\path{qft_vqe/circuits.py} defines 13 transform methods (Table~\ref{tab:B}). Three points of
+divergence between name and implementation were found and are recorded here:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{\texttt{FracQFT} is not a fractional power of the QFT.} Its own docstring states that
+it is ``a heuristic interpolation between identity ($\alpha=0$) and QFT ($\alpha=1$); it is
+\emph{not} the matrix power $\mathrm{QFT}^{\alpha}$.'' The name invites the opposite reading.
+Additionally, \texttt{\_fractional\_qft\_forward} applies a swap layer only when $|\alpha|>0.05$,
+which makes the construction discontinuous at $\alpha\to0$ rather than reducing smoothly to the
+identity.
+\item \textbf{\texttt{FFFT-Sandwich} is the same circuit as \texttt{FFFT-after}.} The docstring
+records that the fermionic vacuum is invariant under the FFFT, so an FFFT applied \emph{before} the
+ansatz on $\ket{0\cdots0}$ is the identity. The two names denote one circuit.
+\item \textbf{\texttt{QFT-HRotated} is a measurement-basis change,} not a wrapper: the ansatz is
+followed by a forward QFT and the observable is measured in the Hadamard basis.
+\end{enumerate}
+
+\flag{Neither \texttt{FFFT-Sandwich} nor \texttt{QFT-HRotated} appears in any committed 1D result
+file.} Both are implemented; the only configuration that would have exercised them,
+\path{configs/scaling_hpc.yaml} (EXP-023), was never run.
+
+\section{Ansätze and parameter counts}
+\path{qft_vqe/ansatze.py} gives \texttt{EfficientSU2} $2n(\text{reps}+1)$ parameters,
+\texttt{RealAmplitudes} $n(\text{reps}+1)$, and \texttt{HVA} $n+4\,\text{reps}$. \flag{These counts
+differ by a factor of two between the two \texttt{EfficientSU2} variants and \texttt{RealAmplitudes}.}
+Comparisons that pool across ansätze therefore pool across different parameter budgets; this is a
+confound for any statement of the form ``method $X$ is better'' that is not stratified by ansatz.
+
+\section{Optimizers}
+\label{sec:optimizers}
+\path{qft_vqe/optimizers.py} contains four optimizers and three inconsistencies that matter for
+interpretation:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \flag{Iteration budgets are not matched.} SPSA, L-BFGS-B and QUIVER are capped at
+$\min(\texttt{max\_iter},150)$; \textbf{COBYLA is not capped}. With \texttt{max\_iter}=400 in
+EXP-001, COBYLA received up to 338 function evaluations while SPSA and L-BFGS-B were held at 150.
+\item \flag{Reported energies are not defined consistently.} QUIVER returns the \emph{best} energy
+seen along its trajectory; SPSA returns the \emph{last} iterate; the SciPy optimizers return
+\texttt{res.fun}. Best-of-trajectory is a systematically more favourable statistic.
+\item SPSA uses a \emph{fixed} internal seed of 42, independent of the run's initialisation seed, so
+its stochastic perturbation sequence is identical across all seeds.
+\end{itemize}
+
+\section{Initialisation and the shot-noise protocol}
+Initial parameters are drawn as
+$\texttt{rng(seed).uniform}(-s,+s)$ with default $s=\pi$. Under shot noise the optimizer sees noisy
+energies but \textbf{the final parameters are re-scored exactly with \texttt{shots=None}}. EXP-008
+therefore measures the quality of parameters found under noise, not a noisy energy estimate --- a
+favourable and somewhat unusual protocol that must be stated whenever its result is quoted.
+
+\section{The run key and what it omits}
+\label{sec:runkey}
+Runs are keyed as
+\code{{model}__{n}q__{ansatz}__{optimizer}__{method}__seed{s}}, with an
+\texttt{\_\_init\{scale\}} suffix only when the initialisation scale is non-default.
+\flag{The key omits \texttt{max\_iter}, \texttt{reps} and \texttt{shots}.} Consequences:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item 1\,390 run keys appear in more than one campaign file, and 1\,156 of those carry
+\emph{different} numbers. Every one of the disagreements is accounted for: 1\,026 differ in
+\texttt{max\_iter}, 2 in \texttt{reps}, 80 are the FracQFT fix (EXP-006 vs EXP-007) and 50 are the
+shot-noise pair (EXP-008 vs EXP-009, differing only in \texttt{shots}, which the key does not encode).
+\item Convergence traces are written to \path{results/convergence/<run_key>.json}. Since 6\,651 rows
+collapse onto 4\,249 keys, \flag{2\,402 convergence traces were silently overwritten}, and the
+surviving trace for any contested key belongs to whichever campaign ran last. Convergence traces
+cannot be attributed to a specific campaign for those keys.
+\end{itemize}
+
+\chapter{The experiment inventory}
+\label{ch:inventory}
+
+Twenty-eight experiments were identified and assigned identifiers \texttt{EXP-001}--\texttt{EXP-028},
+grouped into 14 families. The complete inventory, with 45 recorded fields per experiment, is shipped
+as \path{experiment_inventory.csv} and \path{experiment_inventory.json}. Table~\ref{tab:A}
+summarises it.
+
+Families were assigned \emph{after} the inventory was complete, not before:
+
+\begin{center}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Family} & \textbf{Theme} & \textbf{Experiments} \\
+\midrule
+F0 & Infrastructure / smoke test & 1 \\
+F1 & 1D core benchmark & 4 \\
+F2 & Approximate and fractional QFT & 2 \\
+F3 & Optimizer and shot noise & 2 \\
+F4 & Initialisation scale & 1 \\
+F5 & Reference-vs-basis analysis & 1 \\
+F6 & External / literature baselines & 2 \\
+F7 & 2D transform diagnostics & 1 \\
+F8 & 2D Fermi-Hubbard & 4 \\
+F9 & 2D spin models & 1 \\
+F10 & 2D state preparation & 1 \\
+F11 & Write-up & 1 \\
+F12 & Planned, never executed & 6 \\
+F13 & Independent replication & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\input{tables/tableA}
+\input{tables/tableB}
+\input{tables/tableC}
+
+\chapter{Chronology}
+\label{ch:chronology}
+
+The project ran from 2026-05-11 to 2026-09-14. \flag{No execution timestamps are recorded anywhere in
+the repository}; every date below is a git author date, i.e.\ the date a result was \emph{committed},
+which bounds the execution date from above but does not determine it. The single exception is
+EXP-012, whose result document states its own generation date, and EXP-019, whose report PDF carries
+a title-page date.
+
+\begin{center}
+\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+\textbf{Date} & \textbf{Phase} & \textbf{What entered the repository} \\
+\midrule
+2026-05-11 & Foundation & Engine, 13 configs, and five campaigns at once (EXP-001--005). The bulk of
+the 1D data --- 5\,591 of 6\,651 rows --- was committed on day one. \\
+2026-05-25 & F2 opens & EXP-006, the AQFT and FracQFT sweep. \\
+2026-06-09 & F6 & Oussema-t adds the self-contained HPC notebook and the literature-baseline
+comparison (EXP-012). \\
+2026-06-12 & F3 & QUIVER, FFFT, \texttt{QFT-HRotated} and HVA are added to the engine; the shot-noise
+study (EXP-008) is run; the two HPC configurations and their SLURM scripts are committed but never
+executed. \\
+2026-06-24/28 & Documentation & \path{HYPOTHESIS.md} and \path{FINDINGS.md}. \\
+2026-07-11 & \flag{Code fix} & \texttt{018d224e} ``Clean up docs and fix FracQFT inverse''. This
+invalidates part of EXP-006. \\
+2026-07-17 & 2D campaign opens & \path{MODELS.md}, \path{PLAN.md}, six phase configurations, and the
+FFFT-vs-QFT diagnostic (EXP-014). \\
+2026-07-19 & 2D Phase 0--1 & EXP-015 (positive control passes) and EXP-016 (the 2$\times$2 result
+later withdrawn). In parallel, the 1D analysis report (EXP-013). \\
+2026-07-25 & \flag{Correction} & EXP-017: the 2$\times$2 advantage does not survive reference
+matching. \\
+2026-07-29 & 2D Phase 1 final & EXP-018, the full 375-run campaign, with RQ1 and RQ2 recorded as
+negative and RQ3 as unsupported. \\
+2026-08-08/09 & 2D Phase 2 & EXP-019 on spin models, committed as a preliminary report only; its data
+file was never committed. \\
+2026-09-13 & Synthesis & EXP-007 (the FracQFT rerun, four months after the fix), EXP-009, EXP-011
+(the start-error analysis) and EXP-020 (state preparation). \\
+2026-09-14 & Write-up & EXP-010, the Néel arm, and the APS paper draft (EXP-021). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R7_chronology.pdf}
+\caption[Project chronology]{Project chronology by commit date. Two distinct working periods are
+visible: a 1D benchmarking phase (May--June, largely Tushar Pandey) and a 2D campaign
+(July--August, largely Oussema-t), followed by a short synthesis phase in September in which the
+reference-vs-basis analysis and the paper draft were produced.}
+\label{fig:R7}
+\end{figure}
+
+\noindent Two features of this chronology bear directly on how the results should be read.
+
+\textbf{The FracQFT fix landed between the two AQFT campaigns.} EXP-006 ran on 2026-05-25; the
+inverse was fixed on 2026-07-11; EXP-007 reran the identical grid on 2026-09-13. Both datasets are
+committed, and neither file is marked as superseded inside the repository. Section~\ref{sec:fracqft}
+determines empirically which rows differ.
+
+\textbf{The 2D campaign corrected itself in public.} EXP-016 reported a large FFFT advantage on
+2026-07-19; EXP-017, six days later, showed it vanished under reference matching; EXP-018 then
+recorded RQ1 as null. All three are committed. This report preserves all three rather than keeping
+only the final one.
+
+The full 87-commit log appears as Table~\ref{tab:K} in Appendix~\ref{app:commits}.
+
+\chapter{Configuration reconciliation and traceability}
+\label{ch:trace}
+
+\section{Planned versus recorded}
+Each configuration file was parsed and its declared grid compared, factor by factor, against the
+corresponding result file. Table~\ref{tab:N} records the outcome. The result is unusually clean:
+\textbf{eight of the ten executed configurations reproduce their declared grid exactly, with zero
+missing cells.}
+
+Two do not, and one produces more than it declares:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item \textbf{EXP-009} recorded 130 of 360 planned runs (23 of 36 conditions absent). Its commit
+message describes the run as partial, so this is a known and declared truncation.
+\item \textbf{EXP-001} recorded \emph{more} than it declares. \path{configs/full_benchmark.yaml}
+specifies \texttt{chain\_sizes: [4, 6, 8, 10]} --- four sizes, 720 conditions, 3\,600 runs --- and
+the data contains all 3\,600. It also contains 169 further runs at $n=12$ that the configuration does
+not specify. \flag{The $n=12$ data was produced outside the committed configuration} and covers only
+34 of the 180 conditions a full size-12 layer requires, all for \texttt{TightBinding}, with one
+condition stopping after 4 of 5 seeds. Any $n=12$ statement drawn from this dataset is a
+single-model, partially-seeded fragment.
+\item The header comment of \path{configs/full_benchmark.yaml} advertises ``5 models $\times$ 5 sizes
+\ldots{} = 4500 runs'', which contradicts the four-element \texttt{chain\_sizes} list directly
+beneath it. The list, not the comment, governs.
+\end{itemize}
+
+\input{tables/tableN}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R6_completeness_map.pdf}
+\caption[EXP-001 coverage map]{EXP-001 coverage. Each panel is one system size; rows are models and
+columns are the 36 (method, optimizer, ansatz) combinations. Sizes 4--10 are the declared grid and
+are complete. The $n=12$ panel is the beyond-config extension: one model only, and 34 of 180
+conditions.}
+\label{fig:R6}
+\end{figure}
+
+\section{Artifact traceability}
+Every one of the 4\,572 tracked files was mapped to an experiment, a configuration, the code that
+produced it, and the commits that added and last modified it. The mapping is shipped as
+\path{result_traceability.csv} with a SHA-256 prefix for each file. \textbf{Zero files are
+unattributed.} Table~\ref{tab:M} summarises the distribution by artifact kind, Table~\ref{tab:H}
+lists every result file, and Table~\ref{tab:I} every figure directory.
+
+\input{tables/tableM}
+\input{tables/tableH}
+\input{tables/tableI}
+
+\part{What Was Observed}
+
+\chapter{Statistical conventions}
+
+VQE relative errors in this project are strongly heavy-tailed: in EXP-001 the mean error (22.5\%) is
+twice the median (11.3\%) and the maximum exceeds 100\%. Accordingly:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item The \textbf{median} is the primary location statistic; means are reported alongside but not
+relied upon.
+\item Dispersion is reported as the \textbf{interquartile range}, and uncertainty on the median as a
+\textbf{95\% bootstrap confidence interval} (4\,000--5\,000 resamples).
+\item Method comparisons are \textbf{paired} within matched
+(model, size, ansatz, optimizer, seed) cells wherever the design permits it, because unpaired
+comparisons across a heterogeneous grid confound the transform with the cell composition.
+\item Effect size is \textbf{Cliff's $\delta$}, with the conventional reading
+$|\delta|<0.147$ negligible, $<0.33$ small, $<0.474$ medium.
+\item \textbf{No winner is declared from a single seed}, and no claim is made from a comparison whose
+bootstrap interval spans zero.
+\end{itemize}
+
+An error of 100\% means the variational energy has reached zero, not that the optimizer diverged; for
+these Hamiltonians $E_0<0$, so $|E-E_0|/|E_0|=1$ corresponds to $E=0$. Values above 100\% indicate a
+positive variational energy.
+
+\chapter{One-dimensional results}
+\label{ch:1d}
+
+\section{The core comparison}
+Table~\ref{tab:D} gives the unpaired distribution of relative error by transform arm in EXP-001, the
+largest campaign. The four arms are close, and their bootstrap intervals overlap substantially.
+
+\input{tables/tableD}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R1_fullbench_by_method.pdf}
+\caption[EXP-001 error by transform arm]{EXP-001, relative error by transform arm. Left: distributions
+(outliers suppressed). Right: medians with 95\% bootstrap intervals. \texttt{Only-Before} is
+indistinguishable from the baseline; \texttt{Only-After} and \texttt{Sandwich} are separated from it,
+in the adverse direction.}
+\label{fig:R1}
+\end{figure}
+
+\section{Paired comparisons}
+The unpaired view above pools across cells of very different difficulty. Table~\ref{tab:E} repeats the
+comparison \emph{paired} within matched cells, which is the appropriate test.
+
+\input{tables/tableE}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R2_paired_forest.pdf}
+\caption[Paired differences against the baseline]{Paired median difference against \texttt{Standard}
+with 95\% bootstrap intervals, for the two campaigns that contain a baseline arm. Points to the left
+of the dashed line favour the transform. In EXP-001 (left) only \texttt{Only-Before} touches zero,
+and it touches it from above; in EXP-007 (right) every interval spans zero.}
+\label{fig:R2}
+\end{figure}
+
+\noindent\textbf{What the paired analysis shows.} In EXP-001, \texttt{QFT-Only-Before} wins 501 of 945
+pairs (53.0\%) with a median difference of $-0.0000$~pp and $\delta=-0.020$: a coin flip. Both other
+arms lose decisively, by $+1.10$ and $+1.20$~pp. In EXP-007, which tests eleven methods on a smaller
+grid, \textbf{every one of the ten bootstrap intervals spans zero} and every $|\delta|\le0.144$. The
+most adverse arm is \texttt{FracQFT-Sandwich-a05} ($\delta=+0.144$, $+0.444$~pp).
+
+In the tested configurations, no transform variant produced a consistent improvement over the
+untransformed baseline.
+
+\section{Optimizers and system size}
+
+\input{tables/tableF}
+
+\noindent The step counts confirm the budget asymmetry of Section~\ref{sec:optimizers} directly from
+the data: COBYLA ranges up to 338 evaluations while SPSA sits at exactly 151 and QUIVER at exactly
+150. L-BFGS-B records a minimum of 1 step, meaning at least one run terminated immediately.
+
+\input{tables/tableG}
+
+\noindent Error grows with system size, as expected for a fixed-depth ansatz. \flag{The $n=12$ row
+rests on 169 runs of a single model} and should not be read as a size trend; see
+Chapter~\ref{ch:trace}.
+
+\chapter{The $\theta=0$ reference structure}
+\label{sec:refstructure}
+
+EXP-011 reconstructed, for all 4\,099 successful runs of EXP-001 and EXP-007, two quantities that the
+original runs did not log: the energy at the random initial parameters (\texttt{rel\_start}) and the
+energy at $\theta=0$ (\texttt{rel\_ref}), the latter being the reference state the method places the
+circuit in before any optimization.
+
+\section{Only two distinct reference states exist}
+Comparing \texttt{rel\_ref} row by row across methods within identical cells gives an exact
+structural result:
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Method pair} & \textbf{Rows compared} & \textbf{max $|$diff$|$} & \textbf{Identical?} \\
+\midrule
+\texttt{QFT-Sandwich} vs \texttt{Standard} & 970 & $2.2\times10^{-16}$ & yes \\
+\texttt{AQFT2-Sandwich} vs \texttt{Standard} & 30 & $1.3\times10^{-15}$ & yes \\
+\texttt{AQFT3-Sandwich} vs \texttt{Standard} & 30 & $1.3\times10^{-15}$ & yes \\
+\texttt{QFT-Only-Before} vs \texttt{QFT-Only-After} & 969 & $1.8\times10^{-15}$ & yes \\
+\texttt{AQFT2-Only-Before} vs \texttt{AQFT2-Only-After} & 30 & $0$ & yes \\
+\texttt{QFT-Only-Before} vs \texttt{AQFT2-Only-Before} & 30 & $6.0\times10^{-16}$ & yes \\
+\midrule
+\texttt{FracQFT-Sandwich-a05} vs \texttt{Standard} & 30 & $3.6\times10^{-1}$ & \flag{no} \\
+\texttt{FracQFT-Only-Before} vs \texttt{-Only-After} & 30 & $4.2\times10^{-1}$ & \flag{no} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Among the \emph{exact} QFT and AQFT variants there are therefore exactly two starting
+points, not eleven. Every \texttt{-Sandwich} variant begins at $\ket{0\cdots0}$, because the
+transform and its inverse cancel when the ansatz is the identity. Every \texttt{-Only-Before} and
+\texttt{-Only-After} variant begins at $\ket{+}^{\otimes n}$, because both
+$\mathrm{QFT}\ket{0\cdots0}$ and $\mathrm{QFT}^{\dagger}\ket{0\cdots0}$ equal the uniform
+superposition. Truncating the QFT to AQFT2 or AQFT3 does not change this, since the dropped
+controlled-phase gates act trivially on $\ket{0\cdots0}$.
+
+Counting distinct \texttt{rel\_ref} values per cell across the whole dataset confirms it: 765 cells
+have exactly 2 distinct references and 180 have exactly 1. Only the 30 cells containing FracQFT arms
+show more.
+
+\flag{The FracQFT rows break every identity} --- by 0.36 and 0.42, not by rounding. This is
+independent evidence, from data rather than code reading, that the fractional construction is not a
+consistent unitary/inverse pair.
+
+\section{Does the reference predict the outcome?}
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{Optimizer} & \textbf{$n$} & $\rho$ (\texttt{rel\_ref}) & $\rho$ (random start) \\
+\midrule
+EXP-007 & L-BFGS-B & 330 & $+0.595$ ($p=5\times10^{-33}$) & $-0.123$ \\
+EXP-001 & COBYLA & 1260 & $+0.337$ ($p=9\times10^{-35}$) & $+0.045$ \\
+EXP-001 & L-BFGS-B & 1249 & $+0.445$ ($p=7\times10^{-62}$) & $+0.027$ \\
+EXP-001 & SPSA & 1260 & \flag{$-0.023$ ($p=0.42$)} & $+0.041$ \\
+\midrule
+All & --- & 4099 & $+0.238$ ($p=4\times10^{-54}$) & $+0.006$ ($p=0.71$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two findings, in opposite directions:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{The $\theta=0$ reference predicts the final error for local optimizers, and not at all
+for SPSA.} For L-BFGS-B and COBYLA the correlation is moderate and overwhelmingly significant; for
+SPSA it is zero. The dependence is also model-specific: $\rho=+0.491$ on \texttt{HeisenbergXXX} but
+$-0.124$ on \texttt{TightBinding} and $-0.021$ on \texttt{TransverseIsing\_h3}. \flag{Any claim that
+``a better start gives a better answer'' is conditional on the optimizer and the model.}
+\item \textbf{The random start predicts nothing} ($\rho=+0.006$, $p=0.71$). This is expected rather
+than surprising: a uniform draw on $[-\pi,\pi]$ produces an effectively random state whose
+\texttt{rel\_start} is $\approx1.0$ for every method, so the quantity carries almost no variance to
+correlate against. It should not be reported as evidence either way.
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R3_reference_structure.pdf}
+\caption[Reference structure]{Left: the distribution of \texttt{rel\_ref} in EXP-001 collapses onto
+two loci, matching the structural identities. Right: final error against reference error, coloured by
+method; the positive trend is carried by the local optimizers and is absent for SPSA.}
+\label{fig:R3}
+\end{figure}
+
+\section{A result that cuts against the simple story}
+In EXP-001 the median \texttt{rel\_ref} is 1.501 for \texttt{QFT-Only-Before} and 1.000 for
+\texttt{Standard}: \textbf{the transform gives a strictly \emph{worse} starting energy}. Yet its
+median final error is marginally lower (10.671\% vs 11.262\%). \flag{The small ``Only-Before'' effect
+in this dataset is therefore not explained by reference energy.} Whatever it is --- a landscape
+effect, a change of variables that suits the entangler, or noise --- it is not ``the QFT gives you a
+better starting point'', and the data does not support that phrasing here. In EXP-007 and in the 2D
+campaign the reference story does hold; the mechanism is not uniform across the project.
+
+\chapter{Approximate and fractional variants}
+\label{sec:fracqft}
+
+\section{The FracQFT inverse defect and its exact blast radius}
+Commit \texttt{018d224e} (2026-07-11) records that the previous implementation ``negated the angles
+but kept the FORWARD gate order'', giving $\max|F^{-1}F-I|\sim0.33$--$0.45$ for $\alpha=0.5$,
+$n=2$--$4$, and that data produced before the fix used a mislabelled unitary.
+
+EXP-006 and EXP-007 run the identical 330-run grid either side of that fix, which permits the claim to
+be tested rather than taken on trust. Matching all 330 rows by
+(model, method, optimizer, ansatz, size, seed):
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Rows} & \textbf{Changed} & \textbf{Median $|\Delta|$ (pp)} & \textbf{Max $|\Delta|$ (pp)} \\
+\midrule
+All eight non-FracQFT methods & 240 & \textbf{0} & --- & --- \\
+\texttt{FracQFT-Only-Before-a05} & 30 & 30 & $6\times10^{-6}$ & $8\times10^{-4}$ \\
+\texttt{FracQFT-Only-After-a05} & 30 & 30 & $0.391$ & $2.453$ \\
+\texttt{FracQFT-Sandwich-a05} & 30 & 30 & $0.407$ & $3.168$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This confirms the documented scope exactly. The 240 rows that never touch the fractional code path
+reproduce \textbf{bit-for-bit} across a four-month gap and a code change --- an unusually strong
+determinism check for the pipeline as a whole. The two methods that invoke the inverse shift by
+0.39--0.41~pp at the median. The forward-only method shifts by $6\times10^{-6}$~pp, which is not zero
+but is far below any scientifically meaningful threshold; it indicates minor non-determinism
+(floating-point accumulation order) rather than a behavioural change.
+
+\medskip\noindent\textbf{Disposition.} \path{results/aqft_quick_raw.csv} (EXP-006) contains 90 rows
+produced by a mislabelled unitary. The file is not marked as superseded in the repository and remains
+committed. It is retained here, as the archival mandate requires, but \flag{the three FracQFT arms of
+EXP-006 must not be used}; EXP-007 supersedes them.
+
+\section{Do the approximate variants cost less for the same result?}
+AQFT2 and AQFT3 truncate the controlled-phase ladder, halving or better the two-qubit gate count. In
+EXP-007 they are statistically indistinguishable from both the full QFT and the baseline
+(Table~\ref{tab:E}): \texttt{AQFT2-Sandwich} $\delta=-0.009$, \texttt{AQFT2-Only-Before}
+$\delta=-0.064$, \texttt{AQFT3-Sandwich} $\delta=+0.100$, all intervals spanning zero. The honest
+reading is that \textbf{truncation costs nothing measurable because the full transform delivers
+nothing measurable in the first place}. \flag{No gate counts, circuit depths or two-qubit gate
+tallies are recorded in any result file}, so the efficiency side of this comparison cannot be
+quantified from the repository.
+
+\chapter{Optimizer and shot-noise results}
+\label{ch:quiver}
+
+\section{The shot-noise study}
+EXP-008 is the project's largest single effect. Under 1024-shot sampling at $n=4$, with final
+parameters re-scored exactly:
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Optimizer} & \textbf{$n$} & \textbf{Median (\%)} & \textbf{IQR} & \textbf{95\% CI} & \textbf{Max} \\
+\midrule
+QUIVER   & 60 & \textbf{2.99} & 3.95 & $[1.69,\ 4.27]$ & 8.6 \\
+COBYLA   & 60 & 34.20 & 19.65 & $[25.13,\ 37.74]$ & 71.5 \\
+L-BFGS-B & 60 & 102.10 & 13.71 & $[98.05,\ 106.22]$ & 133.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The intervals do not overlap and the separation is an order of magnitude. L-BFGS-B exceeding 100\%
+means its variational energy went positive: a quasi-Newton method fed noisy gradients fails
+completely here, which is the expected behaviour and serves as a sanity check on the protocol.
+
+\section{The advantage does not survive without noise}
+EXP-009 runs QUIVER against L-BFGS-B noiselessly. The ordering reverses:
+
+\begin{center}
+\begin{tabular}{@{}lrrrp{6.4cm}@{}}
+\toprule
+\textbf{Optimizer} & \textbf{$n$} & \textbf{Median (\%)} & \textbf{IQR} & \textbf{Paired result} \\
+\midrule
+L-BFGS-B & 60 & \textbf{2.79} & 3.31 & --- \\
+QUIVER & 70 & 5.12 & 3.26 & wins 7 of 60 pairs; $\delta=+0.413$ (medium, adverse) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R5_shotnoise.pdf}
+\caption[Shot-noise and noiseless optimizer comparison]{Left: EXP-008, 1024 shots --- QUIVER is an
+order of magnitude better than either alternative. Right: EXP-009, noiseless --- the advantage
+reverses and L-BFGS-B is better. The QUIVER result is a robustness result, not a general one.}
+\label{fig:R5}
+\end{figure}
+
+\noindent Two caveats attach to this result and must travel with it. First, it is confined to
+$n=4$, one ansatz and two transform arms; the configuration that would have scaled it
+(\path{configs/shotnoise_hpc.yaml}, EXP-024) was never run. Second, the reporting convention is
+asymmetric: QUIVER's reported energy is the best value along its trajectory, whereas SPSA reports its
+last iterate and the SciPy optimizers report \texttt{res.fun}
+(Section~\ref{sec:optimizers}). Under noisy evaluation, best-of-trajectory is a materially more
+favourable statistic, and \flag{the magnitude of the QUIVER advantage in EXP-008 is therefore an
+upper bound}. The repository does not contain the data needed to quantify how much of the gap this
+explains.
+
+\chapter{Initialisation scale}
+EXP-010 repeats a three-method subset with $s=0.1$ instead of $s=\pi$, keeping the circuit close to
+its $\theta=0$ reference. Paired against the matched $s=\pi$ runs from EXP-007 (90 pairs, 30 per
+method):
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Pairs} & \textbf{Median $s{=}0.1$} & \textbf{Median $s{=}\pi$} &
+\textbf{Median $\Delta$} & \textbf{$\delta$} & \textbf{Max $|\Delta|$} \\
+\midrule
+\texttt{Standard} & 30 & 2.995 & 1.824 & $-0.0018$ & $-0.022$ & 21.11 \\
+\texttt{QFT-Only-Before} & 30 & 3.905 & 1.824 & $-0.0001$ & $+0.136$ & 8.38 \\
+\texttt{QFT-Only-After} & 30 & 2.331 & 1.794 & $-0.0007$ & $+0.013$ & 1.41 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\flag{Note the discrepancy between the marginal and paired medians.} The marginal medians differ by
+over 1~pp while the paired medians differ by essentially nothing. This is the signature of a
+heavy-tailed distribution: most pairs move hardly at all and a few move by up to 21~pp, which shifts
+the marginal median without shifting the paired one. \textbf{The marginal medians must not be compared
+across these two sets.} Read correctly, EXP-010 shows no consistent effect of initialisation scale in
+the tested configurations.
+
+\chapter{Two-dimensional results}
+\label{ch:2d}
+
+\section{The diagnostic that reframed the project}
+EXP-014 measures the off-diagonal Frobenius weight
+$\|M-\mathrm{diag}(M)\|_F/\|M\|_F$ of a Jordan-Wigner-encoded tight-binding Hamiltonian after
+rotation by each candidate transform: $0$ means the transform \emph{is} the eigenbasis, $1$ means it
+achieves nothing.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{System (PBC)} & \textbf{raw $H$} & \textbf{FFFT} & \textbf{QFT} \\
+\midrule
+2D $2\times2$ (4 qubits) & 1.0000 & $1.3\times10^{-15}$ & 0.9354 \\
+2D $2\times3$ (6 qubits) & 1.0000 & $2.3\times10^{-15}$ & 0.9718 \\
+2D $3\times2$ (6 qubits) & 1.0000 & $1.9\times10^{-15}$ & 0.9129 \\
+1D $N=4$ & 1.0000 & $8.0\times10^{-16}$ & 0.9014 \\
+1D $N=6$ & 1.0000 & $4.4\times10^{-15}$ & 0.8898 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The FFFT diagonalises free fermions to machine precision; \textbf{the textbook qubit QFT leaves
+89--97\% of the weight off-diagonal.} A companion diagnostic run inside EXP-018 sharpens this: across
+the whole interaction sweep the QFT's off-diagonal weight is \textbf{exactly 1.000 at every $U$}
+--- it removes no weight at all --- while the FFFT's rises from $4.2\times10^{-15}$ at $U=0$ to
+0.690 at $U=8$ as interactions destroy the free-fermion structure.
+
+\section{Phase 0: the positive control}
+EXP-015 required $\mathrm{rel\_error}<10^{-8}$ on 2D tight-binding before anything downstream could
+count. Both arms reached the exact energy $E_0=-4.0$: $3.3\times10^{-16}$ (none) and
+$5.6\times10^{-16}$ (FFFT). The gate passed. Note that the \emph{untransformed} arm also reached
+machine precision, so the control validates the pipeline rather than the transform.
+
+\section{Phase 1: the correction}
+EXP-016 (2026-07-19) reported a large FFFT advantage on $2\times2$: relative error 0.451--0.674 for
+the untransformed arm against $3\times10^{-15}$--0.110 for FFFT. Six days later EXP-017 repeated the
+comparison on $2\times3$ \emph{with the reference state matched between arms} and the advantage
+inverted:
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{$U$} & 0.0 & 2.0 & 4.0 & 8.0 \\
+\midrule
+\texttt{none} (median rel.\ error) & $5.9\times10^{-16}$ & $1.9\times10^{-3}$ & $9.4\times10^{-3}$ & $1.6\times10^{-2}$ \\
+\texttt{sandwich} & $1.8\times10^{-10}$ & $1.9\times10^{-2}$ & $7.1\times10^{-2}$ & $1.9\times10^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\flag{The entire apparent advantage of EXP-016 was a reference-state artifact.} The two arms had not
+started from the same state. EXP-016 is retained in this archive as a recorded and subsequently
+corrected result; its conclusion is withdrawn by its own authors' later work, not by this report.
+
+\section{Phase 1 final: RQ1, RQ2 and RQ3}
+EXP-018 ran the full 375-run grid (5 arms $\times$ 5 interaction strengths $\times$ 3 depths $\times$
+5 seeds) on the $2\times3$ anisotropic Hubbard model at 12 qubits. Table~\ref{tab:L} gives the
+outcome.
+
+\input{tables/tableL}
+
+\noindent\textbf{RQ1 (does the FFFT help?) --- recorded as null/negative.} The untransformed arm has
+the lowest median error (0.0084). \texttt{FFFT-Sandwich} wins 4 of 75 cells; \texttt{FFFT-Before},
+\texttt{FFFT-After} and \texttt{QFT-Before} win \textbf{0 of 75}, with $\delta=+1.000$ --- the
+maximal possible effect size, in the adverse direction. This is not a marginal null: every single
+paired comparison in those three arms goes the same way.
+
+\textbf{RQ2 (does the 1D ``QFT-before helps'' effect survive in 2D?) --- negative.}
+\texttt{QFT-Before} sits at 0.978 median error against 0.0084 for no transform, a factor of 116.
+
+\textbf{RQ3 (does off-diagonal weight predict VQE gain?) --- unsupported.} Spearman
+$\rho=0.397$, $p=0.083$ over 20 cells. The committed file \path{phase1_rq3_spearman.csv} records
+\texttt{supported = False}. The pre-registered prediction was ``yes, monotonically''; the data did not
+support it and this was recorded rather than adjusted.
+
+\textbf{The reference structure reappears independently.} The \texttt{rel\_init} column shows
+\texttt{none} and \texttt{FFFT-Sandwich} sharing an identical $\theta=0$ reference
+($0$, $0.00945$, $0.03563$, $0.11889$, $0.30690$ across $U$), and \texttt{FFFT-Before} and
+\texttt{FFFT-After} sharing theirs (1.2411). The 2D campaign, written independently in a different
+codebase, reproduces the two-reference structure of Chapter~\ref{sec:refstructure} exactly.
+
+\section{Phase 2: spin models}
+\label{sec:phase2}
+EXP-019 extended the question to 2D spin models. \flag{Its data file was never committed.} The
+report PDF states the data lives at ``\path{results/phase2_spin.csv} (Google Drive, live)'', which is
+outside the repository. The numbers below were \textbf{recovered from the committed PDF} for this
+archive and \textbf{could not be independently recomputed}.
+
+Status as recorded on its own title page: 253 of 720 runs, L-BFGS-B only, uneven seed counts,
+explicitly marked \emph{preliminary --- do not quote as final}.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{TFIM $4\times4$, median relative error (L-BFGS-B)}}\\
+\textbf{$h/J$} & \texttt{none} & \texttt{QFT-Before} & \texttt{QFT-After} & \texttt{QFT-Sandwich} \\
+\midrule
+1 & \textbf{0.0158} & 0.0314 & 0.0390 & 0.0357 \\
+2 & \textbf{0.0911} & 0.0912 & 0.1201 & 0.1127 \\
+3.044 ($h_c$) & 0.0568 & \textbf{0.0443} & 0.0536 & 0.0550 \\
+4 & 0.0279 & \textbf{0.0208} & 0.0275 & 0.0274 \\
+5 & 0.0164 & \textbf{0.0119} & 0.0166 & 0.0164 \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Antiferromagnets, matched Néel reference}}\\
+\textbf{Model} & \texttt{none} & \texttt{QFT-Before} & \texttt{QFT-After} & \texttt{QFT-Sandwich} \\
+\midrule
+Heisenberg & \textbf{0.1897} & 0.2508 & 0.3468 & 0.3417 \\
+XXZ $\Delta{=}0.5$ & 0.2415 & \textbf{0.2009} & 0.2769 & 0.3335 \\
+XXZ $\Delta{=}1$ & \textbf{0.1897} & 0.2594 & 0.3039 & 0.2555 \\
+XXZ $\Delta{=}2$ & \textbf{0.1357} & 0.1887 & 0.2876 & 0.3213 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The report's own reading: where a QFT arm wins it began from a luckier start.
+\texttt{QFT-Before} starts at $\mathrm{rel\_init}=0.07/0.04/0.02$ at $h=3.044/4/5$ against
+$0.39/0.52/0.61$ for \texttt{none}; in the paramagnetic phase $\mathrm{QFT}\ket{0}$ is already close
+to the ground state. At $h=1$ the roles reverse. With matched references, \texttt{none} wins on all
+three models. The single exception, XXZ $\Delta=0.5$, sits inside the stated $\pm25\%$ noise band and
+flips under the $\ket{0}$ start.
+
+The report also flags its own artifact: TFIM $h=1$ \texttt{none} reads 0.0158 against 0.0314 across
+preparations \emph{despite identical} \texttt{rel\_init}, which it attributes to partial seed counts.
+
+\section{State preparation: the decisive experiment}
+\label{sec:stateprep}
+EXP-020 removed the transform entirely and varied \emph{only} the reference state: Hartree-Fock,
+Néel, product, or random, on the same $2\times3$ Hubbard model, same ansatz, same optimizer, same
+300-run design.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Reference} & \textbf{rel\_init} & \multicolumn{5}{c}{\textbf{median rel.\ error at $U=$}} \\
+ & (median) & 0 & 1 & 2 & 4 & 8 \\
+\midrule
+\texttt{hf} & 0.036 & $4\times10^{-15}$ & 0.0033 & 0.0143 & 0.0501 & 0.0838 \\
+\texttt{neel} & 0.759 & 0.3403 & 0.3209 & 0.2817 & 0.2039 & 0.1211 \\
+\texttt{product} & 1.241 & 0.4172 & 0.4209 & 0.4651 & 0.5405 & 0.6397 \\
+\texttt{random} & 1.004 & 0.9196 & 0.9191 & 0.9170 & 0.9181 & 0.9160 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Spearman $\rho(\mathrm{rel\_init},\mathrm{rel\_error}) = +0.764$, $p=1.1\times10^{-58}$,
+$n=300$.} Paired against Hartree-Fock over 75 matched cells: \texttt{neel} wins 5
+($\delta=+0.927$), \texttt{product} 0 and \texttt{random} 0 (both $\delta=+1.000$).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/R4_2D_reference_dominates.pdf}
+\caption[2D: the reference dominates]{Left: EXP-018 --- no transform arm beats the untransformed
+baseline at any interaction strength. Centre: EXP-020 --- changing only the reference, with no
+transform present, moves the median error across three decades. Right: the same data as a scatter,
+coloured by $U$; final error tracks the reference tightly.}
+\label{fig:R4}
+\end{figure}
+
+\noindent\textbf{A physics result inside the null.} The Néel reference improves monotonically as
+interaction strength rises, from 0.340 at $U=0$ to 0.121 at $U=8$, while Hartree-Fock degrades from
+$10^{-15}$ to 0.084. At $U=8$ and depth 2 the crossover completes and Néel \emph{overtakes}
+Hartree-Fock (Cliff's $\delta$ for HF vs Néel $=+0.60$, i.e.\ HF is worse). This is the expected
+weak-coupling-to-Mott transition in reference quality, and it is the project's clearest positive
+physical finding.
+
+\chapter{The recovered experiment}
+\label{sec:exp028}
+
+A deliberate second pass over all tracked files found \path{QFT_Helps_VQE_Example_2.ipynb}
+(225\,138 bytes, 4 cells, all carrying stored outputs), a self-contained Colab reimplementation that
+had not been catalogued in any project document. It does \emph{not} import \path{qft_vqe/}; it
+reimplements the Hamiltonians, ansätze, transforms and optimizers independently, then runs a
+900-job grid with \texttt{SEED=42}, \texttt{MAX\_ITER=400}, \texttt{REPS=2}, sizes 4--12.
+
+Its stored log is truncated at job 153 of 900. \textbf{54 complete runs and 25 exact ground energies
+were parsed out of it for this report} and are shipped as
+\path{data/EXP-028_recovered_runlog.csv} and \path{data/EXP-028_recovered_exact_energies.csv}.
+
+\section{An independent verification of the ground-state energies}
+The 25 recovered exact energies were compared against the \texttt{exact\_energy} column of the
+committed data. For the 21 (model, size) pairs present in both:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Matched pairs & 21 of 25 \\
+Maximum $|$difference$|$ & $4.8\times10^{-7}$ \\
+Agreement to $10^{-5}$ & all pairs \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The residual is the precision of the log's six-decimal printing, not a discrepancy. The four
+unmatched pairs are the $n=12$ entries for the four models absent from EXP-001 --- independent
+corroboration of the beyond-config truncation identified in Chapter~\ref{ch:trace}.
+
+Separately, the \texttt{exact\_energy} column is \textbf{perfectly self-consistent across all ten
+committed raw files}: for every (model, size) pair the spread across files is exactly zero.
+
+\section{What its 54 runs show}
+All 54 surviving runs are \texttt{TightBinding} at 8, 10 and 12 sites. Paired within job blocks:
+\texttt{QFT-Only-After} wins 7 of 13 (median $-1.18$~pp), \texttt{QFT-Sandwich} 7 of 13
+($-5.83$~pp), \texttt{QFT-Only-Before} 6 of 13 ($0.00$~pp). \flag{With one seed and 13 pairs no
+winner can be declared}, and the surviving subset covers one model only. The value of EXP-028 to this
+archive is the independent energy verification, not its VQE comparison.
+
+Cell 3 of the notebook performs a separate analysis on \textbf{9 hand-entered records} and prints
+means, medians and variances from them. Those summary statistics are not reliable at that sample
+size and are recorded here only for completeness.
+
+\part{Interpretation}
+
+\chapter{Physical checks}
+\label{ch:physics}
+
+This chapter examines whether the experiments could, in principle, have shown what they were designed
+to show. These are flags raised against the design; none of them is an instruction to alter the data.
+
+\section{Does the QFT diagonalise the tested Hamiltonians?}
+\label{sec:diagonalise}
+No, and two independent obstacles apply.
+
+\textbf{First, the encoding.} The $n$-qubit QFT is the discrete Fourier transform over
+$\mathbb{Z}_{2^n}$ acting on the \emph{amplitudes} of computational basis states. Under Jordan-Wigner,
+fermionic occupation numbers live in the basis \emph{labels}. The transform that diagonalises a
+hopping term is the fermionic mode transform
+$c^{\dagger}_r \mapsto \sum_k U_{kr} c^{\dagger}_k$, a Gaussian/matchgate circuit --- the FFFT ---
+not a ladder of Hadamards and controlled phases. EXP-014 measured this rather than asserting it: the
+QFT leaves 89--97\% of the Hamiltonian's Frobenius weight off-diagonal, and in the interacting sweep
+of EXP-018 it leaves exactly 100\%.
+
+\textbf{Second, the boundary conditions.} Even for the correct fermionic transform, plane waves
+diagonalise a hopping chain only when it is translation-invariant. \flag{Every 1D Hamiltonian in this
+project has open boundaries} (Section~\ref{sec:bc}), so the chain is not translation-invariant and the
+DFT is not its exact eigenbasis regardless of which Fourier transform is used. The eigenmodes of an
+open chain are standing waves (a discrete sine transform), not the running waves the DFT provides.
+
+\flag{The 1D campaign therefore never had a basis-diagonalisation mechanism available to it.} This
+does not make the campaign worthless --- a fixed entangling change of variables can still affect an
+optimizer's landscape, and that is a legitimate thing to measure --- but it does mean the original
+framing was mis-stated, and the 2D team recorded exactly this conclusion in their own README.
+
+\textbf{A consistency note.} The EXP-014 diagnostic itself uses \emph{periodic} boundaries, unlike
+every VQE Hamiltonian in the project. It is thus a best case for the Fourier transforms, and the QFT
+fails even there.
+
+\section{Is the transform redundant given the initial state?}
+Partly, and this is the sharpest structural point in the report.
+
+Since $\mathrm{QFT}\ket{0\cdots0}=\ket{+}^{\otimes n}=H^{\otimes n}\ket{0\cdots0}$, applying a QFT
+before the ansatz to the all-zero state is, at $\theta=0$, \textbf{exactly a layer of Hadamards} ---
+$O(n)$ single-qubit gates --- not an $O(n^2)$ controlled-phase network. The expensive part of the
+transform does no work on this input. For $\theta\ne0$ the full transform is not redundant, because
+it still conjugates the ansatz; but its \emph{reference-setting} role, which is the role the data
+shows to matter, is reproduced by a Hadamard layer.
+
+The same reasoning explains why AQFT2 and AQFT3 are indistinguishable from the full QFT at $\theta=0$:
+the dropped gates were acting trivially.
+
+For the FFFT the analogue is stronger still: the fermionic vacuum is invariant, so
+$\mathrm{FFFT}\ket{0\cdots0}=\ket{0\cdots0}$ and an FFFT placed before the ansatz is \emph{the
+identity}. This is why \texttt{FFFT-Sandwich} and \texttt{FFFT-after} are one circuit.
+
+\section{Do variants become physically equivalent for these initial states?}
+At $\theta=0$, yes, and the data confirms it to $10^{-15}$ (Chapter~\ref{sec:refstructure}). Eleven
+named methods collapse to two distinct starting points. Away from $\theta=0$ the circuits genuinely
+differ, so the variants are not globally equivalent --- but any comparison whose signal comes from
+the starting point is comparing two things, not eleven.
+
+\section{Qubit QFT versus fermionic Fourier transform}
+The project contains both, and only the 2D campaign kept them cleanly separated. The 1D methods are
+all qubit-QFT variants applied to spin Hamiltonians; two of the five 1D models
+(\texttt{TightBinding}, \texttt{XYModel}) are free-fermion models under Jordan-Wigner, so for those a
+fermionic transform would have been the physically motivated choice. \flag{\texttt{FFFT-Sandwich} was
+implemented for exactly this purpose and was never run in 1D.}
+
+\section{Parameter count and resource overhead}
+Two confounds are unquantifiable from the repository:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \flag{No result file records gate counts, circuit depth, or two-qubit gate counts.} A QFT
+wrapper adds $O(n^2)$ controlled-phase gates; on hardware this would dominate the comparison. Every
+accuracy statement in this project is therefore made at unequal circuit cost, with the transform arms
+paying more for --- at best --- parity.
+\item The three ansätze carry different parameter budgets (Chapter~\ref{ch:engine}). Pooled
+comparisons mix them.
+\end{itemize}
+
+\chapter{Methodological artifacts}
+\label{sec:artifacts}
+
+Distinct from the physics, the following features of the pipeline can produce or mask an apparent
+effect. Each is recorded, not corrected.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+\item \textbf{Unmatched optimizer budgets.} COBYLA is uncapped while SPSA and L-BFGS-B are capped at
+150 iterations. Any cross-optimizer comparison in EXP-001 compares different budgets.
+\item \textbf{Asymmetric energy reporting.} Best-of-trajectory (QUIVER) versus last-iterate (SPSA)
+versus \texttt{res.fun} (SciPy). This systematically favours QUIVER, most strongly under noise, which
+is precisely the regime of its headline result.
+\item \textbf{Fixed SPSA seed.} SPSA's perturbation sequence is identical across all ``seeds'', so its
+seed-to-seed variation reflects only the initial parameters, not the optimizer's own stochasticity.
+Its dispersion is consequently understated.
+\item \textbf{Run-key collisions.} 2\,402 convergence traces were overwritten
+(Section~\ref{sec:runkey}). Any analysis of convergence dynamics that assumes a trace belongs to a
+particular campaign is unsafe for the 1\,390 contested keys.
+\item \textbf{Superseded data left unmarked.} \path{results/aqft_quick_raw.csv} contains 90 rows from
+a known-defective implementation and carries no marker.
+\item \textbf{Reference confound, now understood.} EXP-016 is a worked example of a transform
+``advantage'' that was entirely a reference-state difference. The project found and corrected this
+itself, then designed EXP-019 and EXP-020 to control for it.
+\item \textbf{Zero recorded failures.} No row in any 1D file has \texttt{success=False}. The runner
+supports failure recording, so either no optimization ever failed, or failures were not persisted.
+\NE{} which.
+\end{enumerate}
+
+\chapter{What the evidence supports}
+
+Stated conservatively, and confined to the configurations actually tested:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+\item \textbf{No consistent accuracy improvement from any Fourier wrapper was observed.} In EXP-001,
+EXP-007, EXP-018 and (as recovered) EXP-019, no transform arm beat its matched baseline with a
+non-negligible effect size. In EXP-018 three of four arms lost every one of 75 paired comparisons.
+\item \textbf{Where a wrapper appeared to help, a reference-state difference was present.} EXP-016
+$\rightarrow$ EXP-017 is the clearest case: the advantage vanished when references were matched.
+EXP-019 reports the same pattern on TFIM near criticality.
+\item \textbf{At $\theta=0$ the exact QFT/AQFT family has only two distinct reference states}, verified
+to $10^{-15}$ in 1D and reproduced independently in 2D.
+\item \textbf{The reference state is the dominant controllable factor} in the 2D Hubbard setting:
+$\rho=+0.764$, $p=1.1\times10^{-58}$, three decades of median error, with no transform involved.
+\item \textbf{The reference-quality effect is optimizer- and model-dependent.} $\rho$ ranges from
+$+0.595$ (EXP-007, L-BFGS-B) to $-0.023$ (EXP-001, SPSA), and from $+0.491$ on
+\texttt{HeisenbergXXX} to $-0.124$ on \texttt{TightBinding}. It is not a universal law, and in
+EXP-001 the \texttt{Only-Before} arm has a \emph{worse} reference yet a marginally better outcome.
+\item \textbf{QUIVER is markedly more robust to shot noise} at $n=4$ (2.99\% vs 34.20\% vs 102.10\%),
+and \textbf{is worse without it} (wins 7 of 60 pairs). The result is about noise robustness, is bounded
+above by the reporting asymmetry, and has never been tested beyond 4 qubits.
+\item \textbf{Approximate (AQFT) truncation costs nothing measurable} --- because the full transform
+delivers nothing measurable.
+\item \textbf{A physically meaningful reference crossover exists}: the Néel reference overtakes
+Hartree-Fock at strong coupling ($U=8$, depth 2).
+\end{enumerate}
+
+\noindent\textbf{What the evidence does not support.} That the QFT diagonalises these Hamiltonians
+(it does not; measured). That the 1D ``Only-Before'' effect is a reference effect (in EXP-001 the
+reference is worse). That any transform confers an advantage in 2D (three arms lost 75--0). That
+off-diagonal weight predicts VQE gain (recorded unsupported, $p=0.083$). That QUIVER is a better
+optimizer in general (it is not, noiselessly).
+
+\part{Limitations}
+
+\chapter{Limitations of this evidence base}
+
+\section{Scale}
+The largest system is 12 qubits in 1D and 16 in 2D (EXP-019, whose data is absent). All simulations are
+exact statevector. \flag{Nothing here speaks to the regime where VQE is actually needed.} Both HPC
+configurations that would have extended the range (EXP-023 to 16 qubits, EXP-024 for shot noise) were
+written, given SLURM scripts, and never run.
+
+\section{Seeds and power}
+Most cells carry 5 seeds; the QUIVER studies carry 10; EXP-017 carries 3; EXP-028 carries 1. With 5
+seeds and a heavy-tailed error distribution, a paired design is essential and an unpaired cell
+comparison is close to uninformative. Several conclusions in the project's own earlier write-ups rest
+on unpaired medians over 5 seeds.
+
+\section{Breadth}
+One ansatz family dominates 1D (\texttt{EfficientSU2\_linear} appears in every campaign);
+\texttt{reps} is 2 almost everywhere, so ansatz depth is essentially unvaried in 1D. The 2D campaign
+uses one lattice ($2\times3$), one model family, one optimizer. No campaign varied \texttt{reps}
+systematically.
+
+\section{Coverage gaps}
+\texttt{FFFT-Sandwich} and \texttt{QFT-HRotated} are implemented and never exercised in 1D.
+\texttt{FracQFT} was tested at a single $\alpha=0.5$. The disorder negative control (EXP-026), which
+the 2D plan identified as the falsification test for the whole Fourier hypothesis, was never run.
+
+\section{Unverifiable results}
+EXP-019's data is on Google Drive, not in the repository; its numbers here are transcribed from a PDF
+and could not be recomputed. EXP-012's source CSV is likewise absent. EXP-028 survives only as a
+truncated log.
+
+\section{Environment}
+Python version, operating system and hardware are unrecorded. PennyLane 0.44.1 is recorded on every
+row, which is the single strongest reproducibility fact available. \flag{The repository does not
+contain enough information for a bit-exact reproduction}, though the EXP-006/EXP-007 comparison shows
+that 240 rows did reproduce bit-for-bit across four months, which is strong circumstantial evidence of
+a deterministic pipeline.
+
+\part{What Was Never Tested}
+
+\chapter{Open items}
+
+\begin{center}
+\begin{tabular}{@{}p{3cm}p{11.2cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} \\
+\midrule
+EXP-022 & \path{configs/quick_test.yaml}: 320 runs, never executed. Its \texttt{lightning} twin was
+run instead, so this is a benign duplicate. \\
+EXP-023 & \path{configs/scaling_hpc.yaml}: 2\,400 runs, sizes to 16 qubits. \textbf{The only
+configuration containing \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated}.} Never executed. \\
+EXP-024 & \path{configs/shotnoise_hpc.yaml}: 1\,080 runs. Would have scaled the project's strongest
+positive result beyond $n=4$. Never executed. \\
+EXP-025 & Kitaev honeycomb: the only 2D \emph{spin} model with an exact FFFT arm. Never run. \\
+EXP-026 & Disordered Hubbard: the pre-registered falsification test (RQ5, ``disorder should destroy
+the advantage''). \textbf{Never run.} \\
+EXP-027 & 2D scaling. Never run. \\
+\midrule
+Gate cost & Never measured anywhere. \\
+Ansatz depth & \texttt{reps} never varied systematically. \\
+Hardware & No run on real quantum hardware. \\
+Hadamard control & The obvious control --- replace the QFT with a Hadamard layer, which
+Section~\ref{sec:diagonalise} shows is its $\theta=0$ equivalent --- was never run. \\
+Open-boundary transform & A discrete \emph{sine} transform, the correct eigenbasis for an open chain,
+was never implemented or tested. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Total planned-but-never-executed 1D runs: \textbf{3\,800} (320 + 2\,400 + 1\,080).
+
+\input{tables/tableJ}
+
+\part{Completeness Audit}
+
+\chapter{Completeness audit}
+\label{ch:audit}
+
+\section{Counts}
+\begin{center}
+\begin{tabular}{@{}p{9.4cm}r@{}}
+\toprule
+\textbf{Quantity} & \textbf{Count} \\
+\midrule
+Experiments catalogued (\texttt{EXP-001}--\texttt{EXP-028}) & 28 \\
+\quad of which produced results & 22 \\
+\quad of which configured but never executed & 6 \\
+\quad of which superseded by a later rerun & 2 (EXP-006, EXP-016) \\
+Experimental families & 14 \\
+Fields recorded per experiment & 45 \\
+\midrule
+Tracked files in the repository & 4\,572 \\
+Files mapped to an experiment or to the project & 4\,572 \\
+Files left unattributed & \textbf{0} \\
+\midrule
+Result CSV files (1D + 2D) & 32 \\
+Analysis CSV files & 6 \\
+Convergence trace JSON files & 4\,249 \\
+Committed image files (218 total; 214 classified as figures, 4 inside \path{paper/}) & 218 \\
+Committed report PDFs & 4 \\
+Notebooks & 5 \\
+Configuration files (1D + 2D) & 19 \\
+\midrule
+1D result rows across all raw files & 6\,651 \\
+1D distinct run keys & 4\,249 \\
+1D convergence traces overwritten by key collision & 2\,402 \\
+2D runs (EXP-018 375 + EXP-020 300 + EXP-017 24 + EXP-015 2) & 701 \\
+Runs recovered from the uncatalogued notebook (EXP-028) & 54 \\
+Runs reported but not committed (EXP-019) & 253 \\
+\midrule
+Distinct experimental conditions, EXP-001 & 754 \\
+Total recorded wall-clock across 1D rows (hours) & 320.84 \\
+Runs recorded as failed (\texttt{success=False}) & \textbf{0} \\
+Planned runs never executed (1D configurations) & 3\,800 \\
+\midrule
+Commits in history & 87 \\
+Experiments with an execution date recorded & \textbf{2 of 28} (EXP-012, EXP-019) \\
+Experiments dated only by commit date & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Checklist}
+\begin{center}\small
+\begin{tabular}{@{}p{10.4cm}p{4.4cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Status} \\
+\midrule
+Every directory audited & yes \\
+Every engine module read and its definitions verified against its names & yes \\
+Every configuration file parsed and reconciled against its result file & yes (Table~\ref{tab:N}) \\
+Every result CSV profiled (schema, rows, conditions, statistics) & yes (Table~\ref{tab:H}) \\
+Every convergence JSON filename parsed and indexed & yes (4\,249, 0 unparsed) \\
+Every committed figure catalogued & yes (Table~\ref{tab:I}) \\
+Full commit history extracted with dates and authors & yes (Table~\ref{tab:K}) \\
+Every artifact traced to an experiment, config, code and commit & yes, 0 unattributed \\
+Duplicate and rerun relationships identified and explained & yes \\
+Failed and negative results retained & yes; the principal findings are negative \\
+Superseded data retained rather than deleted & yes (EXP-006, EXP-016) \\
+Second pass for forgotten experiments & yes; found EXP-028 \\
+Statistics use median, IQR, bootstrap CI, Cliff's $\delta$ and paired designs & yes \\
+No winner declared from a single seed & yes \\
+Missing information left visibly missing & yes \\
+Dates not invented & yes; 26 of 28 labelled as commit-dated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Remaining uncertainty}
+The following could not be resolved from repository evidence and remain open:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Execution dates for 26 of 28 experiments.} Only commit dates exist.
+\item \textbf{The provenance of the $n=12$ data in EXP-001.} It is not produced by any committed
+configuration. Whether it came from a command-line override or an uncommitted configuration
+\NE{}.
+\item \textbf{Whether any optimization ever failed.} No failure is recorded and the mechanism to
+record one exists. Both readings remain open.
+\item \textbf{EXP-019's underlying data}, held on Google Drive. Its numbers are transcribed from a
+PDF and unverified.
+\item \textbf{EXP-012's source CSV} (\path{qft_vqe_results.csv}), never committed.
+\item \textbf{The remaining 846 jobs of EXP-028}, lost to Colab output truncation.
+\item \textbf{Authorship of EXP-028.} The notebook records none.
+\item \textbf{How much of the QUIVER shot-noise advantage is attributable to best-of-trajectory
+reporting.} The data needed to separate the two was not retained.
+\item \textbf{Which campaign each of the 1\,390 contested convergence traces belongs to.}
+\item \textbf{Python version, OS and hardware} for every run.
+\end{enumerate}
+
+\appendix
+\part{Appendices}
+
+\chapter{Deliverables shipped with this report}
+\sloppy
+\begin{center}
+\begin{tabular}{@{}p{6.6cm}p{8.2cm}@{}}
+\toprule
+\textbf{File} & \textbf{Contents} \\
+\midrule
+\path{QFT_VQE_complete_experimental_report.pdf} & this document \\
+\path{README_REPORT.md} & orientation and regeneration instructions \\
+\path{experiment_inventory.csv} / \path{.json} & 28 experiments $\times$ 45 fields \\
+\path{result_traceability.csv} & 4\,572 artifacts with SHA-256 prefixes and commits \\
+\path{tex/main.tex}, \path{tex/tables/*.tex} & complete LaTeX source \\
+\path{figures/R1--R7} & report figures, \texttt{.pdf} and \texttt{.png} \\
+\path{scripts/profile_csv.py} & schema and statistics for every result CSV \\
+\path{scripts/reconcile.py} & grid completeness, duplicates, convergence census \\
+\path{scripts/reconcile2.py} & run-key union and start-error reconciliation \\
+\path{scripts/structural_checks.py} & $\theta=0$ reference identities, Spearman tests \\
+\path{scripts/stats_1d.py} / \path{stats_2d.py} & bootstrap CIs, Cliff's $\delta$, paired tests \\
+\path{scripts/init_check.py} & initialisation-scale paired analysis \\
+\path{scripts/crossval.py} & exact-energy cross-validation \\
+\path{scripts/recover_example2.py} & recovery of EXP-028 from notebook outputs \\
+\path{scripts/pdftext.py} & recovery of EXP-019 from its report PDF \\
+\path{scripts/build_inventory.py} & inventory builder \\
+\path{scripts/build_traceability.py} & traceability builder \\
+\path{scripts/make_tables.py} & all LaTeX tables \\
+\path{scripts/make_report_figures.py} & all report figures \\
+\path{data/*.json}, \path{data/*.csv}, \path{data/provenance.tsv} & intermediate extractions \\
+\path{data/EXP-028_recovered_*.csv} & data recovered for the first time by this audit \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\chapter{Complete commit history}
+\label{app:commits}
+All 87 commits, oldest first.
+
+\input{tables/tableK}
+
+\chapter{Reproducing this report}
+From a clone of the repository at the audited commit, with Python 3.9+, \texttt{pandas},
+\texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}, \texttt{pyyaml} and a LaTeX engine:
+
+{\footnotesize\begin{verbatim}
+cd Complete_Experimental_Report_2026-09-21
+python3 scripts/profile_csv.py          # schema + statistics for every CSV
+python3 scripts/reconcile.py            # completeness + duplicates
+python3 scripts/reconcile2.py           # run-key union
+python3 scripts/structural_checks.py    # theta=0 identities
+python3 scripts/stats_1d.py             # 1D bootstrap + delta
+python3 scripts/stats_2d.py             # 2D paired analysis
+python3 scripts/crossval.py             # exact-energy cross-validation
+python3 scripts/recover_example2.py     # recover EXP-028
+python3 scripts/build_inventory.py      # inventory csv/json
+python3 scripts/build_traceability.py   # result_traceability.csv
+python3 scripts/make_tables.py          # tex/tables/*.tex
+python3 scripts/make_report_figures.py  # figures/R1-R7
+tectonic tex/main.tex                   # or pdflatex x2
+\end{verbatim}}
+
+\noindent Scripts resolve paths relative to the repository root and must be run with the repository
+checked out around this directory.
+
+\chapter{References}
+\sloppy
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+\item Repository audited: \emph{QFT-VQE}, \url{https://github.com/pandey-tushar/QFT-VQE}, branch
+\texttt{master}, commit \texttt{f9fdcc093139a7d36fe68efadf8eb32beed8f78f}, accessed 2026-09-21.
+\item QUIVER optimizer: arXiv:2606.09734, as cited by \path{qft_vqe/optimizers.py}.
+\item D. Coppersmith, \emph{An approximate Fourier transform useful in quantum factoring} --- the
+truncation underlying the AQFT variants.
+\item Literature baselines cited by \path{Oussama Benchmarking/comparison_baselines.py}:
+arXiv:2510.02428 (TFIM), arXiv:2410.21143 (XY), arXiv:2509.13034 (slice-wise VQE),
+arXiv:2511.16721 (quasiparticle VQE), arXiv:2510.08864 (tight-binding),
+arXiv:2408.00836 (Fermi-Hubbard), arXiv:2406.09316 (Bose-Hubbard), arXiv:2408.15179 (SSH),
+arXiv:2504.07499 (Kitaev chain). Six of the nine tolerances used against these are ``proxy''
+values chosen by the project, not figures quoted by those authors.
+\item In-repository documents treated as primary sources: \path{HYPOTHESIS.md},
+\path{FINDINGS.md}, \path{2D Experiments/README.md}, \path{2D Experiments/PLAN.md},
+\path{2D Experiments/RESULTS.md}, \path{2D Experiments/STATEPREP_SPEC.md},
+\path{2D Experiments/2D_phase2_spin_report_PRELIMINARY.pdf}, \path{paper/main.tex}.
+\end{enumerate}
+
+\vfill
+\noindent\rule{\textwidth}{0.4pt}\\[4pt]
+{\small This report was produced by automated forensic audit of the repository on 2026-09-21. Every
+statistic was recomputed from committed data by the scripts listed in Appendix~A. Where the
+repository and a prior write-up disagreed, the repository was taken as authoritative and the
+disagreement recorded.}
+
+\end{document}

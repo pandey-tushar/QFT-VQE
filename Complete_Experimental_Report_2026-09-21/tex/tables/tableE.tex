@@ -1,0 +1,28 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table E --- paired comparisons against the baseline]{\textbf{Table E --- paired comparisons against \texttt{Standard}.} Each row pairs the method against the baseline within the same (model, size, ansatz, optimizer, seed). A negative median difference favours the transform. CIs are 95\% bootstrap intervals on the paired median difference.}\label{tab:E}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+\textbf{Exp} & \textbf{Method} & \textbf{Pairs} & \textbf{Wins} & \textbf{Median $\Delta$ (pp)} & \textbf{95\% CI} & \textbf{$\delta$} & \textbf{Effect} \\
+\midrule
+EXP-001 & \texttt{QFT-Only-After} & 939 & 362 (39\%) & +1.1987 & [+0.765, +1.999] & +0.081 & negligible \\
+EXP-001 & \texttt{QFT-Only-Before} & 945 & 501 (53\%) & -0.0000 & [-0.096, +0.000] & -0.020 & negligible \\
+EXP-001 & \texttt{QFT-Sandwich} & 940 & 381 (41\%) & +1.1027 & [+0.730, +1.700] & +0.067 & negligible \\
+EXP-007 & \texttt{AQFT2-Only-After} & 30 & 16 (53\%) & -0.1645 & [-0.731, +0.202] & -0.011 & negligible \\
+EXP-007 & \texttt{AQFT2-Only-Before} & 30 & 17 (57\%) & -0.0000 & [-1.159, +0.005] & -0.064 & negligible \\
+EXP-007 & \texttt{AQFT2-Sandwich} & 30 & 17 (57\%) & -0.3708 & [-0.674, +0.284] & -0.009 & negligible \\
+EXP-007 & \texttt{AQFT3-Sandwich} & 30 & 13 (43\%) & +0.1772 & [-0.132, +0.610] & +0.100 & negligible \\
+EXP-007 & \texttt{FracQFT-Only-After-a05} & 30 & 15 (50\%) & -0.0067 & [-0.245, +0.832] & +0.078 & negligible \\
+EXP-007 & \texttt{FracQFT-Only-Before-a05} & 30 & 11 (37\%) & +0.0001 & [-0.000, +0.041] & +0.029 & negligible \\
+EXP-007 & \texttt{FracQFT-Sandwich-a05} & 30 & 10 (33\%) & +0.4440 & [-0.002, +1.384] & +0.144 & negligible \\
+EXP-007 & \texttt{QFT-Only-After} & 30 & 14 (47\%) & +0.0470 & [-0.763, +0.218] & -0.002 & negligible \\
+EXP-007 & \texttt{QFT-Only-Before} & 30 & 17 (57\%) & -0.0000 & [-1.159, +0.005] & -0.062 & negligible \\
+EXP-007 & \texttt{QFT-Sandwich} & 30 & 14 (47\%) & +0.1468 & [-0.515, +0.633] & -0.009 & negligible \\
+EXP-002 & \texttt{QFT-Only-After} & 180 & 55 (31\%) & +0.7685 & [+0.451, +1.153] & +0.173 & small \\
+EXP-002 & \texttt{QFT-Only-Before} & 180 & 100 (56\%) & -0.0000 & [-0.000, +0.000] & -0.011 & negligible \\
+EXP-002 & \texttt{QFT-Sandwich} & 180 & 57 (32\%) & +0.8754 & [+0.537, +1.439] & +0.178 & small \\
+EXP-003 & \texttt{QFT-Only-After} & 200 & 58 (29\%) & +2.2545 & [+0.800, +4.226] & +0.254 & small \\
+EXP-003 & \texttt{QFT-Only-Before} & 200 & 107 (54\%) & -0.0000 & [-0.027, +0.000] & -0.038 & negligible \\
+EXP-003 & \texttt{QFT-Sandwich} & 200 & 60 (30\%) & +1.5181 & [+0.764, +3.428] & +0.246 & small \\
+\bottomrule
+\end{tabular}
+\end{table}

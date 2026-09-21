@@ -1,0 +1,20 @@
+\begin{table}[htbp]\centering\small
+\caption[Table J --- gaps, truncations and failures]{\textbf{Table J --- gaps, truncations and failures.}}\label{tab:J}
+\begin{tabular}{@{}p{2.2cm}p{4.4cm}p{3.6cm}p{4.6cm}@{}}
+\toprule
+\textbf{Experiment} & \textbf{Gap} & \textbf{Established cause} & \textbf{Consequence} \\
+\midrule
+EXP-001 & 146 of 900 conditions absent, all at $n{=}12$ & Run aborted during the $n{=}12$ block & Grid incomplete; no $n{=}12$ result for 4 of 5 models \\
+EXP-001 & 1 condition has 4 seeds instead of 5 & Mid-condition termination & 3769 raw runs instead of 3770 \\
+EXP-009 & 130 of 360 planned runs & Commit message states \emph{partial} & Reduced power \\
+EXP-019 & 253 of 720 runs; CSV not committed & Report states data is on Google Drive & Numbers unverifiable from the repository \\
+EXP-028 & Log truncated at job 153 of 900 & Colab stored-output limit & Only 54 runs recoverable \\
+EXP-022 & 0 runs & Config never used & \texttt{lightning} twin was run instead \\
+EXP-023 & 0 runs & HPC job never executed & \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated} have no 1D data at all \\
+EXP-024 & 0 runs & HPC job never executed & Shot-noise result confined to $n{=}4$ \\
+EXP-025/026/027 & 0 runs & 2D campaign stopped after Phase 2 & RQ5 negative control never run \\
+EXP-012 & Source \path{qft_vqe_results.csv} absent & Generated in Colab, not committed & Baseline table unverifiable \\
+All 1D & 0 runs recorded with \texttt{success=False} & -- & No optimizer failure was ever logged \\
+\bottomrule
+\end{tabular}
+\end{table}

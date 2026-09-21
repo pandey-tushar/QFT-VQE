@@ -1,0 +1,18 @@
+\begin{table}[htbp]\centering\small
+\caption[Table L --- 2D arms]{\textbf{Table L --- 2D arms.} EXP-018 compares transform arms against no transform; EXP-020 compares reference states with no transform anywhere. \texttt{rel\_init} is the $\theta=0$ reference error. ``Wins'' counts matched $(U,\text{depth},\text{seed})$ cells; $\delta$ is Cliff's $\delta$ against that block's baseline, positive meaning worse.}\label{tab:L}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Exp} & \textbf{Arm} & \textbf{$n$} & \textbf{Median} & \textbf{95\% CI} & \textbf{rel\_init} & \textbf{Wins} & \textbf{$\delta$} \\
+\midrule
+EXP-018 & \texttt{none} & 75 & 0.0084 & [0.0036, 0.0162] & 0.0356 & -- & -- \\
+EXP-018 & \texttt{FFFT-Sandwich} & 75 & 0.0307 & [0.0091, 0.0543] & 0.0356 & 4/75 & +0.269 \\
+EXP-018 & \texttt{FFFT-Before} & 75 & 0.4805 & [0.4527, 0.5087] & 1.2411 & 0/75 & +1.000 \\
+EXP-018 & \texttt{QFT-Before} & 75 & 0.9780 & [0.9739, 0.9802] & 1.0006 & 0/75 & +1.000 \\
+EXP-018 & \texttt{FFFT-After} & 75 & 1.0000 & [0.9788, 1.0000] & 1.2411 & 0/75 & +1.000 \\
+EXP-020 & \texttt{hf} & 75 & 0.0084 & [0.0036, 0.0162] & 0.0356 & -- & -- \\
+EXP-020 & \texttt{neel} & 75 & 0.2744 & [0.2404, 0.2961] & 0.7589 & 5/75 & +0.927 \\
+EXP-020 & \texttt{product} & 75 & 0.4805 & [0.4527, 0.5086] & 1.2411 & 0/75 & +1.000 \\
+EXP-020 & \texttt{random} & 75 & 0.9178 & [0.9131, 0.9247] & 1.0043 & 0/75 & +1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

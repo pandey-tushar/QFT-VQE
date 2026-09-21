@@ -1,0 +1,13 @@
+\begin{table}[htbp]\centering\small
+\caption[Table F --- statistics by optimizer]{\textbf{Table F --- pooled statistics by optimizer} across all ten committed 1D raw files (6\,651 rows, duplicates included). ``Steps'' is min/median/max recorded function evaluations.}\label{tab:F}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Optimizer} & \textbf{$n$} & \textbf{Median} & \textbf{95\% CI} & \textbf{Mean} & \textbf{Max} & \textbf{Steps} & \textbf{Median time (s)} \\
+\midrule
+\texttt{COBYLA} & 2230 & 13.082 & [12.370, 14.238] & 15.318 & 71.55 & 65/210/338 & 11.9 \\
+\texttt{L\_BFGS\_B} & 3031 & 4.356 & [3.957, 4.607] & 6.969 & 133.07 & 1/115/401 & 89.8 \\
+\texttt{QUIVER} & 130 & 4.168 & [3.489, 4.887] & 4.286 & 17.37 & 150/150/150 & 153.2 \\
+\texttt{SPSA} & 1260 & 51.537 & [48.453, 53.825] & 48.467 & 102.63 & 151/151/401 & 11.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

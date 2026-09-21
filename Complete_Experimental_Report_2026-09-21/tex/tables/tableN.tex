@@ -1,0 +1,24 @@
+\begin{landscape}
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table N --- configuration reconciliation]{\textbf{Table N --- configuration reconciliation.} ``Grid'' is models$\times$sizes$\times$ans\"atze$\times$optimizers$\times$methods$\times$seeds as declared by the file. ``Beyond'' counts conditions present in the data but absent from the declared grid.}\label{tab:N}
+\begin{tabular}{@{}p{4.5cm}p{1.6cm}p{4.2cm}rrrrrrrl@{}}
+\toprule
+\textbf{Config} & \textbf{Exp} & \textbf{Grid} & \textbf{Planned} & \textbf{Actual} & \textbf{Missing} & \textbf{Beyond} & \textbf{max\_iter} & \textbf{init} & \textbf{shots} & \textbf{Device} \\
+\midrule
+\path{aqft_quick.yaml} & EXP-006 & 3$\times$2$\times$1$\times$1$\times$11$\times$5 & 330 & 330 & 0 & 0 & 150 & $\pi$ & -- & default.qubit \\
+\path{aqft_quick_v2.yaml} & EXP-007 & 3$\times$2$\times$1$\times$1$\times$11$\times$5 & 330 & 330 & 0 & 0 & 150 & $\pi$ & -- & default.qubit \\
+\path{full_benchmark.yaml} & EXP-001 & 5$\times$4$\times$3$\times$3$\times$4$\times$5 & 3600 & 3769 & 0 & 34 & 400 & $\pi$ & -- & default.qubit \\
+\path{init_small.yaml} & EXP-010 & 3$\times$2$\times$1$\times$1$\times$3$\times$5 & 90 & 90 & 0 & 0 & 150 & 0.1 & -- & default.qubit \\
+\path{medium_benchmark.yaml} & EXP-002 & 3$\times$3$\times$2$\times$2$\times$4$\times$5 & 720 & 720 & 0 & 0 & 200 & $\pi$ & -- & default.qubit \\
+\path{quick_test.yaml} & EXP-022 & 2$\times$2$\times$2$\times$2$\times$4$\times$5 & 320 & 0 & 64 & 0 & 80 & $\pi$ & -- & default.qubit \\
+\path{quick_test_lightning.yaml} & EXP-003 & 5$\times$2$\times$2$\times$2$\times$4$\times$5 & 800 & 800 & 0 & 0 & 200 & $\pi$ & -- & lightning.qubit \\
+\path{quiver_shotnoise.yaml} & EXP-008 & 3$\times$1$\times$1$\times$3$\times$2$\times$10 & 180 & 180 & 0 & 0 & 150 & $\pi$ & 1024 & default.qubit \\
+\path{quiver_validation.yaml} & EXP-009 & 3$\times$2$\times$1$\times$2$\times$3$\times$10 & 360 & 130 & 23 & 0 & 150 & $\pi$ & -- & default.qubit \\
+\path{scaling_hpc.yaml} & EXP-023 & 5$\times$4$\times$2$\times$1$\times$6$\times$10 & 2400 & 0 & 240 & 0 & 150 & $\pi$ & -- & lightning.qubit \\
+\path{shotnoise_hpc.yaml} & EXP-024 & 3$\times$3$\times$1$\times$3$\times$4$\times$10 & 1080 & 0 & 108 & 0 & 150 & $\pi$ & 1024 & default.qubit \\
+\path{smoke_lightning.yaml} & EXP-005 & 1$\times$1$\times$1$\times$1$\times$1$\times$2 & 2 & 2 & 0 & 0 & 50 & $\pi$ & -- & lightning.qubit \\
+\path{standard_only.yaml} & EXP-004 & 5$\times$2$\times$3$\times$2$\times$1$\times$5 & 300 & 300 & 0 & 0 & 200 & $\pi$ & -- & default.qubit \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{landscape}

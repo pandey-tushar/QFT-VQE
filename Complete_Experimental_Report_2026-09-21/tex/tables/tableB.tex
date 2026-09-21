@@ -1,0 +1,22 @@
+\begin{table}[htbp]\centering\small
+\caption[Table B --- transform methods as implemented]{\textbf{Table B --- transform methods as implemented.} The right-hand column records what the code does, which in three cases differs from what the name suggests.}\label{tab:B}
+\begin{tabular}{@{}p{4.0cm}p{2.1cm}p{3.9cm}p{1.9cm}p{4.0cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Composition} & \textbf{Circuit} & \textbf{Exactness} & \textbf{Note} \\
+\midrule
+\texttt{Standard} & none & Ansatz only & -- & Baseline \\
+\texttt{QFT-Sandwich} & sandwich & QFT $\to$ Ansatz $\to$ QFT$^\dagger$ & exact & $\theta{=}0$ ref identical to Standard \\
+\texttt{QFT-Only-Before} & before & QFT $\to$ Ansatz & exact & $\theta{=}0$ ref $=\ket{+}^{\otimes n}$ \\
+\texttt{QFT-Only-After} & after & Ansatz $\to$ QFT$^\dagger$ & exact & $\theta{=}0$ ref $=\ket{+}^{\otimes n}$ \\
+\texttt{AQFT2-Sandwich} & sandwich & Truncated QFT, $k_{\max}{=}2$ & approx. & ref identical to Standard \\
+\texttt{AQFT3-Sandwich} & sandwich & Truncated QFT, $k_{\max}{=}3$ & approx. & ref identical to Standard \\
+\texttt{AQFT2-Only-Before} & before & Truncated QFT, $k_{\max}{=}2$ & approx. & ref $=\ket{+}^{\otimes n}$ \\
+\texttt{AQFT2-Only-After} & after & Truncated QFT, $k_{\max}{=}2$ & approx. & ref $=\ket{+}^{\otimes n}$ \\
+\texttt{FracQFT-Sandwich-a05} & sandwich & Heuristic interp., $\alpha{=}0.5$ & heuristic & NOT $\mathrm{QFT}^{\alpha}$; inverse bug pre-018d224e \\
+\texttt{FracQFT-Only-Before-a05} & before & Heuristic interp., $\alpha{=}0.5$ & heuristic & forward path only; bug-unaffected \\
+\texttt{FracQFT-Only-After-a05} & after & Heuristic interp., $\alpha{=}0.5$ & heuristic & used the buggy inverse \\
+\texttt{FFFT-Sandwich} & sandwich & Givens/BasisRotation of the DFT & exact (fermionic) & \textbf{No 1D result file} \\
+\texttt{QFT-HRotated} & after & Ansatz $\to$ QFT, measure in $H$ & exact & \textbf{No 1D result file} \\
+\bottomrule
+\end{tabular}
+\end{table}

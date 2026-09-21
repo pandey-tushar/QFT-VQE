@@ -1,0 +1,2108 @@
+{
+ "results/aqft_quick.csv": {
+  "rows": 66,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "AQFT2-Only-After",
+   "AQFT2-Only-Before",
+   "AQFT2-Sandwich",
+   "AQFT3-Sandwich",
+   "FracQFT-Only-After-a05",
+   "FracQFT-Only-Before-a05",
+   "FracQFT-Sandwich-a05",
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 330,
+  "stat_mean_rel_error": {
+   "n": 66,
+   "min": 0.0037004744121157,
+   "med": 2.3702034989217005,
+   "mean": 2.941097168206779,
+   "max": 8.035179707011995,
+   "std": 2.4677001713609665
+  },
+  "stat_std_rel_error": {
+   "n": 66,
+   "min": 1.6873752505898562e-05,
+   "med": 0.6395238156099639,
+   "mean": 0.9850876722339835,
+   "max": 10.389682938352694,
+   "std": 1.456330721335823
+  },
+  "stat_min_rel_error": {
+   "n": 66,
+   "min": 2.123430583191202e-06,
+   "med": 1.4633244647214958,
+   "mean": 2.002232574716056,
+   "max": 6.945036546370265,
+   "std": 1.947930180830914
+  },
+  "stat_max_rel_error": {
+   "n": 66,
+   "min": 0.0088102040155621,
+   "med": 3.54954871832383,
+   "mean": 4.375236998761478,
+   "max": 26.38177185786103,
+   "std": 4.325983734932761
+  }
+ },
+ "results/aqft_quick_raw.csv": {
+  "rows": 330,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "AQFT2-Only-After",
+   "AQFT2-Only-Before",
+   "AQFT2-Sandwich",
+   "AQFT3-Sandwich",
+   "FracQFT-Only-After-a05",
+   "FracQFT-Only-Before-a05",
+   "FracQFT-Sandwich-a05",
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "success_true": 330,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 330,
+   "min": 2.123430583191202e-06,
+   "med": 2.254717735277077,
+   "mean": 2.941097168206779,
+   "max": 26.38177185786103,
+   "std": 2.910373766663751
+  }
+ },
+ "results/aqft_quick_v2.csv": {
+  "rows": 66,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "AQFT2-Only-After",
+   "AQFT2-Only-Before",
+   "AQFT2-Sandwich",
+   "AQFT3-Sandwich",
+   "FracQFT-Only-After-a05",
+   "FracQFT-Only-Before-a05",
+   "FracQFT-Sandwich-a05",
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 330,
+  "stat_mean_rel_error": {
+   "n": 66,
+   "min": 0.0037004744121157,
+   "med": 2.5427633289777276,
+   "mean": 2.9491040330996574,
+   "max": 8.035179707011995,
+   "std": 2.464919670818029
+  },
+  "stat_std_rel_error": {
+   "n": 66,
+   "min": 1.601731244474622e-05,
+   "med": 0.6603543533079149,
+   "mean": 1.020538602003842,
+   "max": 10.389682938352694,
+   "std": 1.4528502562725722
+  },
+  "stat_min_rel_error": {
+   "n": 66,
+   "min": 2.123430583191202e-06,
+   "med": 1.3959976639662646,
+   "mean": 1.9670272690843147,
+   "max": 6.945036546370265,
+   "std": 1.9502007296729504
+  },
+  "stat_max_rel_error": {
+   "n": 66,
+   "min": 0.0088102040155621,
+   "med": 3.5495645499998334,
+   "mean": 4.414401568000466,
+   "max": 26.38177185786103,
+   "std": 4.311439094275724
+  }
+ },
+ "results/aqft_quick_v2_raw.csv": {
+  "rows": 330,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "AQFT2-Only-After",
+   "AQFT2-Only-Before",
+   "AQFT2-Sandwich",
+   "AQFT3-Sandwich",
+   "FracQFT-Only-After-a05",
+   "FracQFT-Only-Before-a05",
+   "FracQFT-Sandwich-a05",
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "success_true": 330,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 330,
+   "min": 2.123430583191202e-06,
+   "med": 2.3576530049259343,
+   "mean": 2.949104033099657,
+   "max": 26.38177185786103,
+   "std": 2.9164669111412365
+  }
+ },
+ "results/full_benchmark.csv": {
+  "rows": 754,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B",
+   "SPSA"
+  ],
+  "ansatz": [
+   "EfficientSU2_circular",
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "10",
+   "12",
+   "4",
+   "6",
+   "8"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "400"
+  ],
+  "n_seeds_vals": [
+   4,
+   5
+  ],
+  "total_raw_runs_implied": 3769,
+  "stat_mean_rel_error": {
+   "n": 754,
+   "min": 2.2039229424592517e-12,
+   "med": 13.5118533294246,
+   "mean": 23.36033582657253,
+   "max": 92.66342381369957,
+   "std": 24.07373418998202
+  },
+  "stat_std_rel_error": {
+   "n": 754,
+   "min": 2.2029063047716847e-13,
+   "med": 3.3134637760888372,
+   "mean": 4.148153695165463,
+   "max": 24.752418302775588,
+   "std": 3.699347782396051
+  },
+  "stat_min_rel_error": {
+   "n": 754,
+   "min": 4.946460469359917e-13,
+   "med": 9.177704145378842,
+   "mean": 18.99889345160563,
+   "max": 89.28361580871638,
+   "std": 22.456395307056017
+  },
+  "stat_max_rel_error": {
+   "n": 754,
+   "min": 3.6548846801381606e-12,
+   "med": 20.278589811845503,
+   "mean": 28.99799076514084,
+   "max": 102.6252301913546,
+   "std": 26.126048550642302
+  }
+ },
+ "results/full_benchmark_raw.csv": {
+  "rows": 3769,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B",
+   "SPSA"
+  ],
+  "ansatz": [
+   "EfficientSU2_circular",
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "10",
+   "12",
+   "4",
+   "6",
+   "8"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "400"
+  ],
+  "success_true": 3769,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 3769,
+   "min": 4.946460469359917e-13,
+   "med": 13.50427890871724,
+   "mean": 23.36581545425126,
+   "max": 102.6252301913546,
+   "std": 24.569951084024336
+  }
+ },
+ "results/init_small.csv": {
+  "rows": 18,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 90,
+  "stat_mean_rel_error": {
+   "n": 18,
+   "min": 0.0001876908484742,
+   "med": 2.9412573713961923,
+   "mean": 3.140447994388559,
+   "max": 8.381343257622408,
+   "std": 2.655089381924987
+  },
+  "stat_std_rel_error": {
+   "n": 18,
+   "min": 5.245803666480795e-06,
+   "med": 0.0016683269525670501,
+   "mean": 0.4327697649535264,
+   "max": 1.676011174050241,
+   "std": 0.5812271653604082
+  },
+  "stat_min_rel_error": {
+   "n": 18,
+   "min": 0.0001044223382915,
+   "med": 2.385784417278801,
+   "mean": 2.6974414905137873,
+   "max": 8.381226832378848,
+   "std": 2.4875262404827883
+  },
+  "stat_max_rel_error": {
+   "n": 18,
+   "min": 0.0002404544402101,
+   "med": 4.048870448837485,
+   "mean": 3.665178451456021,
+   "max": 8.381387369173252,
+   "std": 2.937510074012208
+  }
+ },
+ "results/init_small_raw.csv": {
+  "rows": 90,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "success_true": 90,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 90,
+   "min": 0.0001044223382915,
+   "med": 3.4207668299026506,
+   "mean": 3.140447994388559,
+   "max": 8.381387369173252,
+   "std": 2.6725076084210486
+  }
+ },
+ "results/medium_benchmark.csv": {
+  "rows": 144,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6",
+   "8"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 720,
+  "stat_mean_rel_error": {
+   "n": 144,
+   "min": 0.0001193198179078,
+   "med": 6.398907211760769,
+   "mean": 10.149478984875968,
+   "max": 41.069362065087375,
+   "std": 9.898095712144096
+  },
+  "stat_std_rel_error": {
+   "n": 144,
+   "min": 2.2029063047716847e-13,
+   "med": 1.3149401559189564,
+   "mean": 3.2345654024088564,
+   "max": 19.514043490390097,
+   "std": 3.9882672978790095
+  },
+  "stat_min_rel_error": {
+   "n": 144,
+   "min": 8.341314754910836e-13,
+   "med": 4.64618101465598,
+   "mean": 6.991814340862373,
+   "max": 31.714385871794303,
+   "std": 7.485843411104734
+  },
+  "stat_max_rel_error": {
+   "n": 144,
+   "min": 0.0001233332966858,
+   "med": 8.787770324908433,
+   "mean": 14.62890771086761,
+   "max": 54.37204843308031,
+   "std": 14.079262846274814
+  }
+ },
+ "results/medium_benchmark_raw.csv": {
+  "rows": 720,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6",
+   "8"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "success_true": 720,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 720,
+   "min": 8.341314754910836e-13,
+   "med": 5.915067900290688,
+   "mean": 10.149478984875966,
+   "max": 54.37204843308031,
+   "std": 10.88407326608301
+  }
+ },
+ "results/quick_test_lightning.csv": {
+  "rows": 160,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 800,
+  "stat_mean_rel_error": {
+   "n": 160,
+   "min": 0.0001229141065954,
+   "med": 6.417302908611,
+   "mean": 9.301800590065577,
+   "max": 29.222285199866416,
+   "std": 7.794336642945096
+  },
+  "stat_std_rel_error": {
+   "n": 160,
+   "min": 3.1521450863849417e-13,
+   "med": 1.3091948597778036,
+   "mean": 2.655894646502555,
+   "max": 19.51404349039029,
+   "std": 3.3041885288033828
+  },
+  "stat_min_rel_error": {
+   "n": 160,
+   "min": 2.105188961953688e-12,
+   "med": 4.65500406027391,
+   "mean": 6.743772634788813,
+   "max": 23.63777723369532,
+   "std": 6.5363172658860735
+  },
+  "stat_max_rel_error": {
+   "n": 160,
+   "min": 0.0001300989167324,
+   "med": 8.637633666214448,
+   "mean": 13.025445694921316,
+   "max": 44.99173562638863,
+   "std": 11.077772446570847
+  }
+ },
+ "results/quick_test_lightning_raw.csv": {
+  "rows": 800,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "success_true": 800,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 800,
+   "min": 2.1051889619536876e-12,
+   "med": 6.045742642306686,
+   "mean": 9.301800590065577,
+   "max": 44.991735626388625,
+   "std": 8.648007457109424
+  }
+ },
+ "results/quiver_shotnoise.csv": {
+  "rows": 18,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B",
+   "QUIVER"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "n_seeds_vals": [
+   10
+  ],
+  "total_raw_runs_implied": 180,
+  "stat_mean_rel_error": {
+   "n": 18,
+   "min": 0.7832492367320609,
+   "med": 36.265915760329605,
+   "mean": 45.72904513818176,
+   "max": 109.11016096711488,
+   "std": 43.09958211902855
+  },
+  "stat_std_rel_error": {
+   "n": 18,
+   "min": 0.2050601711559288,
+   "med": 9.77074040602141,
+   "mean": 8.123730058051043,
+   "max": 14.124259730686882,
+   "std": 5.543487021786031
+  },
+  "stat_min_rel_error": {
+   "n": 18,
+   "min": 0.2912666557686126,
+   "med": 16.38866059194757,
+   "mean": 33.60907568197537,
+   "max": 95.25916147892464,
+   "std": 37.07516379756965
+  },
+  "stat_max_rel_error": {
+   "n": 18,
+   "min": 1.0119061093149868,
+   "med": 55.050780320747435,
+   "mean": 59.96886694231416,
+   "max": 133.06600664365743,
+   "std": 48.69105107601818
+  }
+ },
+ "results/quiver_shotnoise_raw.csv": {
+  "rows": 180,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3"
+  ],
+  "method": [
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B",
+   "QUIVER"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "success_true": 180,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 180,
+   "min": 0.2912666557686126,
+   "med": 34.2025874965052,
+   "mean": 45.72904513818175,
+   "max": 133.06600664365743,
+   "std": 43.01360657725954
+  }
+ },
+ "results/quiver_validation.csv": {
+  "rows": 13,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding"
+  ],
+  "method": [
+   "FracQFT-Only-Before-a05",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B",
+   "QUIVER"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "n_seeds_vals": [
+   10
+  ],
+  "total_raw_runs_implied": 130,
+  "stat_mean_rel_error": {
+   "n": 13,
+   "min": 1.5309730702672029,
+   "med": 4.729151728296566,
+   "mean": 4.4440031109220435,
+   "max": 9.23989957775954,
+   "std": 2.280191328045034
+  },
+  "stat_std_rel_error": {
+   "n": 13,
+   "min": 1.7404081434179663e-05,
+   "med": 1.3436565889757703,
+   "mean": 1.8382736270600721,
+   "max": 4.796947152543046,
+   "std": 1.4982060938289123
+  },
+  "stat_min_rel_error": {
+   "n": 13,
+   "min": 3.1950309285795686e-06,
+   "med": 2.440249588191632,
+   "mean": 2.406458879331781,
+   "max": 5.033518325197109,
+   "std": 1.3477473135859424
+  },
+  "stat_max_rel_error": {
+   "n": 13,
+   "min": 1.5310000483906614,
+   "med": 6.757677671923778,
+   "mean": 8.032814140821108,
+   "max": 17.371596090680743,
+   "std": 4.738256315590956
+  }
+ },
+ "results/quiver_validation_raw.csv": {
+  "rows": 130,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding"
+  ],
+  "method": [
+   "FracQFT-Only-Before-a05",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B",
+   "QUIVER"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150"
+  ],
+  "success_true": 130,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 130,
+   "min": 3.1950309285795686e-06,
+   "med": 4.335857986293216,
+   "mean": 4.444003110922044,
+   "max": 17.371596090680743,
+   "std": 3.127403339552916
+  }
+ },
+ "results/smoke_lightning.csv": {
+  "rows": 1,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "TightBinding"
+  ],
+  "method": [
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4"
+  ],
+  "reps": [
+   "1"
+  ],
+  "max_iter": [
+   "50"
+  ],
+  "n_seeds_vals": [
+   2
+  ],
+  "total_raw_runs_implied": 2,
+  "stat_mean_rel_error": {
+   "n": 1,
+   "min": 7.917960675007713,
+   "med": 7.917960675007713,
+   "mean": 7.917960675007713,
+   "max": 7.917960675007713,
+   "std": null
+  },
+  "stat_std_rel_error": {
+   "n": 1,
+   "min": 3.732562457642645,
+   "med": 3.732562457642645,
+   "mean": 3.732562457642645,
+   "max": 3.732562457642645,
+   "std": null
+  },
+  "stat_min_rel_error": {
+   "n": 1,
+   "min": 5.278640450006273,
+   "med": 5.278640450006273,
+   "mean": 5.278640450006273,
+   "max": 5.278640450006273,
+   "std": null
+  },
+  "stat_max_rel_error": {
+   "n": 1,
+   "min": 10.557280900009152,
+   "med": 10.557280900009152,
+   "mean": 10.557280900009152,
+   "max": 10.557280900009152,
+   "std": null
+  }
+ },
+ "results/smoke_lightning_raw.csv": {
+  "rows": 2,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "TightBinding"
+  ],
+  "method": [
+   "Standard"
+  ],
+  "optimizer": [
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_linear"
+  ],
+  "n_sites": [
+   "4"
+  ],
+  "seed": [
+   "0",
+   "1"
+  ],
+  "reps": [
+   "1"
+  ],
+  "max_iter": [
+   "50"
+  ],
+  "success_true": 2,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 2,
+   "min": 5.278640450006273,
+   "med": 7.917960675007713,
+   "mean": 7.917960675007713,
+   "max": 10.557280900009152,
+   "std": 3.7325624576426444
+  }
+ },
+ "results/standard_only.csv": {
+  "rows": 60,
+  "cols": [
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "reps",
+   "max_iter",
+   "n_params",
+   "exact_energy",
+   "n_seeds",
+   "seeds",
+   "rel_errors_pct",
+   "abs_errors",
+   "final_energies",
+   "wall_times_s",
+   "mean_rel_error",
+   "std_rel_error",
+   "min_rel_error",
+   "max_rel_error",
+   "mean_abs_error",
+   "std_abs_error",
+   "mean_wall_time_s",
+   "pennylane_version",
+   "last_updated"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_circular",
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "n_seeds_vals": [
+   5
+  ],
+  "total_raw_runs_implied": 300,
+  "stat_mean_rel_error": {
+   "n": 60,
+   "min": 2.8294155228717415e-12,
+   "med": 6.197610976416218,
+   "mean": 10.137990997927563,
+   "max": 37.479440897120455,
+   "std": 9.831222492945086
+  },
+  "stat_std_rel_error": {
+   "n": 60,
+   "min": 3.4415926044714144e-12,
+   "med": 3.038318822898433,
+   "mean": 4.1855536718787665,
+   "max": 14.850532820127851,
+   "std": 3.791719183596511
+  },
+  "stat_min_rel_error": {
+   "n": 60,
+   "min": 3.111047160564994e-13,
+   "med": 4.306373927661676,
+   "mean": 5.69085100165765,
+   "max": 29.692434740458506,
+   "std": 6.846578701155837
+  },
+  "stat_max_rel_error": {
+   "n": 60,
+   "min": 8.80917564412614e-12,
+   "med": 14.160962846590408,
+   "mean": 15.655421789442602,
+   "max": 56.28694263411443,
+   "std": 13.620153697805588
+  }
+ },
+ "results/standard_only_raw.csv": {
+  "rows": 300,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B"
+  ],
+  "ansatz": [
+   "EfficientSU2_circular",
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "4",
+   "6"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "200"
+  ],
+  "success_true": 300,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 300,
+   "min": 3.111047160564994e-13,
+   "med": 5.915067899031445,
+   "mean": 10.137990997927561,
+   "max": 56.28694263411443,
+   "std": 10.989527704849753
+  }
+ },
+ "results/start_error_1d.csv": {
+  "rows": 4099,
+  "cols": [
+   "run_key",
+   "model",
+   "n_sites",
+   "ansatz",
+   "method",
+   "optimizer",
+   "seed",
+   "reps",
+   "max_iter",
+   "n_params",
+   "final_energy",
+   "exact_energy",
+   "abs_error",
+   "rel_error_pct",
+   "n_steps",
+   "wall_time_s",
+   "success",
+   "error_msg",
+   "pennylane_version",
+   "dataset",
+   "E_start",
+   "E_ref",
+   "rel_start",
+   "rel_ref",
+   "rel_final"
+  ],
+  "model": [
+   "HeisenbergXXX",
+   "TightBinding",
+   "TransverseIsing_h3",
+   "XXZModel",
+   "XYModel"
+  ],
+  "method": [
+   "AQFT2-Only-After",
+   "AQFT2-Only-Before",
+   "AQFT2-Sandwich",
+   "AQFT3-Sandwich",
+   "FracQFT-Only-After-a05",
+   "FracQFT-Only-Before-a05",
+   "FracQFT-Sandwich-a05",
+   "QFT-Only-After",
+   "QFT-Only-Before",
+   "QFT-Sandwich",
+   "Standard"
+  ],
+  "optimizer": [
+   "COBYLA",
+   "L_BFGS_B",
+   "SPSA"
+  ],
+  "ansatz": [
+   "EfficientSU2_circular",
+   "EfficientSU2_linear",
+   "RealAmplitudes"
+  ],
+  "n_sites": [
+   "10",
+   "12",
+   "4",
+   "6",
+   "8"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "reps": [
+   "2"
+  ],
+  "max_iter": [
+   "150",
+   "400"
+  ],
+  "success_true": 4099,
+  "success_false": 0,
+  "stat_rel_error_pct": {
+   "n": 4099,
+   "min": 4.946460469359917e-13,
+   "med": 11.479837168481833,
+   "mean": 21.722118267381283,
+   "max": 102.6252301913546,
+   "std": 24.22018278763236
+  }
+ },
+ "2D Experiments/results/phase0_tightbinding.csv": {
+  "rows": 2,
+  "cols": [
+   "lattice",
+   "qubits",
+   "arm",
+   "optimizer",
+   "n_particles",
+   "E0",
+   "E_vqe",
+   "rel_error",
+   "mean_N",
+   "shots",
+   "seconds",
+   "ffft_offdiag"
+  ],
+  "optimizer": [
+   "lbfgsb"
+  ],
+  "arm": [
+   "ffft",
+   "none"
+  ],
+  "shots": [],
+  "stat_rel_error": {
+   "n": 2,
+   "min": 3.3306690738754696e-16,
+   "med": 4.440892098500626e-16,
+   "mean": 4.440892098500626e-16,
+   "max": 5.551115123125784e-16,
+   "std": 1.5700924586837757e-16
+  }
+ },
+ "2D Experiments/results/phase1_cliffs_delta.csv": {
+  "rows": 20,
+  "cols": [
+   "optimizer",
+   "depth",
+   "U",
+   "arm",
+   "cliffs_delta",
+   "magnitude",
+   "n_none",
+   "n_arm"
+  ],
+  "optimizer": [
+   "L-BFGS-B"
+  ],
+  "arm": [
+   "FFFT-After",
+   "FFFT-Before",
+   "FFFT-Sandwich",
+   "QFT-Before"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "depth": [
+   "6"
+  ]
+ },
+ "2D Experiments/results/phase1_hubbard.csv": {
+  "rows": 375,
+  "cols": [
+   "run_key",
+   "lattice",
+   "Lx",
+   "Ly",
+   "n_qubits",
+   "convention",
+   "U",
+   "arm",
+   "transform",
+   "comp",
+   "depth",
+   "seed",
+   "optimizer",
+   "E0",
+   "E_ref",
+   "E_vqe",
+   "rel_error",
+   "rel_init",
+   "improvement",
+   "corr_frac",
+   "mean_N",
+   "n_particles",
+   "n_params",
+   "nfev",
+   "shots",
+   "wall_s",
+   "cfg_hash",
+   "numpy",
+   "scipy"
+  ],
+  "optimizer": [
+   "L-BFGS-B"
+  ],
+  "n_qubits": [
+   "12"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "arm": [
+   "FFFT-After",
+   "FFFT-Before",
+   "FFFT-Sandwich",
+   "QFT-Before",
+   "none"
+  ],
+  "transform": [
+   "ffft",
+   "qft"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "depth": [
+   "2",
+   "4",
+   "6"
+  ],
+  "shots": [],
+  "stat_rel_error": {
+   "n": 375,
+   "min": 2.9605947323337605e-16,
+   "med": 0.4804989874760298,
+   "mean": 0.5158872373204617,
+   "max": 1.184047237743158,
+   "std": 0.42305592815832943
+  }
+ },
+ "2D Experiments/results/phase1_hubbard_2x2.csv": {
+  "rows": 4,
+  "cols": [
+   "U_over_t",
+   "E0",
+   "rel_none",
+   "rel_ffft",
+   "advantage",
+   "seed_spread"
+  ]
+ },
+ "2D Experiments/results/phase1_hubbard_2x3_matched.csv": {
+  "rows": 8,
+  "cols": [
+   "lattice",
+   "optimizer",
+   "comp",
+   "U",
+   "L",
+   "n_seeds",
+   "rel_median"
+  ],
+  "optimizer": [
+   "L-BFGS-B(analytic)"
+  ],
+  "U": [
+   "0.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "n_seeds_vals": [
+   3
+  ],
+  "total_raw_runs_implied": 24
+ },
+ "2D Experiments/results/phase1_offdiag_diagnostic.csv": {
+  "rows": 10,
+  "cols": [
+   "transform",
+   "U",
+   "offdiag"
+  ],
+  "transform": [
+   "ffft",
+   "qft"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ]
+ },
+ "2D Experiments/results/phase1_rq3_pairs.csv": {
+  "rows": 20,
+  "cols": [
+   "transform",
+   "arm",
+   "U",
+   "offdiag",
+   "median_rel"
+  ],
+  "arm": [
+   "FFFT-After",
+   "FFFT-Before",
+   "FFFT-Sandwich",
+   "QFT-Before"
+  ],
+  "transform": [
+   "ffft",
+   "qft"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ]
+ },
+ "2D Experiments/results/phase1_rq3_spearman.csv": {
+  "rows": 1,
+  "cols": [
+   "n_cells",
+   "depth",
+   "spearman_rho",
+   "p_value",
+   "supported"
+  ],
+  "depth": [
+   "6"
+  ]
+ },
+ "2D Experiments/results/phase1_verdict_summary.csv": {
+  "rows": 5,
+  "cols": [
+   "optimizer",
+   "lattice",
+   "convention",
+   "depth",
+   "U",
+   "rel_none",
+   "rel_bestFFFT",
+   "adv_RQ1",
+   "rel_QFTbefore",
+   "adv_RQ2",
+   "QFT_meanN",
+   "n_particles"
+  ],
+  "optimizer": [
+   "L-BFGS-B"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "depth": [
+   "6"
+  ]
+ },
+ "2D Experiments/results/stateprep_hubbard.csv": {
+  "rows": 300,
+  "cols": [
+   "run_key",
+   "lattice",
+   "n_qubits",
+   "convention",
+   "U",
+   "arm",
+   "depth",
+   "seed",
+   "optimizer",
+   "E0",
+   "E_ref",
+   "E_vqe",
+   "rel_error",
+   "rel_init",
+   "improvement",
+   "corr_frac",
+   "mean_N",
+   "n_params",
+   "nfev",
+   "wall_s",
+   "numpy",
+   "scipy"
+  ],
+  "optimizer": [
+   "L-BFGS-B"
+  ],
+  "n_qubits": [
+   "12"
+  ],
+  "seed": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "arm": [
+   "hf",
+   "neel",
+   "product",
+   "random"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "depth": [
+   "2",
+   "4",
+   "6"
+  ],
+  "stat_rel_error": {
+   "n": 300,
+   "min": 3.8487731520338765e-15,
+   "med": 0.37651044548627877,
+   "mean": 0.43267348012401974,
+   "max": 0.9696281121787048,
+   "std": 0.3373440347731278
+  }
+ },
+ "2D Experiments/results/stateprep_summary.csv": {
+  "rows": 15,
+  "cols": [
+   "U",
+   "depth",
+   "med_product",
+   "med_hf",
+   "med_random",
+   "med_neel",
+   "cliffs_hf_vs_product",
+   "cliffs_hf_vs_random",
+   "cliffs_hf_vs_neel"
+  ],
+  "U": [
+   "0.0",
+   "1.0",
+   "2.0",
+   "4.0",
+   "8.0"
+  ],
+  "depth": [
+   "2",
+   "4",
+   "6"
+  ]
+ }
+}

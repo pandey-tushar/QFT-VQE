@@ -1,0 +1,323 @@
+.gitignore	80eebf7a|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	2
+2D Experiments/2D_phase0_hubbard_report.pdf	d66e00a8|2026-07-19|Oussema-t	0ca56141|2026-07-25|Oussema-t	7
+2D Experiments/2D_phase1_hubbard_report.pdf	ef458f86|2026-07-29|Oussema-t	cf076634|2026-07-29|Oussema-t	3
+2D Experiments/2D_phase2_spin_report_PRELIMINARY.pdf	b3a25a2c|2026-08-09|Oussema-t	b3a25a2c|2026-08-09|Oussema-t	1
+2D Experiments/MODELS.md	c183785e|2026-07-17|Oussema-t	c183785e|2026-07-17|Oussema-t	1
+2D Experiments/PLAN.md	aa490bb9|2026-07-17|Oussema-t	0ca56141|2026-07-25|Oussema-t	2
+2D Experiments/README.md	eb8686c9|2026-07-17|Oussema-t	0ca56141|2026-07-25|Oussema-t	2
+2D Experiments/RESULTS.md	cc2c85a2|2026-07-19|Oussema-t	66c13548|2026-09-14|Tushar Pandey	10
+2D Experiments/STATEPREP_SPEC.md	8263c4d3|2026-09-13|Tushar Pandey	66c13548|2026-09-14|Tushar Pandey	3
+2D Experiments/code/phase0.ipynb	0ab5b8bd|2026-07-21|Oussema-t	3da27891|2026-07-25|Oussema-t	4
+2D Experiments/code/phase1.ipynb	fb55f878|2026-07-29|Oussema-t	fb55f878|2026-07-29|Oussema-t	1
+2D Experiments/code/phase2.ipynb	c6125a3b|2026-08-08|Oussema-t	c6125a3b|2026-08-08|Oussema-t	1
+2D Experiments/code/stateprep.py	2a631364|2026-09-13|Tushar Pandey	66c13548|2026-09-14|Tushar Pandey	2
+2D Experiments/code/verify_ffft_vs_qft.py	09f52669|2026-07-17|Oussema-t	09f52669|2026-07-17|Oussema-t	1
+2D Experiments/configs/phase0_validation.yaml	7deae634|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/configs/phase1_hubbard.yaml	a38bbe24|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/configs/phase2_spin.yaml	6178ebad|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/configs/phase3_kitaev.yaml	d2787a58|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/configs/phase4_disorder.yaml	7e9c3276|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/configs/phase5_scaling.yaml	c5e38685|2026-07-17|Oussema-t	f9c86297|2026-07-19|Oussema-t	2
+2D Experiments/results/.gitkeep	81c257e7|2026-07-17|Oussema-t	81c257e7|2026-07-17|Oussema-t	1
+2D Experiments/results/figures/fig1_relerror_vs_U.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/fig2_advantage_vs_U.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/fig3_cliffs_delta.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/fig4_depth_convergence.png	ca73063f|2026-07-29|Oussema-t	b5e2477c|2026-07-29|Oussema-t	2
+2D Experiments/results/figures/fig5_reference_vs_work.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/fig6_rq2_rq3.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/fig7_distributions_cost.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/gain_2x3_L-BFGS-B.png	ca73063f|2026-07-29|Oussema-t	ca73063f|2026-07-29|Oussema-t	1
+2D Experiments/results/figures/stateprep_rel_error.png	2a631364|2026-09-13|Tushar Pandey	66c13548|2026-09-14|Tushar Pandey	2
+2D Experiments/results/phase0_tightbinding.csv	c42e4a1c|2026-07-19|Oussema-t	c42e4a1c|2026-07-19|Oussema-t	1
+2D Experiments/results/phase1_2x3_L-BFGS-B_rq1.png	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_2x3_rq1.png	99d0253c|2026-07-25|Oussema-t	99d0253c|2026-07-25|Oussema-t	1
+2D Experiments/results/phase1_cliffs_delta.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_hubbard.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_hubbard_2x2.csv	c42e4a1c|2026-07-19|Oussema-t	c42e4a1c|2026-07-19|Oussema-t	1
+2D Experiments/results/phase1_hubbard_2x3_matched.csv	99d0253c|2026-07-25|Oussema-t	99d0253c|2026-07-25|Oussema-t	1
+2D Experiments/results/phase1_offdiag_diagnostic.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_rq3_pairs.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_rq3_spearman.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/phase1_verdict_summary.csv	bfc2778e|2026-07-29|Oussema-t	bfc2778e|2026-07-29|Oussema-t	1
+2D Experiments/results/stateprep_hubbard.csv	2a631364|2026-09-13|Tushar Pandey	66c13548|2026-09-14|Tushar Pandey	2
+2D Experiments/results/stateprep_summary.csv	2a631364|2026-09-13|Tushar Pandey	66c13548|2026-09-14|Tushar Pandey	2
+2D_Experiments	4038bb13|2026-07-16|Oussema-t	4038bb13|2026-07-16|Oussema-t	1
+FINDINGS.md	031cbb2c|2026-06-28|Tushar Pandey	db5ab888|2026-09-14|Tushar Pandey	6
+HPC.md	c0735007|2026-06-12|Tushar Pandey	018d224e|2026-07-11|Tushar Pandey	3
+HYPOTHESIS.md	8f6bb9b8|2026-06-24|Tushar Pandey	db5ab888|2026-09-14|Tushar Pandey	5
+IDEAS.md	1fee9a74|2026-05-25|Tushar Pandey	018d224e|2026-07-11|Tushar Pandey	2
+LICENSE	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+Oussama Benchmarking/1D_QFT_VQE_report.pdf	466fad76|2026-07-19|Oussema-t	2d60d4b9|2026-07-20|Oussema-t	6
+Oussama Benchmarking/1D_QFT_VQE_report_src.zip	466fad76|2026-07-19|Oussema-t	465a5931|2026-07-20|Oussema-t	3
+Oussama Benchmarking/1D_RESULTS.md	e50c2435|2026-07-19|Oussema-t	e50c2435|2026-07-19|Oussema-t	1
+Oussama Benchmarking/README.md	257ddc6a|2026-06-09|Oussema-t	eff9a0a2|2026-06-16|Oussema-t	2
+Oussama Benchmarking/comparison_baselines.py	1d786185|2026-06-09|Oussema-t	1d786185|2026-06-09|Oussema-t	1
+Oussama Benchmarking/qft_vqe_analysis.ipynb	e50c2435|2026-07-19|Oussema-t	e50c2435|2026-07-19|Oussema-t	1
+Oussama Benchmarking/qft_vqe_selfcontained_hpc_n=10.ipynb	ded0f586|2026-06-09|Oussema-t	ded0f586|2026-06-09|Oussema-t	1
+Oussama Benchmarking/results.md	04a9ea1c|2026-06-09|Oussema-t	04a9ea1c|2026-06-09|Oussema-t	1
+PERFORMANCE.md	80eebf7a|2026-05-11|Tushar Pandey	018d224e|2026-07-11|Tushar Pandey	2
+QFT_Helps_VQE_Example_2.ipynb	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+README.md	80eebf7a|2026-05-11|Tushar Pandey	b8a187dc|2026-07-25|Oussema-t	4
+REFERENCE.md	80eebf7a|2026-05-11|Tushar Pandey	018d224e|2026-07-11|Tushar Pandey	3
+configs/aqft_quick.yaml	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+configs/aqft_quick_v2.yaml	8263c4d3|2026-09-13|Tushar Pandey	8263c4d3|2026-09-13|Tushar Pandey	1
+configs/full_benchmark.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+configs/init_small.yaml	1c142699|2026-09-14|Tushar Pandey	1c142699|2026-09-14|Tushar Pandey	1
+configs/medium_benchmark.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+configs/quick_test.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+configs/quick_test_lightning.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+configs/quiver_shotnoise.yaml	250b049b|2026-06-12|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	1
+configs/quiver_validation.yaml	c0735007|2026-06-12|Tushar Pandey	c0735007|2026-06-12|Tushar Pandey	1
+configs/scaling_hpc.yaml	250b049b|2026-06-12|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	1
+configs/shotnoise_hpc.yaml	250b049b|2026-06-12|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	1
+configs/smoke_lightning.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+configs/standard_only.yaml	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+paper/.gitignore	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/aps_abstract.txt	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/figures/fig1_start_vs_final.pdf	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/figures/fig1_start_vs_final.png	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/figures/fig2_hubbard_prep_vs_wrapper.pdf	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/figures/fig2_hubbard_prep_vs_wrapper.png	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/main.pdf	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/main.tex	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/make_figures.py	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+paper/references.bib	f9fdcc09|2026-09-14|Tushar Pandey	f9fdcc09|2026-09-14|Tushar Pandey	1
+plot_results.py	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+plots/.gitkeep	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/aqft_quick/00_comparison_overview.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/00_comparison_overview.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/01_scaling.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/01_scaling.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/02_win_rate_heatmap.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/02_win_rate_heatmap.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/03_optimizer_comparison.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/03_optimizer_comparison.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/04_error_distribution.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/04_error_distribution.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/05_improvement_scatter.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/05_improvement_scatter.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/06_relative_improvement.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/06_relative_improvement.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/07_seed_variance.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/07_seed_variance.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/08_method_model_heatmap.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/08_method_model_heatmap.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_HeisenbergXXX_4q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_HeisenbergXXX_4q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_HeisenbergXXX_6q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_HeisenbergXXX_6q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TightBinding_4q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TightBinding_4q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TightBinding_6q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TightBinding_6q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TransverseIsing_h3_4q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TransverseIsing_h3_4q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TransverseIsing_h3_6q.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/09_convergence_TransverseIsing_h3_6q.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/10_ansatz_scaling.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/10_ansatz_scaling.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/11_walltime_scaling.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/11_walltime_scaling.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/12_speed_accuracy_tradeoff.pdf	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/aqft_quick/12_speed_accuracy_tradeoff.png	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+plots/full_benchmark/00_comparison_overview.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/00_comparison_overview.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/01_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/01_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/02_win_rate_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/02_win_rate_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/03_optimizer_comparison.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/03_optimizer_comparison.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/04_error_distribution.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/04_error_distribution.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/05_improvement_scatter.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/05_improvement_scatter.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/06_relative_improvement.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/06_relative_improvement.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/07_seed_variance.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/07_seed_variance.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/08_method_model_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/08_method_model_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_HeisenbergXXX_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_HeisenbergXXX_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_HeisenbergXXX_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_HeisenbergXXX_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TightBinding_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TightBinding_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TightBinding_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TightBinding_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TransverseIsing_h3_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TransverseIsing_h3_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TransverseIsing_h3_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_TransverseIsing_h3_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XXZModel_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XXZModel_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XXZModel_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XXZModel_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XYModel_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XYModel_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XYModel_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/09_convergence_XYModel_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/10_ansatz_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/10_ansatz_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/11_walltime_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/11_walltime_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/12_speed_accuracy_tradeoff.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/full_benchmark/12_speed_accuracy_tradeoff.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/00_comparison_overview.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/00_comparison_overview.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/01_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/01_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/02_win_rate_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/02_win_rate_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/03_optimizer_comparison.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/03_optimizer_comparison.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/04_error_distribution.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/04_error_distribution.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/05_improvement_scatter.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/05_improvement_scatter.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/06_relative_improvement.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/06_relative_improvement.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/07_seed_variance.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/07_seed_variance.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/08_method_model_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/08_method_model_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_HeisenbergXXX_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_HeisenbergXXX_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_HeisenbergXXX_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_HeisenbergXXX_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TightBinding_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TightBinding_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TightBinding_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TightBinding_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TransverseIsing_h3_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TransverseIsing_h3_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TransverseIsing_h3_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/09_convergence_TransverseIsing_h3_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/10_ansatz_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/medium_benchmark/10_ansatz_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/00_comparison_overview.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/00_comparison_overview.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/01_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/01_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/02_win_rate_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/02_win_rate_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/03_optimizer_comparison.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/03_optimizer_comparison.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/04_error_distribution.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/04_error_distribution.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/05_improvement_scatter.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/05_improvement_scatter.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/06_relative_improvement.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/06_relative_improvement.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/07_seed_variance.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/07_seed_variance.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/08_method_model_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/08_method_model_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_HeisenbergXXX_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_HeisenbergXXX_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_HeisenbergXXX_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_HeisenbergXXX_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TightBinding_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TightBinding_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TightBinding_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TightBinding_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TransverseIsing_h3_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TransverseIsing_h3_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TransverseIsing_h3_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_TransverseIsing_h3_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XXZModel_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XXZModel_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XXZModel_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XXZModel_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XYModel_4q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XYModel_4q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XYModel_6q.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/09_convergence_XYModel_6q.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/10_ansatz_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quick_test_lightning/10_ansatz_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/quiver_shotnoise/00_comparison_overview.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/00_comparison_overview.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/01_scaling.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/01_scaling.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/02_win_rate_heatmap.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/02_win_rate_heatmap.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/03_optimizer_comparison.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/03_optimizer_comparison.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/04_error_distribution.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/04_error_distribution.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/05_improvement_scatter.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/05_improvement_scatter.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/06_relative_improvement.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/06_relative_improvement.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/07_seed_variance.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/07_seed_variance.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/08_method_model_heatmap.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/08_method_model_heatmap.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_HeisenbergXXX_4q.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_HeisenbergXXX_4q.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_TightBinding_4q.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_TightBinding_4q.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_TransverseIsing_h3_4q.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/09_convergence_TransverseIsing_h3_4q.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/10_ansatz_scaling.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/10_ansatz_scaling.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/11_walltime_scaling.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/11_walltime_scaling.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/12_speed_accuracy_tradeoff.pdf	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/quiver_shotnoise/12_speed_accuracy_tradeoff.png	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+plots/standard_only/01_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/01_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/02_win_rate_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/02_win_rate_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/03_optimizer_comparison.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/03_optimizer_comparison.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/04_error_distribution.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/04_error_distribution.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/05_improvement_scatter.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/05_improvement_scatter.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/07_seed_variance.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/07_seed_variance.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/08_method_model_heatmap.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/08_method_model_heatmap.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/10_ansatz_scaling.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/standard_only/10_ansatz_scaling.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/start_vs_final.png	5e875041|2026-09-13|Tushar Pandey	5e875041|2026-09-13|Tushar Pandey	1
+plots/test_overview/00_comparison_overview.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/test_overview/00_comparison_overview.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/test_ql_overview/00_comparison_overview.pdf	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+plots/test_ql_overview/00_comparison_overview.png	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+qft_vqe/__init__.py	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+qft_vqe/ansatze.py	80eebf7a|2026-05-11|Tushar Pandey	c0735007|2026-06-12|Tushar Pandey	2
+qft_vqe/circuits.py	80eebf7a|2026-05-11|Tushar Pandey	018d224e|2026-07-11|Tushar Pandey	5
+qft_vqe/hamiltonians.py	80eebf7a|2026-05-11|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	2
+qft_vqe/optimizers.py	80eebf7a|2026-05-11|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	3
+qft_vqe/plotting.py	80eebf7a|2026-05-11|Tushar Pandey	c0735007|2026-06-12|Tushar Pandey	3
+qft_vqe/runner.py	80eebf7a|2026-05-11|Tushar Pandey	1c142699|2026-09-14|Tushar Pandey	4
+requirements.txt	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+results/.gitkeep	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/aqft_quick.csv	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+results/aqft_quick_raw.csv	1fee9a74|2026-05-25|Tushar Pandey	1fee9a74|2026-05-25|Tushar Pandey	1
+results/aqft_quick_v2.csv	8263c4d3|2026-09-13|Tushar Pandey	8263c4d3|2026-09-13|Tushar Pandey	1
+results/aqft_quick_v2_raw.csv	8263c4d3|2026-09-13|Tushar Pandey	8263c4d3|2026-09-13|Tushar Pandey	1
+results/full_benchmark.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/full_benchmark_raw.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/init_small.csv	1c142699|2026-09-14|Tushar Pandey	1c142699|2026-09-14|Tushar Pandey	1
+results/init_small_raw.csv	1c142699|2026-09-14|Tushar Pandey	1c142699|2026-09-14|Tushar Pandey	1
+results/medium_benchmark.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/medium_benchmark_raw.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/quick_test_lightning.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/quick_test_lightning_raw.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/quiver_shotnoise.csv	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+results/quiver_shotnoise_raw.csv	c8bcb46c|2026-06-12|Tushar Pandey	c8bcb46c|2026-06-12|Tushar Pandey	1
+results/quiver_validation.csv	d16a0376|2026-09-13|Tushar Pandey	d16a0376|2026-09-13|Tushar Pandey	1
+results/quiver_validation_raw.csv	d16a0376|2026-09-13|Tushar Pandey	d16a0376|2026-09-13|Tushar Pandey	1
+results/smoke_lightning.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/smoke_lightning_raw.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/standard_only.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/standard_only_raw.csv	d3ae0ca3|2026-05-11|Tushar Pandey	d3ae0ca3|2026-05-11|Tushar Pandey	1
+results/start_error_1d.csv	5e875041|2026-09-13|Tushar Pandey	5e875041|2026-09-13|Tushar Pandey	1
+run_experiment.py	80eebf7a|2026-05-11|Tushar Pandey	80eebf7a|2026-05-11|Tushar Pandey	1
+scripts/run_scaling.slurm	250b049b|2026-06-12|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	1
+scripts/run_shotnoise.slurm	250b049b|2026-06-12|Tushar Pandey	250b049b|2026-06-12|Tushar Pandey	1
+scripts/start_error.py	5e875041|2026-09-13|Tushar Pandey	5e875041|2026-09-13|Tushar Pandey	1

@@ -1,0 +1,18 @@
+\begin{table}[htbp]\centering\small
+\caption[Table C --- models]{\textbf{Table C --- models.} All 1D models use open boundaries; the 2D Hubbard runs use the anisotropic \texttt{pbc\_multi} convention.}\label{tab:C}
+\begin{tabular}{@{}p{3.3cm}p{4.9cm}p{2.7cm}p{4.0cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Definition} & \textbf{Boundaries} & \textbf{Note} \\
+\midrule
+TightBinding & $\sum_i (X_iX_{i+1}+Y_iY_{i+1})$ & open & free fermion under JW \\
+HeisenbergXXX & $\sum_i (X_iX_{i+1}+Y_iY_{i+1}+Z_iZ_{i+1})$ & open & AFM, $\Delta{=}1$ \\
+XYModel & $\sum_i (X_iX_{i+1}+Y_iY_{i+1})$ variant & open & free fermion under JW \\
+XXZModel & $J_{xy}{=}1$, $J_z{=}0.5$ & open & $\Delta{=}0.5$ \\
+TransverseIsing\_h3 & $J{=}1$, $h{=}3$ & open & paramagnetic side of $h_c{=}1$ \\
+2D Fermi-Hubbard & $2\times3$, \texttt{pbc\_multi}, $t_x{=}2t_y$ & periodic (anisotropic) & 12 qubits, $U/t\in\{0,1,2,4,8\}$ \\
+2D tight-binding & $2\times2$ & per \texttt{phase0} & 4 qubits, positive control \\
+2D TFIM & $4\times4$, $h$ sweep through $h_c{\approx}3.044$ & not recorded & EXP-019, data off-repo \\
+2D Heisenberg / XXZ & $\Delta\in\{0.5,1,2\}$ & not recorded & EXP-019, data off-repo \\
+\bottomrule
+\end{tabular}
+\end{table}
