@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.3cm,includehead]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}\graphicspath{{../}{./}}
+\usepackage{booktabs,array,xcolor,pdflscape}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr,enumitem,url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=[rgb]{0.05,0.25,0.5},urlcolor=[rgb]{0.6,0.15,0.15},
+ pdftitle={Measurement-basis analysis of the QFT-VQE Hamiltonians}}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\flag}[1]{\textcolor[rgb]{0.6,0.1,0.1}{\textbf{#1}}}
+\DeclareUrlCommand\brkpath{\urlstyle{tt}}
+\providecommand{\path}[1]{\brkpath{#1}}
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Measurement-basis analysis --- QFT-VQE Hamiltonians}\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\title{\vspace{-1.3cm}\textbf{Which Qubit Must Be Measured in Which Basis?}\\[4pt]
+\large A measurement-basis analysis of the QFT-VQE Hamiltonians,\\with and without every transform in the benchmark}
+\author{Companion analysis to \texttt{pandey-tushar/QFT-VQE}\\
+\small repository commit \texttt{9502f322} \quad$\cdot$\quad analysis 2026-09-22}
+\date{}
+\begin{document}
+\maketitle\thispagestyle{fancy}
+
+\begin{abstract}\noindent
+The QFT-VQE benchmark measured accuracy only, and measured it analytically: 6\,471 of its 6\,651
+runs computed $\bra{\psi}H\ket{\psi}$ by linear algebra, so no measurement was ever performed and no
+measurement cost was ever recorded. This report supplies that missing axis. For each of the five 1D
+Hamiltonians we derive, exactly, how many distinct measurement settings the energy requires and
+which qubit must be rotated into which basis; we then repeat the analysis for the rotated observable
+$F^{\dagger}HF$ produced by every transform in the benchmark.
+
+Three results. First, \textbf{the bare Hamiltonians are already close to optimal}: every model needs
+only two or three settings, independent of system size, and the settings are uniform --- all-$X$,
+all-$Y$, all-$Z$ --- so no model requires a mixed per-qubit pattern. Grouping alone saves between
+$2\times$ and $10\times$ in shots, and the saving grows with $n$. Second, \textbf{every transform in
+the benchmark makes measurement dramatically worse}: at $n=6$ the QFT turns a 10-term, 2-setting
+Hamiltonian into a 904-term, 63-setting one. Third, and constructively, \textbf{the transform these
+Hamiltonians actually need was never in the benchmark}. Because the chains are open, the
+diagonalising basis is a discrete \emph{sine} transform, not a Fourier one. The fermionic sine
+transform reduces \texttt{TightBinding} and \texttt{XY} to a \textbf{single all-$Z$ measurement with
+zero rotation gates}, to machine precision, at every size tested; the DFT-based FFFT used in the
+benchmark leaves $35$--$50\%$ of the weight off-diagonal on the same Hamiltonians.
+
+A finite-shot VQE experiment confirms the practical consequence: at a fixed shot budget, grouping
+the measurements changes the converged error substantially.
+\end{abstract}
+
+\vspace{-0.2cm}
+{\small\noindent All numbers are exact linear algebra or explicitly sampled; every script is in
+\path{scripts/}. Validation results are reported in Section~\ref{sec:valid} rather than assumed.}
+
+\vspace{0.25cm}\hrule\vspace{0.25cm}
+\tableofcontents
+\vspace{0.25cm}\hrule
+
+\section{The question}
+
+A VQE evaluates $E(\theta)=\bra{\psi(\theta)}H\ket{\psi(\theta)}$. On hardware a qubit can only be
+read along $Z$, so each Pauli term of $H$ must first be rotated into that axis: an $X$ term needs a
+Hadamard, a $Y$ term needs $S^{\dagger}$ then $H$, a $Z$ term needs nothing. Terms that ask for
+\emph{compatible} rotations can be read from the same circuit execution; terms that disagree on any
+qubit cannot.
+
+Two Pauli strings are \textbf{qubit-wise commuting} (QWC) if on every qubit they carry the same
+letter or one of them carries the identity. A QWC set can be measured in one setting. The question
+this report answers is therefore concrete:
+
+\begin{quote}
+For each Hamiltonian in the benchmark, how many settings are needed, and in each setting, which
+qubit is measured in which basis?
+\end{quote}
+
+\noindent And then: what happens to that answer when each of the benchmark's transforms is applied?
+
+\section{Method}
+
+\subsection{Grouping}
+Pauli terms are grouped by largest-first greedy graph colouring on the compatibility graph, under
+two relations: qubit-wise commutation (measurable with single-qubit rotations only) and general
+commutation (measurable together, but requiring an entangling Clifford readout). Greedy colouring
+gives an \emph{upper bound} on the minimum number of groups; we report it as such and never claim
+optimality. The procedure is deterministic, so the counts are reproducible.
+
+\subsection{Shot cost}
+For groups $\{O_g\}$ measured with $N_g$ shots, the energy estimator has variance
+$\sum_g \mathrm{Var}(O_g)/N_g$. Minimising $\sum_g N_g$ at fixed total variance $\varepsilon^2$ gives
+\begin{equation}
+N_{\rm total} \;=\; \frac{1}{\varepsilon^{2}}\Big(\sum_g \sqrt{\mathrm{Var}(O_g)}\Big)^{2},
+\qquad \mathrm{Var}(O_g)=\bra{\psi}O_g^{2}\ket{\psi}-\bra{\psi}O_g\ket{\psi}^{2}.
+\label{eq:shots}
+\end{equation}
+We evaluate the variances at the \emph{exact ground state} --- the regime a converged VQE is in ---
+with $\varepsilon=10^{-3}$. Because $\mathrm{Var}$ is state-dependent this is a specific, stated
+choice, not a universal constant.
+
+\subsection{Transforms}
+Transform matrices are not re-implemented: they are obtained by asking PennyLane for the matrix of
+the exact gate sequence in \path{qft_vqe/circuits.py}, so this analysis describes the circuits that
+actually produced the benchmark's results. The rotated observable is then decomposed in the Pauli
+basis by an exact $O(4^{n}n)$ transform and re-grouped.
+
+\subsection{Why the observable, not the circuit}
+The benchmark keeps the observable fixed at $H$ and puts the transform in the state, so its
+measurement cost is always that of $H$. The equivalent implementation --- leave the state alone and
+measure $F^{\dagger}HF$ --- costs no extra gates but changes the measurement cost. The two pictures
+give identical energies and very different resource profiles, and Section~\ref{sec:transform}
+quantifies the difference.
+
+\section{Validation}
+\label{sec:valid}
+Nothing below is taken on trust:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item The Pauli decomposition round-trips to $\le 9\times10^{-16}$ on random Hermitian matrices for
+$n=1$--$4$, with zero imaginary residual.
+\item Ground-state energies agree with the repository's own
+\texttt{exact\_ground\_state\_energy} to $\le 2.3\times10^{-13}$ across all five models and all sizes (the largest residual is \texttt{TFIM} at $n=12$, where the ground state comes from sparse \texttt{eigsh} rather than dense diagonalisation).
+\item Every transform matrix is unitary to $\le 7\times10^{-16}$, and the two identities the
+benchmark relies on are reproduced exactly:
+$\mathrm{QFT}\ket{0\cdots0}=\ket{+}^{\otimes n}$ and $\mathrm{FFFT}\ket{0\cdots0}=\ket{0\cdots0}$,
+both to $|\langle\cdot\rangle|^{2}=1.000000000000$.
+\item The repository's spin-language \texttt{TightBinding} Hamiltonian is verified to be
+\emph{exactly} the Jordan-Wigner open free-fermion chain: $\max|H_{\rm spin}-H_{\rm fermion}|=0$ at
+$n=4,6,8$.
+\item Each sampling estimator is verified unbiased: at $4\times10^{6}$ shots all strategies agree
+with the exact expectation value to $\sim10^{-3}$.
+\end{itemize}
+
+\section{Result 1: the bare Hamiltonians need two or three settings}
+
+\input{tables/T1_bare}
+
+Every model needs a \textbf{constant} number of settings, independent of system size: two for
+\texttt{TightBinding}, \texttt{XY} and \texttt{TFIM}, three for \texttt{Heisenberg} and
+\texttt{XXZ}. The number of Pauli terms grows linearly with $n$, but they keep collapsing into the
+same few settings, because a nearest-neighbour chain reuses the same few Pauli letters on every
+bond.
+
+Under general (non-qubit-wise) commutation, \texttt{Heisenberg} and \texttt{XXZ} drop further from
+three groups to two --- but that saving requires an entangling Clifford circuit before readout, so
+it trades measurement settings for gate depth and is not obviously worth taking.
+
+Grouping is worth between $2.0\times$ and $9.8\times$ in shots, and \textbf{the benefit grows with
+system size} (Figure~\ref{fig:M1}, right), because more terms pile into the same fixed number of
+settings as $n$ increases.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/M1_bare_cost.pdf}
+\caption[Measurement cost of the bare Hamiltonians]{Left: Pauli terms grow linearly with $n$.
+Centre: the number of measurement settings does not grow at all. Right: consequently the shot saving
+from grouping increases with system size.}
+\label{fig:M1}
+\end{figure}
+
+\section{Result 2: which qubit, which basis}
+
+Table~\ref{tab:basis} is the direct answer. The pattern is simpler than one might expect:
+\textbf{no model requires a mixed per-qubit setting}. Within any one setting every qubit takes the
+same basis, because these Hamiltonians are uniform nearest-neighbour chains --- there is no term
+that asks for $X$ on one qubit and $Y$ on its neighbour in a way that survives grouping.
+
+\input{tables/T2_basis}
+
+Read practically, the recipe for each model is:
+
+\begin{center}\small
+\begin{tabular}{@{}lp{10.6cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Measurement recipe} \\
+\midrule
+\texttt{TightBinding}, \texttt{XY} & Two circuits. (1) Hadamard on every qubit, read $Z$. (2)
+$S^{\dagger}H$ on every qubit, read $Z$. \\
+\texttt{Heisenberg}, \texttt{XXZ} & Three circuits: the two above, plus (3) read $Z$ directly with
+no gates at all. \\
+\texttt{TFIM} ($h{=}3$) & Two circuits. (1) read $Z$ directly, no gates --- this covers all five
+$ZZ$ terms. (2) Hadamard on every qubit, read $Z$ --- this covers all six field terms. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The $Z$ setting is free in gate terms, which is why \texttt{TFIM} is the cheapest model to
+measure despite having more terms than \texttt{TightBinding}.
+
+\section{Result 3: every transform in the benchmark makes this worse}
+\label{sec:transform}
+
+\input{tables/T3_transform}
+
+Moving a transform onto the observable is catastrophic for measurement cost. At $n=6$ the QFT turns
+\texttt{TightBinding} from 10 terms in 2 settings into \textbf{904 terms in 63 settings} --- a
+$31\times$ increase in the number of circuits that must be executed. The reason is structural: $H$
+is a sum of $O(n)$ local Pauli terms, while $F^{\dagger}HF$ for a global entangling $F$ is dense,
+and its Pauli expansion grows toward $4^{n}$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/M2_transform_cost.pdf}
+\caption[Transform effect on the observable]{Effect of moving each transform onto the observable at
+$n=6$. Note the logarithmic axes. Only the sine transform (rightmost bar in each group) reduces
+cost, and only for the two free-fermion models, where it reaches exact diagonalisation.}
+\label{fig:M2}
+\end{figure}
+
+\noindent This vindicates the benchmark's engineering choice --- putting the transform in the
+circuit, where it costs $O(n^{2})$ gates but leaves the measurement untouched --- while showing that
+the transforms have nothing to offer on this axis either.
+
+\flag{One clarification worth recording:} the Hadamard layer, which
+Section~\ref{sec:transform} of the main report identified as the $\theta=0$ equivalent of a
+before-QFT, leaves the measurement cost \emph{exactly} unchanged (10 terms, 2 settings at $n=6$).
+It maps $X\!\leftrightarrow\!Z$ and $Y\!\to\!-Y$, which is a relabelling of the Pauli basis. It is
+free in every sense measured here.
+
+\section{Result 4: the benchmark used the wrong Fourier transform}
+
+The most consequential finding is not about the QFT but about the FFFT, which the 2D campaign
+adopted precisely \emph{because} it is the transform that diagonalises free fermions.
+
+\input{tables/T4_bc}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{figures/M3_boundary.pdf}
+\caption[Boundary conditions decide the transform]{Off-diagonal weight after rotation, tight-binding
+chain at $n=6$. Blue bars are exact diagonalisation. Each transform diagonalises exactly one
+boundary condition.}
+\label{fig:M3}
+\end{figure}
+
+\noindent The DFT-based FFFT diagonalises the \textbf{periodic} chain to machine precision --- and
+leaves $35$--$50\%$ of the weight off-diagonal on the \textbf{open} chain. The discrete sine
+transform does exactly the reverse.
+
+This matters because \flag{every Hamiltonian in the benchmark is an open chain}, while the
+diagnostic that justified the FFFT (\path{2D Experiments/code/verify_ffft_vs_qft.py}) was run on
+\emph{periodic} chains. The diagnostic was correct about periodic systems and was then applied to
+open ones.
+
+The constructive consequence is the strongest result here. The fermionic sine transform --- the
+Gaussian circuit for the DST-I basis
+$v_k[j]=\sqrt{2/(N{+}1)}\,\sin\!\big((j{+}1)(k{+}1)\pi/(N{+}1)\big)$, implementable with the same
+$O(n^{2})$ Givens network as the FFFT --- reduces \texttt{TightBinding} and \texttt{XY} to:
+
+\begin{center}
+\textbf{one measurement setting, all-$Z$, zero rotation gates}, at $n=4,6,8$, to $\le10^{-15}$.
+\end{center}
+
+\noindent For \texttt{Heisenberg} and \texttt{XXZ} it gives a partial reduction (off-diagonal weight
+$0.82\to0.45$ and $0.94\to0.26$ at $n=6$) but cannot diagonalise them: they are genuinely
+interacting, and no Gaussian transform will. For \texttt{TFIM} it makes matters \emph{worse}
+($0.96\to0.98$), because the transverse-field Ising chain maps to a free-fermion problem with
+\emph{pairing} terms, which needs a Bogoliubov rotation rather than a particle-number-conserving
+mode rotation.
+
+\section{Result 5: does grouping help the optimizer?}
+
+The preceding results are about cost. This one is about outcome: at a \emph{fixed} shot budget, does
+spending it on fewer settings give the optimizer a better answer? We hold everything constant ---
+$n=4$, \texttt{EfficientSU2\_linear}, COBYLA, 150 iterations, 20 seeds, 1024 shots per energy
+evaluation, final parameters re-scored exactly --- and vary only how those 1024 shots are divided.
+
+\input{tables/T5_shots}
+
+\noindent \textbf{Grouping helps every model, consistently.} Paired by seed against term-by-term
+readout, the qubit-wise-commuting readout wins 15--18 of 20 seeds on every model, with Cliff's
+$\delta$ between $-0.31$ and $-0.66$ (medium to large, favouring grouping). The median error falls
+by $5$--$20$ percentage points. \texttt{TFIM} benefits most, from 35.5\% to 15.3\%, because its two
+settings absorb the largest fraction of its terms.
+
+\textbf{The Hamiltonian-matched readout helps more still.} Where the fermionic sine transform
+applies --- the two free-fermion models --- collapsing to a single all-$Z$ setting beats the grouped
+readout again: 28.99\% against 40.52\% on \texttt{TightBinding} ($\delta=-0.805$ against naive, a
+large effect) and 30.62\% against 39.49\% on \texttt{XY}.
+
+Two honest qualifications. The absolute errors are high across the board, because 1024 shots per
+evaluation at 150 COBYLA iterations is a deliberately tight budget chosen to make the readout
+difference visible; these are not converged VQE runs. And the \texttt{adapted} arm pays an extra
+$O(n^{2})$ Givens network in circuit depth, which this experiment does not charge it for --- it
+measures shot efficiency, not total resource cost.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/M4_shot_experiment.pdf}
+\caption[Finite-shot VQE experiment]{VQE at a fixed 1024-shot budget per energy evaluation, $n=4$,
+\texttt{EfficientSU2\_linear}, COBYLA, 150 iterations, 20 seeds, final parameters re-scored exactly.
+Bars are medians with interquartile ranges.}
+\label{fig:M4}
+\end{figure}
+
+\section{What this means for the project}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+\item \textbf{The measurement axis was never explored, and it is the one where a transform could
+have paid off.} Accuracy was measured analytically 97\% of the time; measurement cost was never
+recorded at all.
+\item \textbf{Grouping is free money and was already being taken.} PennyLane groups automatically
+under finite shots, so the benchmark got the $2$--$10\times$ saving without choosing it. Nothing was
+lost --- but nothing was measured either.
+\item \textbf{The benchmark's transforms are strictly harmful on this axis.} Any future claim that a
+Fourier wrapper is ``efficient'' must account for the $10$--$30\times$ increase in measurement
+settings if the rotation is ever moved onto the observable.
+\item \textbf{The FFFT was matched to the wrong boundary condition.} This is a concrete, fixable
+error, and it plausibly explains part of why the 2D FFFT arms performed so poorly.
+\item \textbf{There is a real result available here.} ``The fermionic sine transform reduces
+open-chain free-fermion VQE to a single all-$Z$ measurement'' is a positive, quantitative,
+reproducible finding --- and it is the only transform result in this project that points upward.
+\end{enumerate}
+
+\section{Limitations}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item Grouping uses greedy colouring, which is an upper bound on the minimum number of settings. A
+better grouping could only \emph{improve} the bare-Hamiltonian numbers, which strengthens rather
+than weakens the conclusion.
+\item Shot costs in Equation~\eqref{eq:shots} are evaluated at the exact ground state. Away from
+convergence the variances, and hence the savings, differ.
+\item The transform analysis is exact but limited to $n\le6$ for full grouping, because the rotated
+observable has up to $4^{n}$ terms and grouping is quadratic in that count.
+\item The finite-shot VQE experiment is $n=4$, one ansatz, one optimizer, 20 seeds. It demonstrates
+the mechanism; it does not establish a scaling law.
+\item Only particle-number-conserving Gaussian transforms were implemented. The Bogoliubov rotation
+that \texttt{TFIM} would need is identified but not built.
+\item This analysis covers the 1D models only. The 2D Fermi-Hubbard Hamiltonian is interacting, so
+no Gaussian transform diagonalises it at $U>0$ either.
+\end{itemize}
+
+\section{Suggested next steps}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item Run the free-fermion models with the FSFT readout at larger $n$ and finite shots; the
+single-setting advantage should grow with system size.
+\item Implement the Bogoliubov rotation for \texttt{TFIM} and check whether it also collapses to one
+setting.
+\item Record measurement settings and shot counts as first-class metrics in the benchmark's result
+CSVs, alongside \texttt{rel\_error\_pct}.
+\item Re-examine the 2D FFFT arms under the correct boundary condition for the lattice actually
+used.
+\end{enumerate}
+
+\vspace{0.4cm}\hrule\vspace{0.2cm}
+{\small\noindent\textbf{Reproduction.} Every figure and table is generated from the JSON outputs in
+\path{data/} by the scripts in \path{scripts/}; see \path{README.md}. The analysis reads the
+Hamiltonian and circuit definitions directly from \path{qft_vqe/}, so it describes the code that
+produced the benchmark, not a re-implementation of it.}
+
+\end{document}

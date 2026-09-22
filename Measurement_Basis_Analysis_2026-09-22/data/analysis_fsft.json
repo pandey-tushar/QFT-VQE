@@ -1,0 +1,402 @@
+[
+ {
+  "model": "TightBinding",
+  "n": 4,
+  "transform": "None",
+  "offdiag": 1.0,
+  "n_terms": 6,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 8
+ },
+ {
+  "model": "TightBinding",
+  "n": 4,
+  "transform": "QFT",
+  "offdiag": 0.8660254037844387,
+  "n_terms": 112,
+  "n_qwc": 22,
+  "all_Z": false,
+  "rotation_gates": 56
+ },
+ {
+  "model": "TightBinding",
+  "n": 4,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5,
+  "n_terms": 20,
+  "n_qwc": 10,
+  "all_Z": false,
+  "rotation_gates": 28
+ },
+ {
+  "model": "TightBinding",
+  "n": 4,
+  "transform": "FSFT (DST)",
+  "offdiag": 2.537277325792489e-16,
+  "n_terms": 4,
+  "n_qwc": 1,
+  "all_Z": true,
+  "rotation_gates": 0
+ },
+ {
+  "model": "TightBinding",
+  "n": 6,
+  "transform": "None",
+  "offdiag": 1.0,
+  "n_terms": 10,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 12
+ },
+ {
+  "model": "TightBinding",
+  "n": 6,
+  "transform": "QFT",
+  "offdiag": 0.8660254037844379,
+  "n_terms": 904,
+  "n_qwc": 63,
+  "all_Z": false,
+  "rotation_gates": 272
+ },
+ {
+  "model": "TightBinding",
+  "n": 6,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.40824829046386396,
+  "n_terms": 50,
+  "n_qwc": 28,
+  "all_Z": false,
+  "rotation_gates": 72
+ },
+ {
+  "model": "TightBinding",
+  "n": 6,
+  "transform": "FSFT (DST)",
+  "offdiag": 1.0707017223264355e-15,
+  "n_terms": 6,
+  "n_qwc": 1,
+  "all_Z": true,
+  "rotation_gates": 0
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 4,
+  "transform": "None",
+  "offdiag": 0.8164965809277259,
+  "n_terms": 9,
+  "n_qwc": 3,
+  "all_Z": false,
+  "rotation_gates": 8
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 4,
+  "transform": "QFT",
+  "offdiag": 0.9128709291752769,
+  "n_terms": 126,
+  "n_qwc": 23,
+  "all_Z": false,
+  "rotation_gates": 60
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 4,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5590169943749475,
+  "n_terms": 78,
+  "n_qwc": 35,
+  "all_Z": false,
+  "rotation_gates": 99
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 4,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.3711842908553349,
+  "n_terms": 24,
+  "n_qwc": 11,
+  "all_Z": false,
+  "rotation_gates": 32
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 6,
+  "transform": "None",
+  "offdiag": 0.816496580927726,
+  "n_terms": 15,
+  "n_qwc": 3,
+  "all_Z": false,
+  "rotation_gates": 12
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 6,
+  "transform": "QFT",
+  "offdiag": 0.9128709291752783,
+  "n_terms": 992,
+  "n_qwc": 64,
+  "all_Z": false,
+  "rotation_gates": 278
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 6,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5527707983925644,
+  "n_terms": 497,
+  "n_qwc": 152,
+  "all_Z": false,
+  "rotation_gates": 618
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 6,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.4456898650208597,
+  "n_terms": 111,
+  "n_qwc": 40,
+  "all_Z": false,
+  "rotation_gates": 172
+ },
+ {
+  "model": "XYModel",
+  "n": 4,
+  "transform": "None",
+  "offdiag": 1.0,
+  "n_terms": 6,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 8
+ },
+ {
+  "model": "XYModel",
+  "n": 4,
+  "transform": "QFT",
+  "offdiag": 0.8660254037844387,
+  "n_terms": 112,
+  "n_qwc": 22,
+  "all_Z": false,
+  "rotation_gates": 56
+ },
+ {
+  "model": "XYModel",
+  "n": 4,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5,
+  "n_terms": 20,
+  "n_qwc": 10,
+  "all_Z": false,
+  "rotation_gates": 28
+ },
+ {
+  "model": "XYModel",
+  "n": 4,
+  "transform": "FSFT (DST)",
+  "offdiag": 2.537277325792489e-16,
+  "n_terms": 4,
+  "n_qwc": 1,
+  "all_Z": true,
+  "rotation_gates": 0
+ },
+ {
+  "model": "XYModel",
+  "n": 6,
+  "transform": "None",
+  "offdiag": 1.0,
+  "n_terms": 10,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 12
+ },
+ {
+  "model": "XYModel",
+  "n": 6,
+  "transform": "QFT",
+  "offdiag": 0.8660254037844379,
+  "n_terms": 904,
+  "n_qwc": 63,
+  "all_Z": false,
+  "rotation_gates": 272
+ },
+ {
+  "model": "XYModel",
+  "n": 6,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.40824829046386396,
+  "n_terms": 50,
+  "n_qwc": 28,
+  "all_Z": false,
+  "rotation_gates": 72
+ },
+ {
+  "model": "XYModel",
+  "n": 6,
+  "transform": "FSFT (DST)",
+  "offdiag": 1.0707017223264355e-15,
+  "n_terms": 6,
+  "n_qwc": 1,
+  "all_Z": true,
+  "rotation_gates": 0
+ },
+ {
+  "model": "XXZModel",
+  "n": 4,
+  "transform": "None",
+  "offdiag": 0.9428090415820632,
+  "n_terms": 9,
+  "n_qwc": 3,
+  "all_Z": false,
+  "rotation_gates": 8
+ },
+ {
+  "model": "XXZModel",
+  "n": 4,
+  "transform": "QFT",
+  "offdiag": 0.8819171036881963,
+  "n_terms": 122,
+  "n_qwc": 23,
+  "all_Z": false,
+  "rotation_gates": 60
+ },
+ {
+  "model": "XXZModel",
+  "n": 4,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5204164998665332,
+  "n_terms": 78,
+  "n_qwc": 34,
+  "all_Z": false,
+  "rotation_gates": 96
+ },
+ {
+  "model": "XXZModel",
+  "n": 4,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.21430335024428782,
+  "n_terms": 24,
+  "n_qwc": 11,
+  "all_Z": false,
+  "rotation_gates": 32
+ },
+ {
+  "model": "XXZModel",
+  "n": 6,
+  "transform": "None",
+  "offdiag": 0.9428090415820634,
+  "n_terms": 15,
+  "n_qwc": 3,
+  "all_Z": false,
+  "rotation_gates": 12
+ },
+ {
+  "model": "XXZModel",
+  "n": 6,
+  "transform": "QFT",
+  "offdiag": 0.8819171036881955,
+  "n_terms": 966,
+  "n_qwc": 64,
+  "all_Z": false,
+  "rotation_gates": 278
+ },
+ {
+  "model": "XXZModel",
+  "n": 6,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.4614791034954478,
+  "n_terms": 497,
+  "n_qwc": 152,
+  "all_Z": false,
+  "rotation_gates": 618
+ },
+ {
+  "model": "XXZModel",
+  "n": 6,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.25731916354488127,
+  "n_terms": 111,
+  "n_qwc": 40,
+  "all_Z": false,
+  "rotation_gates": 172
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 4,
+  "transform": "None",
+  "offdiag": 0.9607689228305227,
+  "n_terms": 7,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 4
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 4,
+  "transform": "QFT",
+  "offdiag": 0.6504436355879902,
+  "n_terms": 85,
+  "n_qwc": 12,
+  "all_Z": false,
+  "rotation_gates": 34
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 4,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.9781261520022707,
+  "n_terms": 146,
+  "n_qwc": 45,
+  "all_Z": false,
+  "rotation_gates": 126
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 4,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.977175416632958,
+  "n_terms": 76,
+  "n_qwc": 26,
+  "all_Z": false,
+  "rotation_gates": 72
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 6,
+  "transform": "None",
+  "offdiag": 0.956689206214921,
+  "n_terms": 11,
+  "n_qwc": 2,
+  "all_Z": false,
+  "rotation_gates": 6
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 6,
+  "transform": "QFT",
+  "offdiag": 0.682716408851619,
+  "n_terms": 677,
+  "n_qwc": 38,
+  "all_Z": false,
+  "rotation_gates": 181
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 6,
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.9821859628078193,
+  "n_terms": 1899,
+  "n_qwc": 375,
+  "all_Z": false,
+  "rotation_gates": 1459
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 6,
+  "transform": "FSFT (DST)",
+  "offdiag": 0.9827287488635711,
+  "n_terms": 897,
+  "n_qwc": 146,
+  "all_Z": false,
+  "rotation_gates": 566
+ }
+]

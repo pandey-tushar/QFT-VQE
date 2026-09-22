@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table 1 --- measurement cost of the bare Hamiltonians]{\textbf{Table 1 --- measurement cost of the bare Hamiltonians.} ``QWC'' is the number of qubit-wise-commuting measurement settings (constant in $n$ for every model); ``GC'' the number of generally commuting groups. ``Saving'' is shots$_{\rm naive}$/shots$_{\rm grouped}$ for energy precision $\varepsilon=10^{-3}$ under variance-optimal allocation, evaluated at the exact ground state. Shot counts are for $n=12$.}\label{tab:bare}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Terms, $n{=}4\!\to\!12$} & \textbf{QWC} & \textbf{GC} & \textbf{save $n{=}4$} & \textbf{save $n{=}12$} & \textbf{shots naive} & \textbf{shots grp.} \\
+\midrule
+TightBinding & 6/10/14/18/22 & 2 & 2 & 2.00 & 7.23 & $6.4\times10^{7}$ & $8.8\times10^{6}$ \\
+XY & 6/10/14/18/22 & 2 & 2 & 2.00 & 7.23 & $2.6\times10^{8}$ & $3.5\times10^{7}$ \\
+Heisenberg & 9/15/21/27/33 & 3 & 2 & 2.35 & 9.78 & $6.0\times10^{8}$ & $6.1\times10^{7}$ \\
+XXZ & 9/15/21/27/33 & 3 & 2 & 2.28 & 9.24 & $4.1\times10^{8}$ & $4.5\times10^{7}$ \\
+TFIM ($h{=}3$) & 7/11/15/19/23 & 2 & 2 & 2.42 & 8.17 & $3.6\times10^{8}$ & $4.4\times10^{7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

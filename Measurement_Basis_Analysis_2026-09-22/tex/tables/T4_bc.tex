@@ -1,0 +1,13 @@
+\begin{table}[htbp]\centering\small
+\caption[Table 4 --- boundary conditions and transforms]{\textbf{Table 4 --- boundary conditions decide which transform works.} Off-diagonal Frobenius weight of the Jordan-Wigner tight-binding Hamiltonian after rotation; $0$ means the transform is the exact eigenbasis. Term and setting counts are at $n=8$. Each transform diagonalises exactly one boundary condition, and the project's chains are open.}\label{tab:bc}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Boundary} & \textbf{Transform} & \textbf{offdiag $n{=}4$} & \textbf{$n{=}6$} & \textbf{$n{=}8$} & \textbf{terms} & \textbf{settings} & \textbf{diagonalised?} \\
+\midrule
+open & FFFT (DFT) & $0.5$ & $0.41$ & $0.35$ & 100 & 54 & no \\
+open & FSFT (DST) & \textbf{$2.5\times10^{-16}$} & \textbf{$1.1\times10^{-15}$} & \textbf{$6.4\times10^{-16}$} & 8 & 1 & \textbf{yes} \\
+periodic & FFFT (DFT) & \textbf{$3.4\times10^{-16}$} & \textbf{$1.6\times10^{-15}$} & \textbf{$1.2\times10^{-15}$} & 6 & 1 & \textbf{yes} \\
+periodic & FSFT (DST) & $0.32$ & $0.31$ & $0.29$ & 32 & 16 & no \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table 2 --- per-qubit measurement basis]{\textbf{Table 2 --- which qubit is measured in which basis.} The complete measurement recipe at $n=6$. Each setting is one circuit execution. Every model turns out to need only \emph{uniform} settings: within a setting every qubit takes the same basis, so no model requires a mixed per-qubit pattern.}\label{tab:basis}
+\begin{tabular}{@{}llccp{1.5cm}p{4.6cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Setting} & \textbf{Per-qubit basis} & \textbf{Terms} & \textbf{Rotation gates} & \textbf{What to apply before readout} \\
+\midrule
+TightBinding & 1 & \texttt{XXXXXX} & 5 & 6 & $H$ on every qubit \\
+ & 2 & \texttt{YYYYYY} & 5 & 6 & $S^{\dagger}H$ on every qubit \\
+\addlinespace
+XY & 1 & \texttt{XXXXXX} & 5 & 6 & $H$ on every qubit \\
+ & 2 & \texttt{YYYYYY} & 5 & 6 & $S^{\dagger}H$ on every qubit \\
+\addlinespace
+Heisenberg & 1 & \texttt{XXXXXX} & 5 & 6 & $H$ on every qubit \\
+ & 2 & \texttt{YYYYYY} & 5 & 6 & $S^{\dagger}H$ on every qubit \\
+ & 3 & \texttt{ZZZZZZ} & 5 & 0 & none --- direct $Z$ readout \\
+\addlinespace
+XXZ & 1 & \texttt{XXXXXX} & 5 & 6 & $H$ on every qubit \\
+ & 2 & \texttt{YYYYYY} & 5 & 6 & $S^{\dagger}H$ on every qubit \\
+ & 3 & \texttt{ZZZZZZ} & 5 & 0 & none --- direct $Z$ readout \\
+\addlinespace
+TFIM ($h{=}3$) & 1 & \texttt{ZZZZZZ} & 5 & 0 & none --- direct $Z$ readout \\
+ & 2 & \texttt{XXXXXX} & 6 & 6 & $H$ on every qubit \\
+\addlinespace
+\bottomrule
+\end{tabular}
+\end{table}

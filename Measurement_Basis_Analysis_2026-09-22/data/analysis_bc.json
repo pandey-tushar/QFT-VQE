@@ -1,0 +1,122 @@
+[
+ {
+  "n": 4,
+  "boundary": "open",
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.5,
+  "n_terms": 20,
+  "n_qwc": 10,
+  "all_Z": false,
+  "diagonalised": false
+ },
+ {
+  "n": 4,
+  "boundary": "open",
+  "transform": "FSFT (DST)",
+  "offdiag": 2.537277325792489e-16,
+  "n_terms": 4,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 4,
+  "boundary": "periodic",
+  "transform": "FFFT (DFT)",
+  "offdiag": 3.390027720289959e-16,
+  "n_terms": 2,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 4,
+  "boundary": "periodic",
+  "transform": "FSFT (DST)",
+  "offdiag": 0.3162277660168379,
+  "n_terms": 8,
+  "n_qwc": 4,
+  "all_Z": false,
+  "diagonalised": false
+ },
+ {
+  "n": 6,
+  "boundary": "open",
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.40824829046386396,
+  "n_terms": 50,
+  "n_qwc": 28,
+  "all_Z": false,
+  "diagonalised": false
+ },
+ {
+  "n": 6,
+  "boundary": "open",
+  "transform": "FSFT (DST)",
+  "offdiag": 1.0707017223264355e-15,
+  "n_terms": 6,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 6,
+  "boundary": "periodic",
+  "transform": "FFFT (DFT)",
+  "offdiag": 1.5820891308744478e-15,
+  "n_terms": 6,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 6,
+  "boundary": "periodic",
+  "transform": "FSFT (DST)",
+  "offdiag": 0.3086066999241836,
+  "n_terms": 18,
+  "n_qwc": 8,
+  "all_Z": false,
+  "diagonalised": false
+ },
+ {
+  "n": 8,
+  "boundary": "open",
+  "transform": "FFFT (DFT)",
+  "offdiag": 0.35355339059327384,
+  "n_terms": 100,
+  "n_qwc": 54,
+  "all_Z": false,
+  "diagonalised": false
+ },
+ {
+  "n": 8,
+  "boundary": "open",
+  "transform": "FSFT (DST)",
+  "offdiag": 6.392159073866886e-16,
+  "n_terms": 8,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 8,
+  "boundary": "periodic",
+  "transform": "FFFT (DFT)",
+  "offdiag": 1.1886446748696223e-15,
+  "n_terms": 6,
+  "n_qwc": 1,
+  "all_Z": true,
+  "diagonalised": true
+ },
+ {
+  "n": 8,
+  "boundary": "periodic",
+  "transform": "FSFT (DST)",
+  "offdiag": 0.2886751345948141,
+  "n_terms": 32,
+  "n_qwc": 16,
+  "all_Z": false,
+  "diagonalised": false
+ }
+]

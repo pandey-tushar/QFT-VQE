@@ -1,0 +1,189 @@
+[
+ {
+  "model": "TightBinding",
+  "n": 6,
+  "n_terms": 10,
+  "n_settings": 2,
+  "settings": [
+   {
+    "index": 1,
+    "basis": "XXXXXX",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:H",
+     "q1:H",
+     "q2:H",
+     "q3:H",
+     "q4:H",
+     "q5:H"
+    ]
+   },
+   {
+    "index": 2,
+    "basis": "YYYYYY",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:S+H",
+     "q1:S+H",
+     "q2:S+H",
+     "q3:S+H",
+     "q4:S+H",
+     "q5:S+H"
+    ]
+   }
+  ]
+ },
+ {
+  "model": "XYModel",
+  "n": 6,
+  "n_terms": 10,
+  "n_settings": 2,
+  "settings": [
+   {
+    "index": 1,
+    "basis": "XXXXXX",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:H",
+     "q1:H",
+     "q2:H",
+     "q3:H",
+     "q4:H",
+     "q5:H"
+    ]
+   },
+   {
+    "index": 2,
+    "basis": "YYYYYY",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:S+H",
+     "q1:S+H",
+     "q2:S+H",
+     "q3:S+H",
+     "q4:S+H",
+     "q5:S+H"
+    ]
+   }
+  ]
+ },
+ {
+  "model": "HeisenbergXXX",
+  "n": 6,
+  "n_terms": 15,
+  "n_settings": 3,
+  "settings": [
+   {
+    "index": 1,
+    "basis": "XXXXXX",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:H",
+     "q1:H",
+     "q2:H",
+     "q3:H",
+     "q4:H",
+     "q5:H"
+    ]
+   },
+   {
+    "index": 2,
+    "basis": "YYYYYY",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:S+H",
+     "q1:S+H",
+     "q2:S+H",
+     "q3:S+H",
+     "q4:S+H",
+     "q5:S+H"
+    ]
+   },
+   {
+    "index": 3,
+    "basis": "ZZZZZZ",
+    "n_terms": 5,
+    "n_rotation_gates": 0,
+    "gates": []
+   }
+  ]
+ },
+ {
+  "model": "XXZModel",
+  "n": 6,
+  "n_terms": 15,
+  "n_settings": 3,
+  "settings": [
+   {
+    "index": 1,
+    "basis": "XXXXXX",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:H",
+     "q1:H",
+     "q2:H",
+     "q3:H",
+     "q4:H",
+     "q5:H"
+    ]
+   },
+   {
+    "index": 2,
+    "basis": "YYYYYY",
+    "n_terms": 5,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:S+H",
+     "q1:S+H",
+     "q2:S+H",
+     "q3:S+H",
+     "q4:S+H",
+     "q5:S+H"
+    ]
+   },
+   {
+    "index": 3,
+    "basis": "ZZZZZZ",
+    "n_terms": 5,
+    "n_rotation_gates": 0,
+    "gates": []
+   }
+  ]
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "n": 6,
+  "n_terms": 11,
+  "n_settings": 2,
+  "settings": [
+   {
+    "index": 1,
+    "basis": "ZZZZZZ",
+    "n_terms": 5,
+    "n_rotation_gates": 0,
+    "gates": []
+   },
+   {
+    "index": 2,
+    "basis": "XXXXXX",
+    "n_terms": 6,
+    "n_rotation_gates": 6,
+    "gates": [
+     "q0:H",
+     "q1:H",
+     "q2:H",
+     "q3:H",
+     "q4:H",
+     "q5:H"
+    ]
+   }
+  ]
+ }
+]
