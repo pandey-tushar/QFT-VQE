@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table 7 --- location of basis conflicts]{\textbf{Table 7 --- where the basis conflicts sit} ($n=8$). A conflict is a term pair that demands different non-identity bases on that qubit. Conflicts concentrate on the interior of the chain, because an interior site belongs to two bonds while an edge site belongs to one. For \texttt{TFIM} every conflict is anticommuting; for the others only half are.}\label{tab:conflictloc}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{Conflicts per qubit ($q_1\ldots q_8$)} & \textbf{of which anticommuting} & \textbf{interior/edge} \\
+\midrule
+TightBinding & 1 4 4 4 4 4 4 1 & 0 2 2 2 2 2 2 0 & 4$\times$ \\
+XY & 1 4 4 4 4 4 4 1 & 0 2 2 2 2 2 2 0 & 4$\times$ \\
+Heisenberg & 3 12 12 12 12 12 12 3 & 0 6 6 6 6 6 6 0 & 4$\times$ \\
+XXZ & 3 12 12 12 12 12 12 3 & 0 6 6 6 6 6 6 0 & 4$\times$ \\
+TFIM ($h{=}3$) & 1 2 2 2 2 2 2 1 & 1 2 2 2 2 2 2 1 & 2$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

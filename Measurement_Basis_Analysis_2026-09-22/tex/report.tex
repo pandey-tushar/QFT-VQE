@@ -131,6 +131,7 @@ with the exact expectation value to $\sim10^{-3}$.
 \end{itemize}
 
 \section{Result 1: the bare Hamiltonians need two or three settings}
+\label{sec:bare}
 
 \input{tables/T1_bare}
 
@@ -157,6 +158,7 @@ from grouping increases with system size.}
 \end{figure}
 
 \section{Result 2: which qubit, which basis}
+\label{sec:basis}
 
 Table~\ref{tab:basis} is the direct answer. The pattern is simpler than one might expect:
 \textbf{no model requires a mixed per-qubit setting}. Within any one setting every qubit takes the
@@ -184,6 +186,108 @@ $ZZ$ terms. (2) Hadamard on every qubit, read $Z$ --- this covers all six field 
 
 \noindent The $Z$ setting is free in gate terms, which is why \texttt{TFIM} is the cheapest model to
 measure despite having more terms than \texttt{TightBinding}.
+
+\section{The commutation structure behind the settings}
+\label{sec:comm}
+
+Sections~\ref{sec:bare}--\ref{sec:basis} reported \emph{how many} settings each Hamiltonian needs.
+This section reports the structure that produces that number, since the grouping is a consequence,
+not an input.
+
+\subsection{Two relations, not one}
+Any two Pauli strings either \textbf{commute} or \textbf{anticommute} --- there is no third case.
+Writing $c(A,B)$ for the number of qubits on which $A$ and $B$ carry \emph{different}
+non-identity letters:
+\begin{align}
+A,B \ \text{commute} \quad&\Longleftrightarrow\quad c(A,B) \ \text{is even},\\
+A,B \ \text{qubit-wise commute} \quad&\Longleftrightarrow\quad c(A,B)=0 .
+\end{align}
+These are different questions and they have different operational meanings:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Commuting} means a shared eigenbasis exists at all, so the two terms \emph{could} be
+measured together --- but reaching that basis may require an entangling Clifford circuit.
+\item \textbf{Qubit-wise commuting} means single-qubit rotations suffice. This is the relation that
+sets the number of cheap measurement settings, and it is strictly stronger.
+\end{itemize}
+The gap between them is where an entangling readout could buy something. Table~\ref{tab:commstruct}
+measures both, exhaustively, over every pair.
+
+\input{tables/C1_commstruct}
+
+\noindent Reading the table:
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item The Hamiltonians are \textbf{highly structured}: 83--87\% of pairs commute, and 73--87\%
+commute qubit-wise. For comparison, two uniformly random Pauli strings commute with probability
+exactly $1/2$.
+\item \texttt{Heisenberg} and \texttt{XXZ} have 21 pairs that commute but are \emph{not} qubit-wise
+compatible. Those pairs are the reason these two models need three cheap settings but only two if an
+entangling readout is allowed. A concrete instance at $n=4$: $XXII$ and $YYII$ conflict on two
+qubits, so $c=2$ is even and they commute --- yet no single-qubit rotation can read both.
+\item \texttt{TFIM} has \textbf{zero} such pairs: every conflicting pair anticommutes outright. Its
+two settings are therefore already optimal, and no entangling readout can improve them. That is a
+structural statement, not an empirical one.
+\end{itemize}
+
+\subsection{Where the conflicts live}
+Because the analysis is pairwise and per qubit, each conflict can be located.
+
+\input{tables/C2_conflictloc}
+
+\noindent Conflicts concentrate on the \textbf{interior} of the chain by a factor of four: an
+interior site belongs to two bonds and therefore appears in twice as many terms as an edge site.
+The edge qubits are comparatively unconstrained. This is the only qubit-to-qubit asymmetry in the
+whole analysis --- and it still does not produce a mixed basis pattern, because the interior
+conflicts are between \emph{settings}, not within one.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/C3_conflict_location.pdf}
+\caption[Conflict location]{Basis conflicts per qubit at $n=8$. Left: all conflicts. Right: the
+anticommuting subset. For \texttt{TFIM} the two curves coincide, which is the structural reason an
+entangling readout cannot help it.}
+\label{fig:C3}
+\end{figure}
+
+\subsection{What the transforms do to this structure}
+
+\input{tables/C3_commtransform}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/C1_commutation_matrices.pdf}
+\caption[Commutation matrices]{The commutation structure of \texttt{TightBinding} at $n=4$, before
+and after transformation. Top row: which pairs commute. Bottom row: which pairs are qubit-wise
+compatible. Left, the bare Hamiltonian is sparse and highly ordered. Centre, after the QFT the
+structure is visually indistinguishable from noise. Right, after the sine transform every pair is
+compatible and one setting suffices.}
+\label{fig:C1}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/C2_commutation_vs_transform.pdf}
+\caption[Commutation vs transform]{Fraction of commuting (left) and qubit-wise commuting (right)
+pairs for each transform, all five models, $n=4$. The dashed line is the random-operator baseline.}
+\label{fig:C2}
+\end{figure}
+
+\noindent The pattern is sharp and consistent across every model:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \flag{Every Fourier-type transform drives the commuting fraction to $49$--$51\%$} --- the
+random-operator value. The QFT, both AQFTs, the fractional QFT and, on the interacting models, the
+FFFT all destroy the structure completely. The operator that comes out is, as far as commutation is
+concerned, indistinguishable from a random one.
+\item \textbf{The Hadamard layer changes nothing at all}: 73\%/53\% before and after, same settings,
+same terms. It permutes Pauli letters ($X\!\leftrightarrow\!Z$, $Y\!\to\!-Y$) and permutation cannot
+alter commutation. This is the cleanest demonstration that it is free.
+\item \textbf{The sine transform is the only one that improves the structure}, and only where it is
+the correct eigenbasis: \texttt{TightBinding} and \texttt{XY} go to $100\%$ commuting, $100\%$
+qubit-wise, one setting. On \texttt{Heisenberg} it helps partially ($67\%\!\to\!62\%$ commuting but
+$24$ terms instead of $9$), and on \texttt{TFIM} it hurts.
+\end{enumerate}
+
+\noindent This also answers a question the grouping counts alone could not: the transforms do not
+merely add terms, they \emph{scramble the relations between them}. A Hamiltonian with 112 terms and
+random commutation structure is far worse than one with 112 structured terms, because there is
+nothing left for a grouping algorithm to exploit.
 
 \section{Result 3: every transform in the benchmark makes this worse}
 \label{sec:transform}

@@ -21,7 +21,7 @@ This folder supplies it. For every 1D Hamiltonian it answers, exactly:
 
 ---
 
-## The three findings
+## The four findings
 
 ### 1. The bare Hamiltonians are already near-optimal
 
@@ -42,7 +42,50 @@ with n. And the settings are uniform — **no model needs a mixed per-qubit patt
 | Heisenberg, XXZ | the two above, plus (3) read Z directly — **no gates at all**. |
 | TFIM | (1) read Z directly, no gates. (2) `H` on every qubit, read Z. |
 
-### 2. Every transform in the benchmark makes measurement worse
+### 2. The commutation structure behind those numbers
+
+Any two Pauli terms either **commute** or **anticommute** — no third case. But that's a weaker
+question than the one that matters:
+
+- **commute** = a shared eigenbasis exists (may need an *entangling* readout)
+- **qubit-wise commute** = single-qubit rotations suffice ← this sets the number of cheap settings
+
+Measured exhaustively over every pair, n=8:
+
+| Model | Pairs | Commute | Anticommute | Qubit-wise | Commute-but-not-QWC | Settings | w/ entangling |
+|---|---|---|---|---|---|---|---|
+| TightBinding, XY | 91 | 79 (87%) | 12 | 72 (79%) | 7 | 2 | 2 |
+| Heisenberg, XXZ | 210 | 174 (83%) | 36 | 153 (73%) | **21** | 3 | **2** |
+| TFIM | 105 | 91 (87%) | 14 | 91 (87%) | **0** | 2 | 2 |
+
+- Your Hamiltonians are **highly structured** — 83–87% commuting, vs **exactly 50% for a random
+  operator**.
+- Heisenberg/XXZ have 21 pairs that commute but need different single-qubit bases (e.g. `XXII` and
+  `YYII` conflict on two qubits — even, so they commute, but no single-qubit rotation reads both).
+  That gap is exactly why they need 3 cheap settings but only 2 with an entangling readout.
+- **TFIM has zero such pairs** — every conflict anticommutes outright. Its 2 settings are already
+  optimal; no entangling readout can ever help it. That's structural, not empirical.
+
+**Where the conflicts sit:** on the chain *interior*, by exactly 4×. An interior site sits on two
+bonds, an edge site on one. It is the only qubit-to-qubit asymmetry in the whole analysis.
+
+**What the transforms do to the structure** (n=4, shown as *terms / % commuting / settings*):
+
+| Transform | TightBinding | Heisenberg | TFIM |
+|---|---|---|---|
+| none | 6 / 73% / 2 | 9 / 67% / 3 | 7 / 71% / 2 |
+| Hadamard layer | 6 / 73% / 2 | 9 / 67% / 3 | 7 / 71% / 2 |
+| **sine (FSFT)** | **4 / 100% / 1** | 24 / 62% / 11 | 76 / 54% / 26 |
+| FFFT | 20 / 58% / 10 | 78 / 50% / 35 | 146 / 51% / 45 |
+| QFT | 112 / **50%** / 22 | 126 / **50%** / 23 | 85 / 51% / 12 |
+| FracQFT | 222 / **50%** / 81 | 254 / **50%** / 81 | 255 / **50%** / 81 |
+
+**Every Fourier-type transform lands at 49–51% — the random-operator value.** They don't just add
+terms, they *scramble the relations between them*, leaving a grouping algorithm nothing to exploit.
+The Hadamard layer changes nothing (it permutes Pauli letters, and permutation can't alter
+commutation). The sine transform is the only one that improves the structure.
+
+### 3. Every transform in the benchmark makes measurement worse
 
 At n = 6, moving the transform onto the observable (`F†HF`):
 
@@ -58,7 +101,7 @@ The QFT costs a **31× increase in circuits to execute**. This vindicates the be
 put the transform in the *circuit* rather than the observable — but confirms the transforms have
 nothing to offer on this axis either.
 
-### 3. The benchmark used the wrong Fourier transform
+### 4. The benchmark used the wrong Fourier transform
 
 The 2D campaign adopted the FFFT precisely because it diagonalises free fermions. It does — **for
 periodic chains**. Every Hamiltonian in the benchmark is an **open** chain:
@@ -101,9 +144,13 @@ scripts/                   everything, see below
 | `jw.py` | explicit Jordan-Wigner operators, matching the repo's own `verify_ffft_vs_qft.py` |
 | `analyze.py` | Part A — bare Hamiltonian settings, basis maps, shot costs |
 | `analyze_b.py` | Part B — rotated-observable cost for every transform |
+| `commutation.py` | pairwise commutation / anticommutation, per-qubit conflict location |
+| `commutation_transforms.py` | the same structure after each transform |
 | `analyze_bc.py` | Part C — which transform diagonalises which boundary condition |
 | `shot_experiment.py` | Part D — finite-shot VQE at a fixed budget, three readout strategies |
-| `make_tables.py` / `make_figs.py` | all tables and figures |
+| `make_tables.py` / `make_figs.py` | measurement-cost tables and figures |
+| `make_tables_comm.py` / `make_figs_comm.py` | commutation tables and figures |
+| `audit.py` | re-verifies all 32 headline numbers |
 
 ### Reproducing
 
@@ -114,8 +161,13 @@ python3 scripts/analyze.py          # Part A
 python3 scripts/analyze_b.py        # Part B
 python3 scripts/analyze_bc.py       # Part C
 python3 scripts/shot_experiment.py  # Part D  (~30 min)
+python3 scripts/commutation.py
+python3 scripts/commutation_transforms.py
 python3 scripts/make_tables.py
+python3 scripts/make_tables_comm.py
 python3 scripts/make_figs.py
+python3 scripts/make_figs_comm.py
+python3 scripts/audit.py
 tectonic tex/report.tex
 ```
 

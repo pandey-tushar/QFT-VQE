@@ -56,4 +56,28 @@ def wins(m, s):
     c=sorted(set(v)&set(base)); return sum(1 for k in c if v[k]<base[k])
 ck("qwc wins >= 15/20 on every model", True,
    all(wins(m,"qwc") >= 15 for m in ["TightBinding","XYModel","HeisenbergXXX","XXZModel","TransverseIsing_h3"]))
+
+CJ = json.load(open(f"{W}/commutation.json"))
+CT = json.load(open(f"{W}/commutation_transforms.json"))
+cj = lambda m, n, k: CJ[m][str(n)][k]
+ct = lambda m, t, k: next(x[k] for x in CT if x["model"] == m and x["transform"] == t)
+ck("commute+anticommute == all pairs (no 3rd case)", True,
+   all(cj(m,8,"n_commuting")+cj(m,8,"n_anticommuting") == cj(m,8,"n_pairs") for m in
+       ["TightBinding","XYModel","HeisenbergXXX","XXZModel","TransverseIsing_h3"]))
+ck("TFIM has zero commute-but-not-QWC pairs", 0, cj("TransverseIsing_h3",8,"n_commuting_not_qwc"))
+ck("Heisenberg commute-but-not-QWC at n=8", 21, cj("HeisenbergXXX",8,"n_commuting_not_qwc"))
+ck("bare commuting fraction is structured (>0.8 at n=8)", True,
+   all(cj(m,8,"frac_commuting") > 0.8 for m in ["TightBinding","HeisenbergXXX","TransverseIsing_h3"]))
+ck("interior/edge conflict ratio == 4 (TightBinding n=8)", 4.0,
+   max(cj("TightBinding",8,"per_qubit_conflicts"))/min(cj("TightBinding",8,"per_qubit_conflicts")))
+ck("Hadamard layer preserves commutation structure", True,
+   all(abs(ct(m,"Hadamard-layer","frac_commuting") - ct(m,"None","frac_commuting")) < 1e-12
+       for m in ["TightBinding","HeisenbergXXX","TransverseIsing_h3"]))
+ck("every Fourier transform lands at the random 50% baseline", True,
+   all(0.48 <= ct(m,t,"frac_commuting") <= 0.52
+       for m in ["TightBinding","HeisenbergXXX","TransverseIsing_h3"]
+       for t in ["QFT","AQFT2","AQFT3","FracQFT-a05"]))
+ck("FSFT gives TightBinding 100% commuting, 1 setting", (1.0, 1),
+   (ct("TightBinding","FSFT (DST)","frac_commuting"), ct("TightBinding","FSFT (DST)","settings_qwc")))
+
 print(f"\n{ok} checks passed, {bad} failed -> {'ALL CONSISTENT' if bad==0 else 'INCONSISTENT'}")

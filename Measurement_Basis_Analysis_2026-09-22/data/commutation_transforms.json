@@ -1,0 +1,1122 @@
+[
+ {
+  "model": "TightBinding",
+  "transform": "None",
+  "n": 4,
+  "n_terms": 6,
+  "n_qubits": 4,
+  "n_pairs": 15,
+  "n_commuting": 11,
+  "n_anticommuting": 4,
+  "n_qwc": 8,
+  "n_commuting_not_qwc": 3,
+  "frac_commuting": 0.7333333333333333,
+  "frac_qwc": 0.5333333333333333,
+  "per_qubit_conflicts": [
+   1,
+   4,
+   4,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   2,
+   2,
+   0
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ },
+ {
+  "model": "TightBinding",
+  "transform": "QFT",
+  "n": 4,
+  "n_terms": 112,
+  "n_qubits": 4,
+  "n_pairs": 6216,
+  "n_commuting": 3082,
+  "n_anticommuting": 3134,
+  "n_qwc": 1320,
+  "n_commuting_not_qwc": 1762,
+  "frac_commuting": 0.49581724581724584,
+  "frac_qwc": 0.21235521235521235,
+  "per_qubit_conflicts": [
+   1440,
+   2300,
+   2396,
+   1286
+  ],
+  "per_qubit_anticommuting": [
+   752,
+   1244,
+   1260,
+   602
+  ],
+  "settings_qwc": 22,
+  "settings_gc": 19
+ },
+ {
+  "model": "TightBinding",
+  "transform": "AQFT2",
+  "n": 4,
+  "n_terms": 64,
+  "n_qubits": 4,
+  "n_pairs": 2016,
+  "n_commuting": 1020,
+  "n_anticommuting": 996,
+  "n_qwc": 432,
+  "n_commuting_not_qwc": 588,
+  "frac_commuting": 0.5059523809523809,
+  "frac_qwc": 0.21428571428571427,
+  "per_qubit_conflicts": [
+   176,
+   748,
+   987,
+   517
+  ],
+  "per_qubit_anticommuting": [
+   90,
+   410,
+   533,
+   219
+  ],
+  "settings_qwc": 21,
+  "settings_gc": 13
+ },
+ {
+  "model": "TightBinding",
+  "transform": "AQFT3",
+  "n": 4,
+  "n_terms": 102,
+  "n_qubits": 4,
+  "n_pairs": 5151,
+  "n_commuting": 2528,
+  "n_anticommuting": 2623,
+  "n_qwc": 1010,
+  "n_commuting_not_qwc": 1518,
+  "frac_commuting": 0.49077848961366727,
+  "frac_qwc": 0.19607843137254902,
+  "per_qubit_conflicts": [
+   688,
+   1952,
+   2348,
+   1375
+  ],
+  "per_qubit_anticommuting": [
+   352,
+   1056,
+   1238,
+   653
+  ],
+  "settings_qwc": 25,
+  "settings_gc": 19
+ },
+ {
+  "model": "TightBinding",
+  "transform": "FracQFT-a05",
+  "n": 4,
+  "n_terms": 222,
+  "n_qubits": 4,
+  "n_pairs": 24531,
+  "n_commuting": 12147,
+  "n_anticommuting": 12384,
+  "n_qwc": 3039,
+  "n_commuting_not_qwc": 9108,
+  "frac_commuting": 0.4951693775223187,
+  "frac_qwc": 0.12388406506053565,
+  "per_qubit_conflicts": [
+   9408,
+   9408,
+   12288,
+   8352
+  ],
+  "per_qubit_anticommuting": [
+   4800,
+   4800,
+   6240,
+   4104
+  ],
+  "settings_qwc": 81,
+  "settings_gc": 31
+ },
+ {
+  "model": "TightBinding",
+  "transform": "FFFT (DFT)",
+  "n": 4,
+  "n_terms": 20,
+  "n_qubits": 4,
+  "n_pairs": 190,
+  "n_commuting": 110,
+  "n_anticommuting": 80,
+  "n_qwc": 57,
+  "n_commuting_not_qwc": 53,
+  "frac_commuting": 0.5789473684210527,
+  "frac_qwc": 0.3,
+  "per_qubit_conflicts": [
+   24,
+   65,
+   72,
+   25
+  ],
+  "per_qubit_anticommuting": [
+   12,
+   28,
+   36,
+   4
+  ],
+  "settings_qwc": 10,
+  "settings_gc": 5
+ },
+ {
+  "model": "TightBinding",
+  "transform": "FSFT (DST)",
+  "n": 4,
+  "n_terms": 4,
+  "n_qubits": 4,
+  "n_pairs": 6,
+  "n_commuting": 6,
+  "n_anticommuting": 0,
+  "n_qwc": 6,
+  "n_commuting_not_qwc": 0,
+  "frac_commuting": 1.0,
+  "frac_qwc": 1.0,
+  "per_qubit_conflicts": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "settings_qwc": 1,
+  "settings_gc": 1
+ },
+ {
+  "model": "TightBinding",
+  "transform": "Hadamard-layer",
+  "n": 4,
+  "n_terms": 6,
+  "n_qubits": 4,
+  "n_pairs": 15,
+  "n_commuting": 11,
+  "n_anticommuting": 4,
+  "n_qwc": 8,
+  "n_commuting_not_qwc": 3,
+  "frac_commuting": 0.7333333333333333,
+  "frac_qwc": 0.5333333333333333,
+  "per_qubit_conflicts": [
+   1,
+   4,
+   4,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   2,
+   2,
+   0
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ },
+ {
+  "model": "XYModel",
+  "transform": "None",
+  "n": 4,
+  "n_terms": 6,
+  "n_qubits": 4,
+  "n_pairs": 15,
+  "n_commuting": 11,
+  "n_anticommuting": 4,
+  "n_qwc": 8,
+  "n_commuting_not_qwc": 3,
+  "frac_commuting": 0.7333333333333333,
+  "frac_qwc": 0.5333333333333333,
+  "per_qubit_conflicts": [
+   1,
+   4,
+   4,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   2,
+   2,
+   0
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ },
+ {
+  "model": "XYModel",
+  "transform": "QFT",
+  "n": 4,
+  "n_terms": 112,
+  "n_qubits": 4,
+  "n_pairs": 6216,
+  "n_commuting": 3082,
+  "n_anticommuting": 3134,
+  "n_qwc": 1320,
+  "n_commuting_not_qwc": 1762,
+  "frac_commuting": 0.49581724581724584,
+  "frac_qwc": 0.21235521235521235,
+  "per_qubit_conflicts": [
+   1440,
+   2300,
+   2396,
+   1286
+  ],
+  "per_qubit_anticommuting": [
+   752,
+   1244,
+   1260,
+   602
+  ],
+  "settings_qwc": 22,
+  "settings_gc": 19
+ },
+ {
+  "model": "XYModel",
+  "transform": "AQFT2",
+  "n": 4,
+  "n_terms": 64,
+  "n_qubits": 4,
+  "n_pairs": 2016,
+  "n_commuting": 1020,
+  "n_anticommuting": 996,
+  "n_qwc": 432,
+  "n_commuting_not_qwc": 588,
+  "frac_commuting": 0.5059523809523809,
+  "frac_qwc": 0.21428571428571427,
+  "per_qubit_conflicts": [
+   176,
+   748,
+   987,
+   517
+  ],
+  "per_qubit_anticommuting": [
+   90,
+   410,
+   533,
+   219
+  ],
+  "settings_qwc": 21,
+  "settings_gc": 13
+ },
+ {
+  "model": "XYModel",
+  "transform": "AQFT3",
+  "n": 4,
+  "n_terms": 102,
+  "n_qubits": 4,
+  "n_pairs": 5151,
+  "n_commuting": 2528,
+  "n_anticommuting": 2623,
+  "n_qwc": 1010,
+  "n_commuting_not_qwc": 1518,
+  "frac_commuting": 0.49077848961366727,
+  "frac_qwc": 0.19607843137254902,
+  "per_qubit_conflicts": [
+   688,
+   1952,
+   2348,
+   1375
+  ],
+  "per_qubit_anticommuting": [
+   352,
+   1056,
+   1238,
+   653
+  ],
+  "settings_qwc": 25,
+  "settings_gc": 19
+ },
+ {
+  "model": "XYModel",
+  "transform": "FracQFT-a05",
+  "n": 4,
+  "n_terms": 222,
+  "n_qubits": 4,
+  "n_pairs": 24531,
+  "n_commuting": 12147,
+  "n_anticommuting": 12384,
+  "n_qwc": 3039,
+  "n_commuting_not_qwc": 9108,
+  "frac_commuting": 0.4951693775223187,
+  "frac_qwc": 0.12388406506053565,
+  "per_qubit_conflicts": [
+   9408,
+   9408,
+   12288,
+   8352
+  ],
+  "per_qubit_anticommuting": [
+   4800,
+   4800,
+   6240,
+   4104
+  ],
+  "settings_qwc": 81,
+  "settings_gc": 31
+ },
+ {
+  "model": "XYModel",
+  "transform": "FFFT (DFT)",
+  "n": 4,
+  "n_terms": 20,
+  "n_qubits": 4,
+  "n_pairs": 190,
+  "n_commuting": 110,
+  "n_anticommuting": 80,
+  "n_qwc": 57,
+  "n_commuting_not_qwc": 53,
+  "frac_commuting": 0.5789473684210527,
+  "frac_qwc": 0.3,
+  "per_qubit_conflicts": [
+   24,
+   65,
+   72,
+   25
+  ],
+  "per_qubit_anticommuting": [
+   12,
+   28,
+   36,
+   4
+  ],
+  "settings_qwc": 10,
+  "settings_gc": 5
+ },
+ {
+  "model": "XYModel",
+  "transform": "FSFT (DST)",
+  "n": 4,
+  "n_terms": 4,
+  "n_qubits": 4,
+  "n_pairs": 6,
+  "n_commuting": 6,
+  "n_anticommuting": 0,
+  "n_qwc": 6,
+  "n_commuting_not_qwc": 0,
+  "frac_commuting": 1.0,
+  "frac_qwc": 1.0,
+  "per_qubit_conflicts": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "settings_qwc": 1,
+  "settings_gc": 1
+ },
+ {
+  "model": "XYModel",
+  "transform": "Hadamard-layer",
+  "n": 4,
+  "n_terms": 6,
+  "n_qubits": 4,
+  "n_pairs": 15,
+  "n_commuting": 11,
+  "n_anticommuting": 4,
+  "n_qwc": 8,
+  "n_commuting_not_qwc": 3,
+  "frac_commuting": 0.7333333333333333,
+  "frac_qwc": 0.5333333333333333,
+  "per_qubit_conflicts": [
+   1,
+   4,
+   4,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   2,
+   2,
+   0
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "None",
+  "n": 4,
+  "n_terms": 9,
+  "n_qubits": 4,
+  "n_pairs": 36,
+  "n_commuting": 24,
+  "n_anticommuting": 12,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 9,
+  "frac_commuting": 0.6666666666666666,
+  "frac_qwc": 0.4166666666666667,
+  "per_qubit_conflicts": [
+   3,
+   12,
+   12,
+   3
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   6,
+   6,
+   0
+  ],
+  "settings_qwc": 3,
+  "settings_gc": 2
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "QFT",
+  "n": 4,
+  "n_terms": 126,
+  "n_qubits": 4,
+  "n_pairs": 7875,
+  "n_commuting": 3907,
+  "n_anticommuting": 3968,
+  "n_qwc": 1767,
+  "n_commuting_not_qwc": 2140,
+  "frac_commuting": 0.49612698412698414,
+  "frac_qwc": 0.22438095238095238,
+  "per_qubit_conflicts": [
+   1664,
+   2720,
+   2652,
+   2116
+  ],
+  "per_qubit_anticommuting": [
+   864,
+   1456,
+   1388,
+   1116
+  ],
+  "settings_qwc": 23,
+  "settings_gc": 21
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "AQFT2",
+  "n": 4,
+  "n_terms": 56,
+  "n_qubits": 4,
+  "n_pairs": 1540,
+  "n_commuting": 769,
+  "n_anticommuting": 771,
+  "n_qwc": 398,
+  "n_commuting_not_qwc": 371,
+  "frac_commuting": 0.4993506493506494,
+  "frac_qwc": 0.2584415584415584,
+  "per_qubit_conflicts": [
+   144,
+   540,
+   672,
+   301
+  ],
+  "per_qubit_anticommuting": [
+   74,
+   306,
+   379,
+   156
+  ],
+  "settings_qwc": 17,
+  "settings_gc": 12
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "AQFT3",
+  "n": 4,
+  "n_terms": 110,
+  "n_qubits": 4,
+  "n_pairs": 5995,
+  "n_commuting": 2947,
+  "n_anticommuting": 3048,
+  "n_qwc": 1253,
+  "n_commuting_not_qwc": 1694,
+  "frac_commuting": 0.4915763135946622,
+  "frac_qwc": 0.20900750625521267,
+  "per_qubit_conflicts": [
+   736,
+   2448,
+   2236,
+   1800
+  ],
+  "per_qubit_anticommuting": [
+   376,
+   1304,
+   1182,
+   938
+  ],
+  "settings_qwc": 26,
+  "settings_gc": 18
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "FracQFT-a05",
+  "n": 4,
+  "n_terms": 254,
+  "n_qubits": 4,
+  "n_pairs": 32131,
+  "n_commuting": 15939,
+  "n_anticommuting": 16192,
+  "n_qwc": 4491,
+  "n_commuting_not_qwc": 11448,
+  "frac_commuting": 0.49606299212598426,
+  "frac_qwc": 0.1397715601755314,
+  "per_qubit_conflicts": [
+   12288,
+   12288,
+   12288,
+   12160
+  ],
+  "per_qubit_anticommuting": [
+   6240,
+   6240,
+   6240,
+   6112
+  ],
+  "settings_qwc": 81,
+  "settings_gc": 37
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "FFFT (DFT)",
+  "n": 4,
+  "n_terms": 78,
+  "n_qubits": 4,
+  "n_pairs": 3003,
+  "n_commuting": 1515,
+  "n_anticommuting": 1488,
+  "n_qwc": 438,
+  "n_commuting_not_qwc": 1077,
+  "frac_commuting": 0.5044955044955045,
+  "frac_qwc": 0.14585414585414586,
+  "per_qubit_conflicts": [
+   960,
+   1155,
+   1200,
+   987
+  ],
+  "per_qubit_anticommuting": [
+   460,
+   556,
+   604,
+   452
+  ],
+  "settings_qwc": 35,
+  "settings_gc": 10
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "FSFT (DST)",
+  "n": 4,
+  "n_terms": 24,
+  "n_qubits": 4,
+  "n_pairs": 276,
+  "n_commuting": 172,
+  "n_anticommuting": 104,
+  "n_qwc": 81,
+  "n_commuting_not_qwc": 91,
+  "frac_commuting": 0.6231884057971014,
+  "frac_qwc": 0.29347826086956524,
+  "per_qubit_conflicts": [
+   85,
+   85,
+   85,
+   85
+  ],
+  "per_qubit_anticommuting": [
+   34,
+   34,
+   34,
+   34
+  ],
+  "settings_qwc": 11,
+  "settings_gc": 3
+ },
+ {
+  "model": "HeisenbergXXX",
+  "transform": "Hadamard-layer",
+  "n": 4,
+  "n_terms": 9,
+  "n_qubits": 4,
+  "n_pairs": 36,
+  "n_commuting": 24,
+  "n_anticommuting": 12,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 9,
+  "frac_commuting": 0.6666666666666666,
+  "frac_qwc": 0.4166666666666667,
+  "per_qubit_conflicts": [
+   3,
+   12,
+   12,
+   3
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   6,
+   6,
+   0
+  ],
+  "settings_qwc": 3,
+  "settings_gc": 3
+ },
+ {
+  "model": "XXZModel",
+  "transform": "None",
+  "n": 4,
+  "n_terms": 9,
+  "n_qubits": 4,
+  "n_pairs": 36,
+  "n_commuting": 24,
+  "n_anticommuting": 12,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 9,
+  "frac_commuting": 0.6666666666666666,
+  "frac_qwc": 0.4166666666666667,
+  "per_qubit_conflicts": [
+   3,
+   12,
+   12,
+   3
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   6,
+   6,
+   0
+  ],
+  "settings_qwc": 3,
+  "settings_gc": 2
+ },
+ {
+  "model": "XXZModel",
+  "transform": "QFT",
+  "n": 4,
+  "n_terms": 122,
+  "n_qubits": 4,
+  "n_pairs": 7381,
+  "n_commuting": 3665,
+  "n_anticommuting": 3716,
+  "n_qwc": 1557,
+  "n_commuting_not_qwc": 2108,
+  "frac_commuting": 0.49654518357946076,
+  "frac_qwc": 0.2109470261482184,
+  "per_qubit_conflicts": [
+   1600,
+   2720,
+   2400,
+   2116
+  ],
+  "per_qubit_anticommuting": [
+   832,
+   1456,
+   1168,
+   1116
+  ],
+  "settings_qwc": 23,
+  "settings_gc": 20
+ },
+ {
+  "model": "XXZModel",
+  "transform": "AQFT2",
+  "n": 4,
+  "n_terms": 58,
+  "n_qubits": 4,
+  "n_pairs": 1653,
+  "n_commuting": 844,
+  "n_anticommuting": 809,
+  "n_qwc": 314,
+  "n_commuting_not_qwc": 530,
+  "frac_commuting": 0.5105868118572293,
+  "frac_qwc": 0.1899576527525711,
+  "per_qubit_conflicts": [
+   160,
+   589,
+   792,
+   576
+  ],
+  "per_qubit_anticommuting": [
+   82,
+   305,
+   392,
+   278
+  ],
+  "settings_qwc": 21,
+  "settings_gc": 12
+ },
+ {
+  "model": "XXZModel",
+  "transform": "AQFT3",
+  "n": 4,
+  "n_terms": 110,
+  "n_qubits": 4,
+  "n_pairs": 5995,
+  "n_commuting": 2951,
+  "n_anticommuting": 3044,
+  "n_qwc": 1151,
+  "n_commuting_not_qwc": 1800,
+  "frac_commuting": 0.49224353628023354,
+  "frac_qwc": 0.1919933277731443,
+  "per_qubit_conflicts": [
+   736,
+   2448,
+   2236,
+   2024
+  ],
+  "per_qubit_anticommuting": [
+   376,
+   1304,
+   1084,
+   1048
+  ],
+  "settings_qwc": 26,
+  "settings_gc": 18
+ },
+ {
+  "model": "XXZModel",
+  "transform": "FracQFT-a05",
+  "n": 4,
+  "n_terms": 254,
+  "n_qubits": 4,
+  "n_pairs": 32131,
+  "n_commuting": 15939,
+  "n_anticommuting": 16192,
+  "n_qwc": 4491,
+  "n_commuting_not_qwc": 11448,
+  "frac_commuting": 0.49606299212598426,
+  "frac_qwc": 0.1397715601755314,
+  "per_qubit_conflicts": [
+   12288,
+   12288,
+   12288,
+   12160
+  ],
+  "per_qubit_anticommuting": [
+   6240,
+   6240,
+   6240,
+   6112
+  ],
+  "settings_qwc": 81,
+  "settings_gc": 34
+ },
+ {
+  "model": "XXZModel",
+  "transform": "FFFT (DFT)",
+  "n": 4,
+  "n_terms": 78,
+  "n_qubits": 4,
+  "n_pairs": 3003,
+  "n_commuting": 1515,
+  "n_anticommuting": 1488,
+  "n_qwc": 438,
+  "n_commuting_not_qwc": 1077,
+  "frac_commuting": 0.5044955044955045,
+  "frac_qwc": 0.14585414585414586,
+  "per_qubit_conflicts": [
+   960,
+   1155,
+   1200,
+   987
+  ],
+  "per_qubit_anticommuting": [
+   460,
+   556,
+   604,
+   452
+  ],
+  "settings_qwc": 34,
+  "settings_gc": 11
+ },
+ {
+  "model": "XXZModel",
+  "transform": "FSFT (DST)",
+  "n": 4,
+  "n_terms": 24,
+  "n_qubits": 4,
+  "n_pairs": 276,
+  "n_commuting": 172,
+  "n_anticommuting": 104,
+  "n_qwc": 81,
+  "n_commuting_not_qwc": 91,
+  "frac_commuting": 0.6231884057971014,
+  "frac_qwc": 0.29347826086956524,
+  "per_qubit_conflicts": [
+   85,
+   85,
+   85,
+   85
+  ],
+  "per_qubit_anticommuting": [
+   34,
+   34,
+   34,
+   34
+  ],
+  "settings_qwc": 11,
+  "settings_gc": 3
+ },
+ {
+  "model": "XXZModel",
+  "transform": "Hadamard-layer",
+  "n": 4,
+  "n_terms": 9,
+  "n_qubits": 4,
+  "n_pairs": 36,
+  "n_commuting": 24,
+  "n_anticommuting": 12,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 9,
+  "frac_commuting": 0.6666666666666666,
+  "frac_qwc": 0.4166666666666667,
+  "per_qubit_conflicts": [
+   3,
+   12,
+   12,
+   3
+  ],
+  "per_qubit_anticommuting": [
+   0,
+   6,
+   6,
+   0
+  ],
+  "settings_qwc": 3,
+  "settings_gc": 3
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "None",
+  "n": 4,
+  "n_terms": 7,
+  "n_qubits": 4,
+  "n_pairs": 21,
+  "n_commuting": 15,
+  "n_anticommuting": 6,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 0,
+  "frac_commuting": 0.7142857142857143,
+  "frac_qwc": 0.7142857142857143,
+  "per_qubit_conflicts": [
+   1,
+   2,
+   2,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   1,
+   2,
+   2,
+   1
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "QFT",
+  "n": 4,
+  "n_terms": 85,
+  "n_qubits": 4,
+  "n_pairs": 3570,
+  "n_commuting": 1814,
+  "n_anticommuting": 1756,
+  "n_qwc": 1070,
+  "n_commuting_not_qwc": 744,
+  "frac_commuting": 0.5081232492997199,
+  "frac_qwc": 0.29971988795518206,
+  "per_qubit_conflicts": [
+   560,
+   996,
+   1044,
+   940
+  ],
+  "per_qubit_anticommuting": [
+   312,
+   560,
+   600,
+   560
+  ],
+  "settings_qwc": 12,
+  "settings_gc": 16
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "AQFT2",
+  "n": 4,
+  "n_terms": 59,
+  "n_qubits": 4,
+  "n_pairs": 1711,
+  "n_commuting": 870,
+  "n_anticommuting": 841,
+  "n_qwc": 484,
+  "n_commuting_not_qwc": 386,
+  "frac_commuting": 0.5084745762711864,
+  "frac_qwc": 0.28287551139684397,
+  "per_qubit_conflicts": [
+   84,
+   560,
+   680,
+   385
+  ],
+  "per_qubit_anticommuting": [
+   44,
+   296,
+   382,
+   215
+  ],
+  "settings_qwc": 16,
+  "settings_gc": 12
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "AQFT3",
+  "n": 4,
+  "n_terms": 83,
+  "n_qubits": 4,
+  "n_pairs": 3403,
+  "n_commuting": 1700,
+  "n_anticommuting": 1703,
+  "n_qwc": 968,
+  "n_commuting_not_qwc": 732,
+  "frac_commuting": 0.49955921245959445,
+  "frac_qwc": 0.2844548927416985,
+  "per_qubit_conflicts": [
+   280,
+   1024,
+   1112,
+   959
+  ],
+  "per_qubit_anticommuting": [
+   148,
+   576,
+   636,
+   551
+  ],
+  "settings_qwc": 14,
+  "settings_gc": 15
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "FracQFT-a05",
+  "n": 4,
+  "n_terms": 255,
+  "n_qubits": 4,
+  "n_pairs": 32385,
+  "n_commuting": 16065,
+  "n_anticommuting": 16320,
+  "n_qwc": 4617,
+  "n_commuting_not_qwc": 11448,
+  "frac_commuting": 0.49606299212598426,
+  "frac_qwc": 0.1425660027790644,
+  "per_qubit_conflicts": [
+   12288,
+   12288,
+   12288,
+   12288
+  ],
+  "per_qubit_anticommuting": [
+   6240,
+   6240,
+   6240,
+   6240
+  ],
+  "settings_qwc": 81,
+  "settings_gc": 35
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "FFFT (DFT)",
+  "n": 4,
+  "n_terms": 146,
+  "n_qubits": 4,
+  "n_pairs": 10585,
+  "n_commuting": 5371,
+  "n_anticommuting": 5214,
+  "n_qwc": 1455,
+  "n_commuting_not_qwc": 3916,
+  "frac_commuting": 0.5074161549362305,
+  "frac_qwc": 0.1374586679263108,
+  "per_qubit_conflicts": [
+   4008,
+   4033,
+   4032,
+   4033
+  ],
+  "per_qubit_anticommuting": [
+   1951,
+   2006,
+   2005,
+   1964
+  ],
+  "settings_qwc": 45,
+  "settings_gc": 24
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "FSFT (DST)",
+  "n": 4,
+  "n_terms": 76,
+  "n_qubits": 4,
+  "n_pairs": 2850,
+  "n_commuting": 1542,
+  "n_anticommuting": 1308,
+  "n_qwc": 552,
+  "n_commuting_not_qwc": 990,
+  "frac_commuting": 0.5410526315789473,
+  "frac_qwc": 0.1936842105263158,
+  "per_qubit_conflicts": [
+   995,
+   1035,
+   1035,
+   995
+  ],
+  "per_qubit_anticommuting": [
+   477,
+   493,
+   493,
+   477
+  ],
+  "settings_qwc": 26,
+  "settings_gc": 11
+ },
+ {
+  "model": "TransverseIsing_h3",
+  "transform": "Hadamard-layer",
+  "n": 4,
+  "n_terms": 7,
+  "n_qubits": 4,
+  "n_pairs": 21,
+  "n_commuting": 15,
+  "n_anticommuting": 6,
+  "n_qwc": 15,
+  "n_commuting_not_qwc": 0,
+  "frac_commuting": 0.7142857142857143,
+  "frac_qwc": 0.7142857142857143,
+  "per_qubit_conflicts": [
+   1,
+   2,
+   2,
+   1
+  ],
+  "per_qubit_anticommuting": [
+   1,
+   2,
+   2,
+   1
+  ],
+  "settings_qwc": 2,
+  "settings_gc": 2
+ }
+]

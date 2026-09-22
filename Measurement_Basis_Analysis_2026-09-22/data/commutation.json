@@ -1,0 +1,1460 @@
+{
+ "TightBinding": {
+  "4": {
+   "n_terms": 6,
+   "n_qubits": 4,
+   "n_pairs": 15,
+   "n_commuting": 11,
+   "n_anticommuting": 4,
+   "n_qwc": 8,
+   "n_commuting_not_qwc": 3,
+   "frac_commuting": 0.7333333333333333,
+   "frac_qwc": 0.5333333333333333,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXX",
+    "YYYY"
+   ],
+   "terms": [
+    "XXII",
+    "YYII",
+    "IXXI",
+    "IYYI",
+    "IIXX",
+    "IIYY"
+   ],
+   "commute_matrix": [
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ]
+   ],
+   "qwc_matrix": [
+    [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1
+    ]
+   ]
+  },
+  "6": {
+   "n_terms": 10,
+   "n_qubits": 6,
+   "n_pairs": 45,
+   "n_commuting": 37,
+   "n_anticommuting": 8,
+   "n_qwc": 32,
+   "n_commuting_not_qwc": 5,
+   "frac_commuting": 0.8222222222222222,
+   "frac_qwc": 0.7111111111111111,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXX",
+    "YYYYYY"
+   ],
+   "terms": [
+    "XXIIII",
+    "YYIIII",
+    "IXXIII",
+    "IYYIII",
+    "IIXXII",
+    "IIYYII",
+    "IIIXXI",
+    "IIIYYI",
+    "IIIIXX",
+    "IIIIYY"
+   ]
+  },
+  "8": {
+   "n_terms": 14,
+   "n_qubits": 8,
+   "n_pairs": 91,
+   "n_commuting": 79,
+   "n_anticommuting": 12,
+   "n_qwc": 72,
+   "n_commuting_not_qwc": 7,
+   "frac_commuting": 0.8681318681318682,
+   "frac_qwc": 0.7912087912087912,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXXXX",
+    "YYYYYYYY"
+   ],
+   "terms": [
+    "XXIIIIII",
+    "YYIIIIII",
+    "IXXIIIII",
+    "IYYIIIII",
+    "IIXXIIII",
+    "IIYYIIII",
+    "IIIXXIII",
+    "IIIYYIII",
+    "IIIIXXII",
+    "IIIIYYII",
+    "IIIIIXXI",
+    "IIIIIYYI",
+    "IIIIIIXX",
+    "IIIIIIYY"
+   ]
+  }
+ },
+ "XYModel": {
+  "4": {
+   "n_terms": 6,
+   "n_qubits": 4,
+   "n_pairs": 15,
+   "n_commuting": 11,
+   "n_anticommuting": 4,
+   "n_qwc": 8,
+   "n_commuting_not_qwc": 3,
+   "frac_commuting": 0.7333333333333333,
+   "frac_qwc": 0.5333333333333333,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXX",
+    "YYYY"
+   ],
+   "terms": [
+    "XXII",
+    "YYII",
+    "IXXI",
+    "IYYI",
+    "IIXX",
+    "IIYY"
+   ],
+   "commute_matrix": [
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1
+    ]
+   ],
+   "qwc_matrix": [
+    [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1
+    ]
+   ]
+  },
+  "6": {
+   "n_terms": 10,
+   "n_qubits": 6,
+   "n_pairs": 45,
+   "n_commuting": 37,
+   "n_anticommuting": 8,
+   "n_qwc": 32,
+   "n_commuting_not_qwc": 5,
+   "frac_commuting": 0.8222222222222222,
+   "frac_qwc": 0.7111111111111111,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXX",
+    "YYYYYY"
+   ],
+   "terms": [
+    "XXIIII",
+    "YYIIII",
+    "IXXIII",
+    "IYYIII",
+    "IIXXII",
+    "IIYYII",
+    "IIIXXI",
+    "IIIYYI",
+    "IIIIXX",
+    "IIIIYY"
+   ]
+  },
+  "8": {
+   "n_terms": 14,
+   "n_qubits": 8,
+   "n_pairs": 91,
+   "n_commuting": 79,
+   "n_anticommuting": 12,
+   "n_qwc": 72,
+   "n_commuting_not_qwc": 7,
+   "frac_commuting": 0.8681318681318682,
+   "frac_qwc": 0.7912087912087912,
+   "per_qubit_conflicts": [
+    1,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXXXX",
+    "YYYYYYYY"
+   ],
+   "terms": [
+    "XXIIIIII",
+    "YYIIIIII",
+    "IXXIIIII",
+    "IYYIIIII",
+    "IIXXIIII",
+    "IIYYIIII",
+    "IIIXXIII",
+    "IIIYYIII",
+    "IIIIXXII",
+    "IIIIYYII",
+    "IIIIIXXI",
+    "IIIIIYYI",
+    "IIIIIIXX",
+    "IIIIIIYY"
+   ]
+  }
+ },
+ "HeisenbergXXX": {
+  "4": {
+   "n_terms": 9,
+   "n_qubits": 4,
+   "n_pairs": 36,
+   "n_commuting": 24,
+   "n_anticommuting": 12,
+   "n_qwc": 15,
+   "n_commuting_not_qwc": 9,
+   "frac_commuting": 0.6666666666666666,
+   "frac_qwc": 0.4166666666666667,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXX",
+    "YYYY",
+    "ZZZZ"
+   ],
+   "terms": [
+    "XXII",
+    "YYII",
+    "ZZII",
+    "IXXI",
+    "IYYI",
+    "IZZI",
+    "IIXX",
+    "IIYY",
+    "IIZZ"
+   ],
+   "commute_matrix": [
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "qwc_matrix": [
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  "6": {
+   "n_terms": 15,
+   "n_qubits": 6,
+   "n_pairs": 105,
+   "n_commuting": 81,
+   "n_anticommuting": 24,
+   "n_qwc": 66,
+   "n_commuting_not_qwc": 15,
+   "frac_commuting": 0.7714285714285715,
+   "frac_qwc": 0.6285714285714286,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXX",
+    "YYYYYY",
+    "ZZZZZZ"
+   ],
+   "terms": [
+    "XXIIII",
+    "YYIIII",
+    "ZZIIII",
+    "IXXIII",
+    "IYYIII",
+    "IZZIII",
+    "IIXXII",
+    "IIYYII",
+    "IIZZII",
+    "IIIXXI",
+    "IIIYYI",
+    "IIIZZI",
+    "IIIIXX",
+    "IIIIYY",
+    "IIIIZZ"
+   ]
+  },
+  "8": {
+   "n_terms": 21,
+   "n_qubits": 8,
+   "n_pairs": 210,
+   "n_commuting": 174,
+   "n_anticommuting": 36,
+   "n_qwc": 153,
+   "n_commuting_not_qwc": 21,
+   "frac_commuting": 0.8285714285714286,
+   "frac_qwc": 0.7285714285714285,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXXXX",
+    "YYYYYYYY",
+    "ZZZZZZZZ"
+   ],
+   "terms": [
+    "XXIIIIII",
+    "YYIIIIII",
+    "ZZIIIIII",
+    "IXXIIIII",
+    "IYYIIIII",
+    "IZZIIIII",
+    "IIXXIIII",
+    "IIYYIIII",
+    "IIZZIIII",
+    "IIIXXIII",
+    "IIIYYIII",
+    "IIIZZIII",
+    "IIIIXXII",
+    "IIIIYYII",
+    "IIIIZZII",
+    "IIIIIXXI",
+    "IIIIIYYI",
+    "IIIIIZZI",
+    "IIIIIIXX",
+    "IIIIIIYY",
+    "IIIIIIZZ"
+   ]
+  }
+ },
+ "XXZModel": {
+  "4": {
+   "n_terms": 9,
+   "n_qubits": 4,
+   "n_pairs": 36,
+   "n_commuting": 24,
+   "n_anticommuting": 12,
+   "n_qwc": 15,
+   "n_commuting_not_qwc": 9,
+   "frac_commuting": 0.6666666666666666,
+   "frac_qwc": 0.4166666666666667,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXX",
+    "YYYY",
+    "ZZZZ"
+   ],
+   "terms": [
+    "XXII",
+    "YYII",
+    "ZZII",
+    "IXXI",
+    "IYYI",
+    "IZZI",
+    "IIXX",
+    "IIYY",
+    "IIZZ"
+   ],
+   "commute_matrix": [
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "qwc_matrix": [
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   ]
+  },
+  "6": {
+   "n_terms": 15,
+   "n_qubits": 6,
+   "n_pairs": 105,
+   "n_commuting": 81,
+   "n_anticommuting": 24,
+   "n_qwc": 66,
+   "n_commuting_not_qwc": 15,
+   "frac_commuting": 0.7714285714285715,
+   "frac_qwc": 0.6285714285714286,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXX",
+    "YYYYYY",
+    "ZZZZZZ"
+   ],
+   "terms": [
+    "XXIIII",
+    "YYIIII",
+    "ZZIIII",
+    "IXXIII",
+    "IYYIII",
+    "IZZIII",
+    "IIXXII",
+    "IIYYII",
+    "IIZZII",
+    "IIIXXI",
+    "IIIYYI",
+    "IIIZZI",
+    "IIIIXX",
+    "IIIIYY",
+    "IIIIZZ"
+   ]
+  },
+  "8": {
+   "n_terms": 21,
+   "n_qubits": 8,
+   "n_pairs": 210,
+   "n_commuting": 174,
+   "n_anticommuting": 36,
+   "n_qwc": 153,
+   "n_commuting_not_qwc": 21,
+   "frac_commuting": 0.8285714285714286,
+   "frac_qwc": 0.7285714285714285,
+   "per_qubit_conflicts": [
+    3,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    3
+   ],
+   "per_qubit_anticommuting": [
+    0,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    0
+   ],
+   "settings_qwc": 3,
+   "settings_gc": 2,
+   "bases": [
+    "XXXXXXXX",
+    "YYYYYYYY",
+    "ZZZZZZZZ"
+   ],
+   "terms": [
+    "XXIIIIII",
+    "YYIIIIII",
+    "ZZIIIIII",
+    "IXXIIIII",
+    "IYYIIIII",
+    "IZZIIIII",
+    "IIXXIIII",
+    "IIYYIIII",
+    "IIZZIIII",
+    "IIIXXIII",
+    "IIIYYIII",
+    "IIIZZIII",
+    "IIIIXXII",
+    "IIIIYYII",
+    "IIIIZZII",
+    "IIIIIXXI",
+    "IIIIIYYI",
+    "IIIIIZZI",
+    "IIIIIIXX",
+    "IIIIIIYY",
+    "IIIIIIZZ"
+   ]
+  }
+ },
+ "TransverseIsing_h3": {
+  "4": {
+   "n_terms": 7,
+   "n_qubits": 4,
+   "n_pairs": 21,
+   "n_commuting": 15,
+   "n_anticommuting": 6,
+   "n_qwc": 15,
+   "n_commuting_not_qwc": 0,
+   "frac_commuting": 0.7142857142857143,
+   "frac_qwc": 0.7142857142857143,
+   "per_qubit_conflicts": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "ZZZZ",
+    "XXXX"
+   ],
+   "terms": [
+    "ZZII",
+    "IZZI",
+    "IIZZ",
+    "XIII",
+    "IXII",
+    "IIXI",
+    "IIIX"
+   ],
+   "commute_matrix": [
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "qwc_matrix": [
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   ]
+  },
+  "6": {
+   "n_terms": 11,
+   "n_qubits": 6,
+   "n_pairs": 55,
+   "n_commuting": 45,
+   "n_anticommuting": 10,
+   "n_qwc": 45,
+   "n_commuting_not_qwc": 0,
+   "frac_commuting": 0.8181818181818182,
+   "frac_qwc": 0.8181818181818182,
+   "per_qubit_conflicts": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "ZZZZZZ",
+    "XXXXXX"
+   ],
+   "terms": [
+    "ZZIIII",
+    "IZZIII",
+    "IIZZII",
+    "IIIZZI",
+    "IIIIZZ",
+    "XIIIII",
+    "IXIIII",
+    "IIXIII",
+    "IIIXII",
+    "IIIIXI",
+    "IIIIIX"
+   ]
+  },
+  "8": {
+   "n_terms": 15,
+   "n_qubits": 8,
+   "n_pairs": 105,
+   "n_commuting": 91,
+   "n_anticommuting": 14,
+   "n_qwc": 91,
+   "n_commuting_not_qwc": 0,
+   "frac_commuting": 0.8666666666666667,
+   "frac_qwc": 0.8666666666666667,
+   "per_qubit_conflicts": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "per_qubit_anticommuting": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "settings_qwc": 2,
+   "settings_gc": 2,
+   "bases": [
+    "ZZZZZZZZ",
+    "XXXXXXXX"
+   ],
+   "terms": [
+    "ZZIIIIII",
+    "IZZIIIII",
+    "IIZZIIII",
+    "IIIZZIII",
+    "IIIIZZII",
+    "IIIIIZZI",
+    "IIIIIIZZ",
+    "XIIIIIII",
+    "IXIIIIII",
+    "IIXIIIII",
+    "IIIXIIII",
+    "IIIIXIII",
+    "IIIIIXII",
+    "IIIIIIXI",
+    "IIIIIIIX"
+   ]
+  }
+ }
+}
