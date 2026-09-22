@@ -119,8 +119,19 @@ FFFT, just a DST-I basis instead of a DFT — reduces TightBinding and XY to
 
 > **one measurement setting, all-Z, zero rotation gates**, at n = 4, 6, 8, to ≤1e-15.
 
-It does not help Heisenberg or XXZ (genuinely interacting — no Gaussian transform will), and makes
-TFIM worse (it needs a Bogoliubov rotation, not a mode rotation).
+**But only on those two models.** On the other three it is actively harmful:
+
+| Model (n=6) | settings, no transform | settings, sine | |
+|---|---|---|---|
+| TightBinding, XY | 2 | **1** | better (exact) |
+| Heisenberg, XXZ | 3 | 40 | **13× worse** |
+| TFIM | 2 | 146 | **73× worse** |
+
+**The general rule: partial diagonalization is worse than none.** A transform that only partly
+diagonalizes still makes the operator dense — hundreds of terms, scrambled commutation — while
+delivering none of the payoff. The win exists only when the diagonalization is *exact*. Heisenberg
+and XXZ are genuinely interacting (no transform of this kind will ever work); TFIM needs a
+Bogoliubov rotation instead.
 
 ---
 

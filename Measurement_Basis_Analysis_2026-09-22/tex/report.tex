@@ -330,8 +330,8 @@ same terms. It permutes Pauli letters ($X\!\leftrightarrow\!Z$, $Y\!\to\!-Y$) an
 alter commutation. This is the cleanest demonstration that it is free.
 \item \textbf{The sine transform is the only one that improves the structure}, and only where it is
 the correct eigenbasis: \texttt{TightBinding} and \texttt{XY} go to $100\%$ commuting, $100\%$
-qubit-wise, one setting. On \texttt{Heisenberg} it helps partially ($67\%\!\to\!62\%$ commuting but
-$24$ terms instead of $9$), and on \texttt{TFIM} it hurts.
+qubit-wise, one setting. On \texttt{Heisenberg} it \emph{lowers} the commuting fraction ($67\%\!\to\!62\%$) while
+inflating the operator from 9 terms to 24, and on \texttt{TFIM} it hurts badly.
 \end{enumerate}
 
 \noindent This also answers a question the grouping counts alone could not: the transforms do not
@@ -401,12 +401,34 @@ $O(n^{2})$ Givens network as the FFFT --- reduces \texttt{TightBinding} and \tex
 \textbf{one measurement setting, all-$Z$, zero rotation gates}, at $n=4,6,8$, to $\le10^{-15}$.
 \end{center}
 
-\noindent For \texttt{Heisenberg} and \texttt{XXZ} it gives a partial reduction (off-diagonal weight
-$0.82\to0.45$ and $0.94\to0.26$ at $n=6$) but cannot diagonalise them: they are genuinely
-interacting, and no Gaussian transform will. For \texttt{TFIM} it makes matters \emph{worse}
-($0.96\to0.98$), because the transverse-field Ising chain maps to a free-fermion problem with
-\emph{pairing} terms, which needs a Bogoliubov rotation rather than a particle-number-conserving
-mode rotation.
+\flag{On the other three models it is actively harmful, and the reason generalises.} For
+\texttt{Heisenberg} and \texttt{XXZ} the sine transform \emph{does} reduce off-diagonal weight
+($0.82\to0.45$ and $0.94\to0.26$ at $n=6$) --- but it cannot diagonalise them, because they are
+genuinely interacting, and the measurement cost explodes anyway: from 15 terms in 3 settings to
+\textbf{111 terms in 40 settings}, a $13\times$ increase. For \texttt{TFIM} it is worse still,
+$0.96\to0.98$ off-diagonal and \textbf{897 terms in 146 settings}, a $73\times$ increase, because the
+transverse-field Ising chain maps to a free-fermion problem with \emph{pairing} terms and needs a
+Bogoliubov rotation rather than a particle-number-conserving mode rotation.
+
+\begin{center}\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{Model} ($n=6$) & \textbf{settings, no transform} & \textbf{settings, sine} & \\
+\midrule
+\texttt{TightBinding} & 2 & \textbf{1} & better (exact) \\
+\texttt{XY} & 2 & \textbf{1} & better (exact) \\
+\texttt{Heisenberg} & 3 & 40 & \flag{$13\times$ worse} \\
+\texttt{XXZ} & 3 & 40 & \flag{$13\times$ worse} \\
+\texttt{TFIM} & 2 & 146 & \flag{$73\times$ worse} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip\noindent\textbf{The general rule, which applies to every transform in this report:}
+\emph{partial diagonalisation is worse than none.} A transform that only partly diagonalises still
+makes the operator dense --- hundreds of Pauli terms, scattered commutation structure --- while
+delivering none of the payoff. The measurement win exists only when the diagonalisation is
+\emph{exact}, which is why it appears for precisely two models and nowhere else.
 
 \section{Result 5: does grouping help the optimizer?}
 

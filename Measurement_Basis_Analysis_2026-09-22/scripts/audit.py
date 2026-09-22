@@ -80,4 +80,15 @@ ck("every Fourier transform lands at the random 50% baseline", True,
 ck("FSFT gives TightBinding 100% commuting, 1 setting", (1.0, 1),
    (ct("TightBinding","FSFT (DST)","frac_commuting"), ct("TightBinding","FSFT (DST)","settings_qwc")))
 
+
+ck("sine helps ONLY TightBinding and XY (2 of 5)", ["TightBinding","XYModel"],
+   sorted([m for m in ["TightBinding","XYModel","HeisenbergXXX","XXZModel","TransverseIsing_h3"]
+    if next(x["n_qwc"] for x in F if x["model"]==m and x["n"]==6 and x["transform"]=="FSFT (DST)")
+     < next(x["n_qwc"] for x in F if x["model"]==m and x["n"]==6 and x["transform"]=="None")],
+    key=["TightBinding","XYModel"].index if False else None))
+for _m, _f in [("HeisenbergXXX", 13), ("XXZModel", 13), ("TransverseIsing_h3", 73)]:
+    _b = next(x["n_qwc"] for x in F if x["model"]==_m and x["n"]==6 and x["transform"]=="None")
+    _s = next(x["n_qwc"] for x in F if x["model"]==_m and x["n"]==6 and x["transform"]=="FSFT (DST)")
+    ck(f"sine makes {_m} ~{_f}x worse", _f, round(_s/_b), 0)
+
 print(f"\n{ok} checks passed, {bad} failed -> {'ALL CONSISTENT' if bad==0 else 'INCONSISTENT'}")
