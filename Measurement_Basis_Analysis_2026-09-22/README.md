@@ -124,6 +124,19 @@ TFIM worse (it needs a Bogoliubov rotation, not a mode rotation).
 
 ---
 
+## The pictures
+
+| Figure | What it shows |
+|---|---|
+| **`D1_hamiltonian_structure`** | **The Hamiltonian itself**, drawn — one row per Pauli term, one column per qubit, coloured by Pauli letter. Bare = clean staircase of X and Y. After sine = pure Z, one qubit per term (this is what "diagonalised" looks like). After QFT = 904 terms of every letter everywhere. |
+| **`D2_basis_assignment`** | **The measurement recipe**, drawn — one row per setting, one column per qubit, labelled with the basis. Every row is a single colour: no model needs a mixed per-qubit pattern. |
+| **`D3_commutation_all_models`** | Full commutation matrices for all five models. For TFIM the "commute" and "same setting" matrices are **identical** — the visual proof no entangling readout can help it. |
+| **`D4_letter_budget`** | Which Pauli letters each qubit is asked for. Bare: only X and Y. Sine: pure Z. QFT/FFFT: all three smeared everywhere. |
+| `C1_commutation_matrices` | TightBinding commutation, bare vs QFT vs sine — ordered → noise → uniform |
+| `C2_commutation_vs_transform` | Commuting fraction per transform, against the random 50% baseline |
+| `C3_conflict_location` | Conflicts per qubit — interior vs edge |
+| `M1`–`M4` | Settings, shot cost, boundary conditions, and the finite-shot VQE experiment |
+
 ## Contents
 
 ```
@@ -150,6 +163,7 @@ scripts/                   everything, see below
 | `shot_experiment.py` | Part D — finite-shot VQE at a fixed budget, three readout strategies |
 | `make_tables.py` / `make_figs.py` | measurement-cost tables and figures |
 | `make_tables_comm.py` / `make_figs_comm.py` | commutation tables and figures |
+| `make_figs_viz.py` | the D-series: Hamiltonians and basis assignment, drawn |
 | `audit.py` | re-verifies all 32 headline numbers |
 
 ### Reproducing
@@ -167,6 +181,7 @@ python3 scripts/make_tables.py
 python3 scripts/make_tables_comm.py
 python3 scripts/make_figs.py
 python3 scripts/make_figs_comm.py
+python3 scripts/make_figs_viz.py
 python3 scripts/audit.py
 tectonic tex/report.tex
 ```

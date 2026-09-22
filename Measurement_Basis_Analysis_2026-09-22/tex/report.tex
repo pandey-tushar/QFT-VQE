@@ -187,6 +187,36 @@ $ZZ$ terms. (2) Hadamard on every qubit, read $Z$ --- this covers all six field 
 \noindent The $Z$ setting is free in gate terms, which is why \texttt{TFIM} is the cheapest model to
 measure despite having more terms than \texttt{TightBinding}.
 
+\subsection{The Hamiltonians, drawn}
+Figure~\ref{fig:D1} shows the operator itself: one row per Pauli term, one column per qubit,
+coloured by which Pauli letter that term asks of that qubit. The bare Hamiltonian is a clean
+staircase --- each term touches exactly two neighbouring qubits, and only with $X$ or $Y$. After the
+sine transform every term touches exactly \emph{one} qubit, and only with $Z$: that is what ``exactly
+diagonalised'' looks like. After the QFT the same operator is 904 terms of every letter on every
+qubit.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/D1_hamiltonian_structure.pdf}
+\caption[The Hamiltonian, drawn]{The \texttt{TightBinding} Hamiltonian at $n=6$, before and after
+each transform. Rows are Pauli terms (sorted by coefficient magnitude), columns are qubits. Grey
+means the term does not act on that qubit. Note the horizontal scale differs: the QFT panel holds
+904 rows.}
+\label{fig:D1}
+\end{figure}
+
+Figure~\ref{fig:D2} is the measurement recipe itself, drawn the same way: one row per setting, one
+column per qubit, coloured and labelled by the basis that qubit is read in. Every row is a single
+colour, which is the visual statement that no model needs a mixed per-qubit pattern.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/D2_basis_assignment.pdf}
+\caption[Basis assignment]{The complete measurement recipe for all five models at $n=6$. Each row is
+one circuit execution; each cell is the basis that qubit is measured in. \texttt{TFIM}'s first
+setting is pure $Z$, so it needs no rotation gates at all.}
+\label{fig:D2}
+\end{figure}
+
+
 \section{The commutation structure behind the settings}
 \label{sec:comm}
 
@@ -228,6 +258,17 @@ two settings are therefore already optimal, and no entangling readout can improv
 structural statement, not an empirical one.
 \end{itemize}
 
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/D3_commutation_all_models.pdf}
+\caption[Commutation matrices, all models]{The full commutation structure of every model at $n=4$.
+Top row: which pairs commute. Bottom row: which pairs can share one measurement setting. For
+\texttt{TFIM} the two matrices are \emph{identical} --- the visual form of the statement that it has
+no commute-but-not-qubit-wise pairs, and therefore that an entangling readout cannot help it. For
+\texttt{Heisenberg} and \texttt{XXZ} the bottom matrix is strictly redder than the top, and that
+difference is exactly the 21 pairs of Table~\ref{tab:commstruct}.}
+\label{fig:D3}
+\end{figure}
+
 \subsection{Where the conflicts live}
 Because the analysis is pairwise and per qubit, each conflict can be located.
 
@@ -245,6 +286,15 @@ conflicts are between \emph{settings}, not within one.
 anticommuting subset. For \texttt{TFIM} the two curves coincide, which is the structural reason an
 entangling readout cannot help it.}
 \label{fig:C3}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/D4_letter_budget.pdf}
+\caption[Letter budget per qubit]{Which Pauli letters each qubit is asked for, as a share of the
+non-identity letters acting on it. Without a transform every qubit sees only $X$ and $Y$, in equal
+measure. The sine transform reduces every qubit to pure $Z$. The QFT and FFFT spread all three
+letters across every qubit, which is precisely why no cheap grouping survives.}
+\label{fig:D4}
 \end{figure}
 
 \subsection{What the transforms do to this structure}
