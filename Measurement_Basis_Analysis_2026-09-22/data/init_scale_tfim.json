@@ -1,0 +1,114 @@
+{
+ "init_0.1": [
+  {
+   "model": "HeisenbergXXX",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 3.5493416973331886,
+   "median_b": 3.5493674901923713,
+   "wins": 4,
+   "median_ratio": 1.0000055388510847
+  },
+  {
+   "model": "HeisenbergXXX",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 5.792839845516801,
+   "median_b": 6.154890104973035,
+   "wins": 3,
+   "median_ratio": 1.0000005333421695
+  },
+  {
+   "model": "TightBinding",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 8.381365827459646,
+   "median_b": 1.530961757543175,
+   "wins": 0,
+   "median_ratio": 0.182665591584835
+  },
+  {
+   "model": "TightBinding",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 6.408869653889401,
+   "median_b": 5.915140798154513,
+   "wins": 0,
+   "median_ratio": 0.9229597653756771
+  },
+  {
+   "model": "TransverseIsing_h3",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 0.0001894984323824,
+   "median_b": 0.0018199078780139,
+   "wins": 4,
+   "median_ratio": 7.99857290812756
+  },
+  {
+   "model": "TransverseIsing_h3",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 0.0002611962263688,
+   "median_b": 0.0069015560900007,
+   "wins": 5,
+   "median_ratio": 26.4228782549712
+  }
+ ],
+ "init_pi": [
+  {
+   "model": "HeisenbergXXX",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 3.5493301757067517,
+   "median_b": 3.5493316547160467,
+   "wins": 3,
+   "median_ratio": 1.0000072198702783
+  },
+  {
+   "model": "HeisenbergXXX",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 5.201199272108083,
+   "median_b": 6.154948539307221,
+   "wins": 4,
+   "median_ratio": 1.1874070136009742
+  },
+  {
+   "model": "TightBinding",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 1.5309585304702378,
+   "median_b": 1.5309620617474091,
+   "wins": 4,
+   "median_ratio": 1.0000081754600036
+  },
+  {
+   "model": "TightBinding",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 6.498336447264022,
+   "median_b": 4.606844356048518,
+   "wins": 2,
+   "median_ratio": 0.650779533786397
+  },
+  {
+   "model": "TransverseIsing_h3",
+   "n": 4,
+   "n_seeds": 5,
+   "median_a": 0.0039221715165854,
+   "median_b": 0.0027698620952398,
+   "wins": 3,
+   "median_ratio": 3.57853101443146
+  },
+  {
+   "model": "TransverseIsing_h3",
+   "n": 6,
+   "n_seeds": 5,
+   "median_a": 0.4863207064950876,
+   "median_b": 0.0329895712580694,
+   "wins": 1,
+   "median_ratio": 0.06783501261096855
+  }
+ ]
+}

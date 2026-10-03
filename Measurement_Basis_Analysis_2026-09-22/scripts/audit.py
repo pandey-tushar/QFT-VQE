@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Verify every headline number in the report against the JSON outputs."""
 import json, numpy as np, os
-W = "/tmp/qftmb/work"
+W = "/tmp/qv/repo/Measurement_Basis_Analysis_2026-09-22/data"
 ok = 0; bad = 0
 def ck(label, stated, actual, tol=0):
     global ok, bad
@@ -90,5 +90,23 @@ for _m, _f in [("HeisenbergXXX", 13), ("XXZModel", 13), ("TransverseIsing_h3", 7
     _b = next(x["n_qwc"] for x in F if x["model"]==_m and x["n"]==6 and x["transform"]=="None")
     _s = next(x["n_qwc"] for x in F if x["model"]==_m and x["n"]==6 and x["transform"]=="FSFT (DST)")
     ck(f"sine makes {_m} ~{_f}x worse", _f, round(_s/_b), 0)
+
+
+import pandas as pd
+RR = "/tmp/qv/repo"
+IS = json.load(open(f"{W}/init_scale_tfim.json"))
+g = lambda tag, m, n, k: next(x[k] for x in IS[tag] if x["model"] == m and x["n"] == n)
+ck("TFIM init 0.1 n=4 ratio ~8x", 8.0, round(g("init_0.1","TransverseIsing_h3",4,"median_ratio"),1), 0.1)
+ck("TFIM init 0.1 n=6 ratio ~26x", 26.4, round(g("init_0.1","TransverseIsing_h3",6,"median_ratio"),1), 0.1)
+ck("TFIM init 0.1 n=6 wins all seeds", 5, g("init_0.1","TransverseIsing_h3",6,"wins"))
+ck("TFIM effect GONE at init pi (n=6)", True, g("init_pi","TransverseIsing_h3",6,"median_ratio") < 1.0)
+ck("FFFT/HRotated appear in NO 1D result file", True,
+   not any(("FFFT" in m or "HRotated" in m)
+           for f in __import__("glob").glob(f"{RR}/results/*_raw.csv")
+           for m in pd.read_csv(f).method.unique()))
+ck("2D Hubbard lattice is PERIODIC (pbc_multi)", ["pbc_multi"],
+   sorted(pd.read_csv(f"{RR}/2D Experiments/results/phase1_hubbard.csv").convention.unique()))
+ck("2D stateprep lattice is PERIODIC", ["pbc_multi"],
+   sorted(pd.read_csv(f"{RR}/2D Experiments/results/stateprep_hubbard.csv").convention.unique()))
 
 print(f"\n{ok} checks passed, {bad} failed -> {'ALL CONSISTENT' if bad==0 else 'INCONSISTENT'}")

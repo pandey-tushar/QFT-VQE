@@ -1,0 +1,19 @@
+\begin{table}[htbp]\centering\footnotesize
+\caption[Table 6 --- initialisation scale and the TFIM reference effect]{\textbf{Table 6 --- the TFIM reference effect appears only at small initialisation scale.} \texttt{QFT-Only-Before} against \texttt{Standard}, paired by seed, 5 seeds per cell. Both columns use \texttt{EfficientSU2\_linear} (reps 2), L-BFGS-B and \texttt{max\_iter}=150, so the \emph{only} difference is the initialisation scale $s$ ($s=0.1$ from EXP-010, $s=\pi$ from EXP-007). Ratio is the median of Standard/Before; bold marks a $>3\times$ gain won on at least 4 of 5 seeds.}\label{tab:init}
+\begin{tabular}{@{}lr|rrr|rrr@{}}
+\toprule
+ & & \multicolumn{3}{c|}{\textbf{initialisation} $s=0.1$} & \multicolumn{3}{c}{\textbf{initialisation} $s=\pi$} \\
+\textbf{Model} & \textbf{$n$} & Standard & Before & ratio (wins) & Standard & Before & ratio (wins) \\
+\midrule
+TFIM ($h{=}3$) & 4 & 0.00182 & 0.00019 & \textbf{8.0$\times$} (4/5) & 0.00277 & 0.00392 & 3.6$\times$ (3/5) \\
+ & 6 & 0.00690 & 0.00026 & \textbf{26.4$\times$} (5/5) & 0.03299 & 0.48632 & 0.1$\times$ (1/5) \\
+\addlinespace
+TightBinding & 4 & 1.53096 & 8.38137 & 0.2$\times$ (0/5) & 1.53096 & 1.53096 & 1.0$\times$ (4/5) \\
+ & 6 & 5.91514 & 6.40887 & 0.9$\times$ (0/5) & 4.60684 & 6.49834 & 0.7$\times$ (2/5) \\
+\addlinespace
+Heisenberg & 4 & 3.54937 & 3.54934 & 1.0$\times$ (4/5) & 3.54933 & 3.54933 & 1.0$\times$ (3/5) \\
+ & 6 & 6.15489 & 5.79284 & 1.0$\times$ (3/5) & 6.15495 & 5.20120 & 1.2$\times$ (4/5) \\
+\addlinespace
+\bottomrule
+\end{tabular}
+\end{table}

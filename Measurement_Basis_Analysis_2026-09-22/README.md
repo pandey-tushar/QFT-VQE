@@ -101,18 +101,21 @@ The QFT costs a **31× increase in circuits to execute**. This vindicates the be
 put the transform in the *circuit* rather than the observable — but confirms the transforms have
 nothing to offer on this axis either.
 
-### 4. The benchmark used the wrong Fourier transform
+### 4. Boundary conditions decide which transform works
 
 The 2D campaign adopted the FFFT precisely because it diagonalises free fermions. It does — **for
-periodic chains**. Every Hamiltonian in the benchmark is an **open** chain:
+periodic chains**. Every **1D** Hamiltonian in the benchmark is an **open** chain:
 
 | Boundary | FFFT (DFT) | FSFT (sine) |
 |---|---|---|
 | **open** ← what the benchmark ran | 0.35 – 0.50 off-diagonal, **fails** | **~1e-16, exact** |
 | periodic ← what the diagnostic tested | **~1e-16, exact** | 0.29 – 0.32, fails |
 
-The justifying diagnostic (`verify_ffft_vs_qft.py`) was run on periodic chains and then applied to
-open ones.
+**Scope — this does not invalidate any committed run.** `FFFT-Sandwich` appears in **no 1D result
+file**, and the 2D lattice it *was* run on is **periodic** (`convention = pbc_multi`,
+`boundary: periodic`). Wherever the FFFT was actually used it was matched correctly. What the result
+says is that the **1D framing** — a Fourier transform diagonalising those Hamiltonians — was never
+achievable, because for an open chain no Fourier transform does.
 
 **The constructive result:** the fermionic **sine** transform — same O(n²) Givens network as the
 FFFT, just a DST-I basis instead of a DFT — reduces TightBinding and XY to
@@ -134,6 +137,26 @@ and XXZ are genuinely interacting (no transform of this kind will ever work); TF
 Bogoliubov rotation instead.
 
 ---
+
+### 5. The TFIM effect is real — but only at small initialisation scale
+
+`QFT-Before` starts at |+…+⟩, and at h=3 that state has **0.965 overlap** with the TFIM ground state
+(2.3% energy error, vs 72.9% for |0…0⟩). So it should win on TFIM and nowhere else — and it does,
+*if* you don't start the optimizer somewhere random first:
+
+| TFIM | Standard | QFT-Before | ratio | seeds won |
+|---|---|---|---|---|
+| n=4, init 0.1 | 0.00182 | 0.00019 | **8.0×** | 4/5 |
+| n=6, init 0.1 | 0.00690 | 0.00026 | **26.4×** | **5/5** |
+| n=4, init π | 0.00277 | 0.00392 | 3.6× | 3/5 |
+| n=6, init π | 0.03299 | 0.48632 | 0.1× | 1/5 |
+
+A uniform draw on [−π, π] throws the reference away before the first gradient step. **Any marginal
+median over wide-init runs understates a reference effect by construction** — so this is the
+clearest confirmation of the project's reference-state mechanism, not a counterexample to it.
+
+And it's an argument for the Hadamard control: `QFT|0…0⟩ = H^⊗n|0…0⟩`, so the whole 26× is available
+from *n* single-qubit gates.
 
 ## The pictures
 
@@ -208,6 +231,15 @@ Nothing here is asserted without a check:
 - All transform matrices unitary to ≤7e-16; `QFT|0…0⟩=|+…+⟩` and `FFFT|0…0⟩=|0…0⟩` reproduced to 1.000000000000.
 - The repo's spin `TightBinding` is verified to be **exactly** the JW open fermionic chain: max|difference| = 0 at n = 4, 6, 8.
 - Every sampling estimator verified unbiased against the exact expectation at 4×10⁶ shots.
+
+## What to chase next
+
+1. **A Hadamard-layer-before arm, as an O(n) control.** Should reproduce `QFT-Only-Before`
+   everywhere the effect is a reference effect — including the 26× on TFIM — for *n* gates instead
+   of O(n²). **Must be run at init 0.1**, or the effect averages away.
+2. **The sine transform as a *reference*, not a readout** — the 1D analogue of the
+   FFFT-as-state-prep result. That puts it on the reference axis the project's own data says
+   matters, rather than the measurement axis, which only bites under finite shots.
 
 ## Limitations
 

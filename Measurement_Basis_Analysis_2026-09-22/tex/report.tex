@@ -39,8 +39,9 @@ only two or three settings, independent of system size, and the settings are uni
 all-$Y$, all-$Z$ --- so no model requires a mixed per-qubit pattern. Grouping alone saves between
 $2\times$ and $10\times$ in shots, and the saving grows with $n$. Second, \textbf{every transform in
 the benchmark makes measurement dramatically worse}: at $n=6$ the QFT turns a 10-term, 2-setting
-Hamiltonian into a 904-term, 63-setting one. Third, and constructively, \textbf{the transform these
-Hamiltonians actually need was never in the benchmark}. Because the chains are open, the
+Hamiltonian into a 904-term, 63-setting one. Third, and constructively, \textbf{the transform the \emph{1D} Hamiltonians would need was never
+in the benchmark}. (This concerns the 1D framing only: the FFFT appears in no 1D result file, and
+the 2D lattice it was run on is periodic, so no committed number is affected.) Because the chains are open, the
 diagonalising basis is a discrete \emph{sine} transform, not a Fourier one. The fermionic sine
 transform reduces \texttt{TightBinding} and \texttt{XY} to a \textbf{single all-$Z$ measurement with
 zero rotation gates}, to machine precision, at every size tested; the DFT-based FFFT used in the
@@ -105,8 +106,10 @@ actually produced the benchmark's results. The rotated observable is then decomp
 basis by an exact $O(4^{n}n)$ transform and re-grouped.
 
 \subsection{Why the observable, not the circuit}
-The benchmark keeps the observable fixed at $H$ and puts the transform in the state, so its
-measurement cost is always that of $H$. The equivalent implementation --- leave the state alone and
+\flag{Read this before Section~\ref{sec:transform}.} The benchmark keeps the observable fixed at
+$H$ and puts the transform in the state, so \textbf{its measurement cost is always the cheap,
+two-or-three-setting cost of the bare $H$}. Every ``blow-up'' reported in this document is a
+property of the alternative $F^{\dagger}HF$ implementation, not a cost any committed run paid. The equivalent implementation --- leave the state alone and
 measure $F^{\dagger}HF$ --- costs no extra gates but changes the measurement cost. The two pictures
 give identical energies and very different resource profiles, and Section~\ref{sec:transform}
 quantifies the difference.
@@ -368,10 +371,24 @@ before-QFT, leaves the measurement cost \emph{exactly} unchanged (10 terms, 2 se
 It maps $X\!\leftrightarrow\!Z$ and $Y\!\to\!-Y$, which is a relabelling of the Pauli basis. It is
 free in every sense measured here.
 
-\section{Result 4: the benchmark used the wrong Fourier transform}
+\section{Result 4: boundary conditions decide which transform works}
+\label{sec:bc}
 
-The most consequential finding is not about the QFT but about the FFFT, which the 2D campaign
-adopted precisely \emph{because} it is the transform that diagonalises free fermions.
+\flag{Scope note, stated before the result.} What follows concerns the \emph{1D framing} of the
+Fourier hypothesis. It does \textbf{not} invalidate any committed run, for two reasons established
+by direct inspection of the repository:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \texttt{FFFT-Sandwich} appears in \textbf{no 1D result file}. The only configuration that
+would have exercised it, \path{configs/scaling_hpc.yaml}, was never executed.
+\item The 2D lattice the FFFT \emph{was} run on is \textbf{periodic}: every row of
+\path{phase1_hubbard.csv} and \path{stateprep_hubbard.csv} carries
+\texttt{convention = pbc\_multi}, and \path{configs/phase1_hubbard.yaml} declares
+\texttt{boundary: periodic}.
+\end{itemize}
+So wherever the FFFT was actually used, it was matched to the correct boundary condition. The
+result below says what \emph{would} go wrong if a DFT-based transform were applied to the 1D open
+chains --- which is the setting the original hypothesis was framed in, and the setting the sine
+transform addresses.
 
 \input{tables/T4_bc}
 
@@ -387,10 +404,12 @@ boundary condition.}
 leaves $35$--$50\%$ of the weight off-diagonal on the \textbf{open} chain. The discrete sine
 transform does exactly the reverse.
 
-This matters because \flag{every Hamiltonian in the benchmark is an open chain}, while the
-diagnostic that justified the FFFT (\path{2D Experiments/code/verify_ffft_vs_qft.py}) was run on
-\emph{periodic} chains. The diagnostic was correct about periodic systems and was then applied to
-open ones.
+This matters for the 1D models, every one of which is an \textbf{open} chain
+(Section~\ref{sec:bc} scope note). The diagnostic that justified the FFFT
+(\path{2D Experiments/code/verify_ffft_vs_qft.py}) was run on \emph{periodic} chains and is correct
+about them; the 2D Hubbard runs it licensed were also periodic, so no committed number is affected.
+The gap is that the \emph{1D} campaign was framed around a Fourier transform diagonalising its
+Hamiltonians, and for an open chain no Fourier transform does.
 
 The constructive consequence is the strongest result here. The fermionic sine transform --- the
 Gaussian circuit for the DST-I basis
@@ -429,6 +448,53 @@ Bogoliubov rotation rather than a particle-number-conserving mode rotation.
 makes the operator dense --- hundreds of Pauli terms, scattered commutation structure --- while
 delivering none of the payoff. The measurement win exists only when the diagonalisation is
 \emph{exact}, which is why it appears for precisely two models and nowhere else.
+
+\section{Result 4b: the TFIM reference effect, and why the initialisation scale hides it}
+\label{sec:tfim}
+
+The $\theta=0$ reference of \texttt{QFT-Only-Before} is the state
+$\ket{+}^{\otimes n}=\mathrm{QFT}\ket{0\cdots0}$. For the transverse-field Ising model at $h=3$
+that state is almost the answer already:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Model} ($n=6$) & \textbf{rel.\ error of} $\ket{0\cdots0}$ & \textbf{of} $\ket{+}^{\otimes n}$ & \textbf{overlap}$^2$ \textbf{with g.s.} \\
+\midrule
+\texttt{TransverseIsing\_h3} & 0.7285 & \textbf{0.0227} & \textbf{0.965} \\
+\texttt{TightBinding} & 1.0000 & 0.2845 & 0.250 \\
+\texttt{XYModel} & 1.0000 & 1.7155 & 0.000 \\
+\texttt{HeisenbergXXX} & 1.5013 & 1.5013 & 0.000 \\
+\texttt{XXZModel} & 1.2979 & 1.5958 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent At $h\gg J$ the spins align along $x$, and $\ket{+}^{\otimes n}$ \emph{is} that state. So
+the arm should win on \texttt{TFIM} and nowhere else --- and that is exactly what the data shows,
+\flag{but only when the optimizer is not started somewhere random first}.
+
+\input{tables/T6_init}
+
+The effect is unambiguous at $s=0.1$: \textbf{8.0$\times$} at $n=4$ (4 of 5 seeds) and
+\textbf{26.4$\times$} at $n=6$ (5 of 5 seeds). At $s=\pi$ it is gone --- 3.6$\times$ on only 3 of 5
+seeds at $n=4$, and an outright loss at $n=6$. A uniform draw on $[-\pi,\pi]$ discards the reference
+before the first gradient step, so any arm whose entire contribution \emph{is} the reference has
+nothing left to contribute.
+
+\medskip\noindent\textbf{Two consequences.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item This is the clearest single confirmation in the repository of the project's own
+reference-state mechanism. It is not a counterexample to it.
+\item It is also the clearest argument for the Hadamard control, because
+$\mathrm{QFT}\ket{0\cdots0}=H^{\otimes n}\ket{0\cdots0}$ exactly. The entire $26\times$ is available
+from $n$ single-qubit gates instead of $O(n^{2})$ controlled-phase gates.
+\end{enumerate}
+
+\medskip\noindent\textbf{A caution on wide-init medians.} Any marginal median taken over
+$s=\pi$ runs understates a reference effect by construction. Comparisons intended to test a
+reference mechanism must be run at small initialisation scale, or the mechanism is averaged away
+before it can appear.
 
 \section{Result 5: does grouping help the optimizer?}
 
@@ -503,16 +569,31 @@ no Gaussian transform diagonalises it at $U>0$ either.
 
 \section{Suggested next steps}
 
-\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
-\item Run the free-fermion models with the FSFT readout at larger $n$ and finite shots; the
-single-setting advantage should grow with system size.
-\item Implement the Bogoliubov rotation for \texttt{TFIM} and check whether it also collapses to one
-setting.
-\item Record measurement settings and shot counts as first-class metrics in the benchmark's result
-CSVs, alongside \texttt{rel\_error\_pct}.
-\item Re-examine the 2D FFFT arms under the correct boundary condition for the lattice actually
-used.
+The two that follow directly from this analysis, in priority order:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+\item \textbf{A Hadamard-layer-before arm, as an $O(n)$ control.} Since
+$\mathrm{QFT}\ket{0\cdots0}=H^{\otimes n}\ket{0\cdots0}$ exactly, this arm should reproduce
+\texttt{QFT-Only-Before} wherever the effect is a reference effect --- including the $26\times$ on
+\texttt{TFIM} in Table~\ref{tab:init} --- at $n$ single-qubit gates instead of $O(n^{2})$
+controlled-phase gates. It must be run at $s=0.1$, not $s=\pi$, or the effect is averaged away
+before it can appear. If it matches, the 1D transform question is closed.
+\item \textbf{The sine transform as a \emph{reference}, not as a readout.} The framing that matters
+is not ``measure \texttt{TightBinding} and \texttt{XY} more cheaply'' but \textbf{the 1D analogue of
+the FFFT-as-state-prep result}: the free-fermion ground state of an \emph{open} chain, prepared by
+an $O(n^{2})$ Givens network, used as the starting state. That sits on the reference axis the
+project's own data says is the one that matters, rather than on the measurement axis, which only
+bites under finite shots.
 \end{enumerate}
+
+\noindent Lower priority, and contingent on the above:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item Record measurement settings and shot counts as first-class metrics in the result CSVs,
+alongside \texttt{rel\_error\_pct}.
+\item Implement the Bogoliubov rotation for \texttt{TFIM} and check whether it too collapses to one
+setting.
+\item Run the free-fermion models with the FSFT readout at larger $n$ under finite shots.
+\end{itemize}
 
 \vspace{0.4cm}\hrule\vspace{0.2cm}
 {\small\noindent\textbf{Reproduction.} Every figure and table is generated from the JSON outputs in
