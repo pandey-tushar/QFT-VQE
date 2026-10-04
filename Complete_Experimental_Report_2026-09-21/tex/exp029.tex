@@ -1,0 +1,83 @@
+\chapter{A second uncatalogued experiment: the AQFT2Frac sweep (EXP-029)}
+\label{sec:exp029}
+
+\flag{Correction, 2026-10-04.} The first version of this report described EXP-013 --- the analysis notebook and \path{1D_RESULTS.md} in \path{Oussama Benchmarking/} --- as a re-analysis of the committed EXP-001 to EXP-008 data that added no new runs. \textbf{That was wrong.} It analyses a separate sweep of 1,010 runs, catalogued here as \textbf{EXP-029}, which uses a model (\texttt{KitaevChain}), a transform (\texttt{AQFT2Frac}) and two ans\"atze (HEA, HVA) found nowhere else in the repository. The completeness audit missed it because neither its data nor the notebook that produced it was ever committed.
+
+\section{Provenance}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Data:} \path{qft_vqe_results_quiver.csv} --- \flag{not in the repository}. Verified against a local copy, SHA-256 prefix \texttt{a1ab67525b0eb4a2}.
+\item \textbf{Generating notebook:} not committed. It is a later version of the committed \path{qft_vqe_selfcontained_hpc_n=10.ipynb}, which lacks the \texttt{approx\_fractional} variant.
+\item \textbf{Analysis:} EXP-013, committed 2026-07-19 (\texttt{e50c2435}).
+\item \textbf{Execution date:} \NA. The local file is dated 2026-06-28, which is a file-system timestamp, not an execution date.
+\item Every number in this chapter was recomputed from the local copy by \path{scripts/exp029.py} and every point estimate reproduces \path{1D_RESULTS.md} exactly; bootstrap intervals agree to within resampling noise. \flag{None of it can be reproduced from the repository alone.}
+\end{itemize}
+
+\section{Design}
+\begin{center}\small\begin{tabular}{@{}p{3.2cm}p{11.6cm}@{}}\toprule
+\textbf{Runs} & 1,010, 0 failures, 44.4 hours of compute \\
+\textbf{Models} & TFIM (434), XXZ (192), KitaevChain (192), HeisenbergXXX (64), XY (64), TightBinding (64); TFIM swept over $h\in\{0.5,1,1.5,2,3\}$, KitaevChain over $\mu\in\{0.5,1,2\}$ at $t=\Delta=1$, XXZ over $\Delta\in\{0.5,1,2\}$ \\
+\textbf{Sizes} & 6 and 8 qubits, open boundaries \\
+\textbf{Ans\"atze} & RealAmplitudes, EfficientSU2\_linear, HEA, HVA (2 layers). \flag{HVA opens with a Hadamard on every qubit.} \\
+\textbf{Optimizers} & COBYLA (472), QUIVER (462), SPSA (76); 150 iterations each \\
+\textbf{Transforms} & Standard; AQFT2Frac (controlled phases truncated at distance 2 and scaled by $\alpha=0.5$) before, after and sandwich, about 240 runs each; plus 2--6 runs each of other variants \\
+\textbf{Seeds} & \flag{Effectively one}: 974 of 1,010 runs use the same seed, one run per configuration \\
+\textbf{Initialisation} & Uniform$(-\pi,\pi)\times0.1$ --- small, so the starting state matters \\
+\textbf{Metric} & Relative error stored as a fraction; shown here as a percent \\
+\textbf{Gate counts} & \textbf{Recorded} --- depth, two-qubit count and total gates for every run. This is the only dataset in the project that measures circuit cost. \\
+\bottomrule\end{tabular}\end{center}
+
+\section{Results}
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+\textbf{Method} & \textbf{Runs} & \textbf{Median error} & \textbf{Median two-qubit gates} \\\midrule
+\texttt{AQFT2Frac-Only-Before} & 242 & 5.99\% & 31 \\
+\texttt{Standard} & 243 & 6.82\% & 14 \\
+\texttt{AQFT2Frac-Sandwich} & 239 & 9.67\% & 48 \\
+\texttt{AQFT2Frac-Only-After} & 240 & 11.50\% & 31 \\
+\bottomrule\end{tabular}\end{center}
+
+Paired against Standard at the same configuration, \texttt{AQFT2Frac-Only-Before} wins \textbf{61\%} of 242 pairs. The 95\% CI on the median paired difference is [$-$1.40\%, $-$0.203\%], which excludes zero; Wilcoxon $p=0.045$; Cliff's $\delta=-0.125$, a \emph{negligible} effect. It is the \textbf{only dataset in the project} in which a transform arm beats Standard with a confidence interval separated from zero. The after and sandwich compositions are worse than Standard.
+
+\begin{center}\small\begin{tabular}{@{}llrrr@{}}\toprule
+\textbf{Split} & & \textbf{Pairs} & \textbf{Transform wins} & \textbf{Cliff's $\delta$} \\\midrule
+by optimizer & \texttt{COBYLA} & 114 & 70\% & $-0.136$ \\
+ & \texttt{QUIVER} & 113 & 54\% & $-0.114$ \\
+ & \texttt{SPSA} & 15 & 47\% & $-0.360$ \\
+\addlinespace
+by model & \texttt{TFIM} & 98 & 72\% & $-0.280$ \\
+ & \texttt{KitaevChain} & 48 & 79\% & $-0.401$ \\
+ & \texttt{TightBinding} & 16 & 50\% & $-0.078$ \\
+ & \texttt{XXZ} & 48 & 42\% & $+0.076$ \\
+ & \texttt{HeisenbergXXX} & 16 & 38\% & $+0.109$ \\
+ & \texttt{XY} & 16 & 31\% & $+0.133$ \\
+\addlinespace
+\bottomrule\end{tabular}\end{center}
+
+\noindent Three readings follow. The gain is \textbf{not QUIVER-specific} --- it is larger under COBYLA. It is \textbf{model-specific}: present on TFIM (small effect) and KitaevChain (medium effect), absent or reversed on the Heisenberg-type models and XY. And it is \textbf{not free}: the before-arm uses a median of 31 two-qubit gates against Standard's 14, more than twice as many, for a 1.14$\times$ improvement in median error.
+
+\section{Mechanism: mostly the starting state}
+\texttt{AQFT2Frac} applied before the ansatz maps $\ket{0\cdots0}$ to \emph{exactly} $\ket{+}^{\otimes n}$: each controlled phase is controlled by a qubit still in $\ket{0}$ when it acts. So on these models it is a starting-state change, and Chapter~\ref{sec:refstructure} predicts it should help exactly where $\ket{+}^{\otimes n}$ is the better start. The HVA ansatz supplies a natural experiment: its own opening Hadamard layer \emph{cancels} the transform, so on HVA the transform arm starts at $\ket{0}$ instead.
+
+\begin{center}\footnotesize\begin{tabular}{@{}lccccc@{}}\toprule
+\textbf{TFIM}, transform vs Standard & $h=0.5$ & $1.0$ & $1.5$ & $2.0$ & $3.0$ \\\midrule
+error of $\ket{0}$ start & 9.45\% & 31.47\% & 49.23\% & 60.41\% & 72.85\% \\
+error of $\ket{+}$ start & 45.67\% & 17.77\% & 8.61\% & 5.00\% & 2.27\% \\\midrule
+RealAmplitudes, starts $\ket{+}$ & $\uparrow$\textbf{1.3$\times$} & $\uparrow$\textbf{6.6$\times$} & $\uparrow$\textbf{16.3$\times$} & $\uparrow$\textbf{63.7$\times$} & $\uparrow$\textbf{138$\times$} \\
+EfficientSU2, starts $\ket{+}$ & $\downarrow$1.2$\times$ & $\uparrow$\textbf{3.4$\times$} & $\uparrow$\textbf{24.1$\times$} & $\uparrow$\textbf{19.9$\times$} & $\uparrow$\textbf{24.6$\times$} \\
+HEA, starts $\ket{+}$ & $\uparrow$\textbf{4.1$\times$} & $\uparrow$\textbf{15.7$\times$} & $\uparrow$\textbf{275$\times$} & $\uparrow$\textbf{1075$\times$} & $\uparrow$\textbf{10.9$\times$} \\
+\textbf{HVA, starts $\ket{0}$} & $\uparrow$\textbf{11.5$\times$} & $\downarrow$2.2$\times$ & $\downarrow$11.9$\times$ & $\downarrow$78.8$\times$ & $\downarrow$277$\times$ \\
+\bottomrule\end{tabular}\end{center}
+{\small $\uparrow$ = the transform arm wins by that factor; $\downarrow$ = it loses by that factor (median paired ratio).}
+
+\noindent HVA is the clearest evidence. It is the only ansatz on which the transform lands on $\ket{0}$, and the only one whose verdict flips: it wins where $\ket{0}$ is the better start ($h=0.5$) and loses by growing margins as $\ket{+}$ becomes the better start. The other three win wherever $\ket{+}$ is better. \flag{It is not the whole story}: at $h=0.5$ RealAmplitudes and HEA still win modestly from the worse start. On TFIM the starting state is the dominant effect, not the only one.
+
+\textbf{KitaevChain} ($-XX-\mu Z$, a TFIM with $X$ and $Z$ exchanged) is only partly explained. HVA again follows the rule --- 2.6$\times$ worse at $\mu=0.5$, where $\ket{+}$ is better, and \textbf{144$\times$ better} at $\mu=2$, where $\ket{0}$ is better. But the other ans\"atze also win from the \emph{worse} start (RealAmplitudes \textbf{21.4$\times$ better} at $\mu=2$), which the starting state does not explain.
+
+\noindent\textbf{Precision.} The per-ansatz cells hold 4--7 runs on a single seed. Treat the direction of each result as indicative and the multipliers as unreliable.
+
+\section{What it changes in this report}
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item The 1D verdict is qualified, not reversed: no Fourier wrapper helps across models, but EXP-029 shows a model-specific gain on TFIM and KitaevChain. On TFIM that gain is mostly a starting-state effect, consistent with the project's central finding; on KitaevChain part of it is unexplained.
+\item The 2D verdict is unaffected.
+\item The claim that circuit cost was never measured is narrowed: it was never measured in any \emph{committed} result file. EXP-029 records it, and committing that file would make it available.
+\item The completeness audit now counts 29 experiments, and its list of open items gains one.
+\end{itemize}

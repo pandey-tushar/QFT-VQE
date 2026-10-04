@@ -1,6 +1,6 @@
 \begin{landscape}
 \begin{table}[htbp]\centering\footnotesize
-\caption[Table 1 --- experimental design]{\textbf{Table 1 --- experimental design.} The 17 experiments forming the experimental programme. Five further result-producing experiments are omitted here as non-experimental (a pipeline smoke test, two literature/analysis exercises, a superseded early run, and the write-up); all 28 are catalogued in the full report. ``Arms'' lists the levels of the factor under test. Starred run counts are partial: EXP-019 recorded 253 of 720 and its data file was not committed; EXP-028 survives only as 54 runs of a truncated log.}\label{tab:design}
+\caption[Table 1 --- experimental design]{\textbf{Table 1 --- experimental design.} The 18 experiments forming the experimental programme. Five further result-producing experiments are omitted here as non-experimental (a pipeline smoke test, two literature/analysis exercises, a superseded early run, and the write-up); all 29 are catalogued in the full report. ``Arms'' lists the levels of the factor under test. Starred run counts are partial: EXP-019 recorded 253 of 720 and its data file was not committed; EXP-028 survives only as 54 runs of a truncated log; EXP-029's 1{,}010 runs were never committed.}\label{tab:design}
 \begin{tabular}{@{}p{1.5cm}p{4.8cm}p{2.4cm}p{1.3cm}p{1.3cm}p{3.4cm}p{4.2cm}p{1.4cm}p{1.2cm}@{}}
 \toprule
 \textbf{Exp} & \textbf{Question asked} & \textbf{Models} & \textbf{Qubits} & \textbf{Ans\"atze} & \textbf{Optimizers} & \textbf{Arms} & \textbf{Seeds} & \textbf{Runs} \\
@@ -21,6 +21,7 @@ EXP-017 & Does the 2D gain survive reference matching? & 2D Hubbard $2\times3$ &
 EXP-018 & RQ1/RQ2/RQ3 on 2D Hubbard & 2D Hubbard $2\times3$ & 12 & HVA $L{=}2,4,6$ & L-BFGS-B & none + 4 transform arms & 0--4 & 375 \\
 EXP-019 & Does the QFT help 2D spin models near $h_c$? & TFIM, Heis., XXZ & 16 & shallow & L-BFGS-B & none, Before, After, Sand. & uneven & 253* \\
 EXP-020 & Does the reference alone reproduce the effect? & 2D Hubbard $2\times3$ & 12 & HVA $L{=}2,4,6$ & L-BFGS-B & \textbf{no transform}; 4 references & 0--4 & 300 \\
+EXP-029 & Does an approximate-fractional QFT help across ans\"atze and optimizers? & 6 incl.\ KitaevChain & 6, 8 & 4 & COBYLA, QUIVER, SPSA & Std; AQFT2Frac before/after/sand. & 1 (eff.) & 1010* \\
 EXP-028 & Independent reimplementation (recovered) & 5 & 8--12 & 3 & COBYLA, SPSA, L-BFGS-B & Std, Before, After, Sand. & 42 only & 54* \\
 \bottomrule
 \end{tabular}

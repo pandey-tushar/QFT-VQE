@@ -137,11 +137,13 @@ gaps=[("EXP-001","146 of 900 conditions absent, all at $n{=}12$","Run aborted du
  ("EXP-024","0 runs","HPC job never executed","Shot-noise result confined to $n{=}4$"),
  ("EXP-025/026/027","0 runs","2D campaign stopped after Phase 2","RQ5 negative control never run"),
  ("EXP-012","Source \\path{qft_vqe_results.csv} absent","Generated in Colab, not committed","Baseline table unverifiable"),
+ ("EXP-029","1,010-run CSV and its generating notebook absent","Never committed; held locally","\\S\\ref{sec:exp029} verifiable only from the local copy"),
  ("All 1D","0 runs recorded with \\texttt{success=False}","--","No optimizer failure was ever logged")]
 w("tableJ","\n".join(" & ".join([a,b,c,d])+" \\\\" for a,b,c,d in gaps))
 # ---- Table K: chronology ----
 import subprocess
-log=subprocess.run(["git","log","--reverse","--date=short","--format=%h|%ad|%an|%s"],capture_output=True,text=True).stdout.strip().splitlines()
+# pinned to the audited commit, so commits made after the audit never enter the appendix
+log=subprocess.run(["git","log","f9fdcc09","--reverse","--date=short","--format=%h|%ad|%an|%s"],capture_output=True,text=True).stdout.strip().splitlines()
 rows=[]
 for l in log:
     h,dt,an,su=l.split("|",3)

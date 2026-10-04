@@ -1,0 +1,7 @@
+\subsection{The one exception: an approximate-fractional sweep (EXP-029)}
+\label{sec:exp029short}
+A sweep of 1,010 runs --- six 1D models including \texttt{KitaevChain}, four ans\"atze, three optimizers, 6 and 8 qubits --- tested \texttt{AQFT2Frac}, a QFT with its controlled phases truncated at distance 2 and scaled by $\alpha=0.5$. \flag{Its data and generating notebook were never committed}; the numbers below were verified against a local copy and reproduce the committed analysis exactly. It is effectively single-seed.
+
+It is the only dataset in which a transform arm beats Standard with a confidence interval separated from zero: \texttt{AQFT2Frac-Only-Before} wins 61\% of 242 matched pairs, Wilcoxon $p=0.045$, Cliff's $\delta=-0.125$ (negligible). The gain is model-specific --- TFIM 72\% wins, KitaevChain 79\%, while Heisenberg, XXZ and XY lose --- and it is \emph{not} QUIVER-specific (COBYLA 70\%, QUIVER 54\%).
+
+\textbf{On TFIM it is mostly the starting state.} The transform maps $\ket{0\cdots0}$ to exactly $\ket{+}^{\otimes n}$, which is close to the TFIM ground state at large field. The HVA ansatz opens with its own Hadamard layer, which cancels the transform and sends that arm to $\ket{0}$ instead --- and HVA is the only ansatz whose verdict flips with the field: \textbf{11.5$\times$ better} at $h=0.5$, 277$\times$ worse at $h=3$. On KitaevChain HVA follows the same rule, but the other ans\"atze also win from the worse start, so part of that gain is unexplained. Cells hold 4--7 runs on one seed: trust the direction, not the multipliers.

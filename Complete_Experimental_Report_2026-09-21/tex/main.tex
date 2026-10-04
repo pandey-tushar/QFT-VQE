@@ -54,10 +54,12 @@ figure, table, script, commit and intermediate result\\ recovered from the repos
 \textbf{History span} & 2026-05-11 to 2026-09-14 (87 commits)\\
 \textbf{Contributors} & Tushar Pandey (21 commits), Oussema-t (66 commits)\\
 \textbf{Analysis date} & 2026-09-21\\
-\textbf{Experiments catalogued} & 28 (\texttt{EXP-001} -- \texttt{EXP-028})\\
+\textbf{Experiments catalogued} & 29 (\texttt{EXP-001} -- \texttt{EXP-029})\\
 \textbf{Artifacts traced} & 4\,572 tracked files\\
 \textbf{Individual VQE runs} & 6\,651 recorded rows / 4\,249 distinct run keys (1D)\\
  & {} + 701 (2D) + 54 recovered (EXP-028)\\
+ & {} + 1\,010 held locally, not committed (EXP-029)\\
+\textbf{Revised} & 2026-10-04 (EXP-013 corrected; EXP-029 added)\\
 \end{tabular}\\[0.7cm]
 \rule{0.75\textwidth}{0.6pt}\\
 \vfill
@@ -79,7 +81,7 @@ No date, parameter or measurement in this report has been inferred where the rep
 \markboth{Executive summary}{}
 
 This report reconstructs the full experimental history of the QFT-VQE project from the repository
-alone. It catalogues \textbf{28 experiments}, of which 22 produced results and 6 were configured but
+alone. It catalogues \textbf{29 experiments}, of which 23 produced results and 6 were configured but
 never run. It accounts for \textbf{6\,651 recorded 1D run rows} (4\,249 distinct run keys),
 \textbf{701 2D runs}, \textbf{4\,249 convergence traces}, \textbf{218 committed image files} and
 \textbf{38 result and analysis CSVs}, and traces every one of the \textbf{4\,572 tracked files} to an
@@ -87,7 +89,8 @@ experiment.
 
 \medskip\noindent\textbf{The central question.} Does wrapping a VQE ansatz in a Fourier transform
 improve the converged energy? Across every campaign in which the comparison was run under matched
-conditions, the answer recorded in the data is \textbf{no}.
+conditions, the answer recorded in the data is \textbf{no} --- with one model-specific exception
+(EXP-029, below), which is mostly a starting-state effect.
 
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
 \item In the largest 1D campaign (EXP-001, 3\,769 runs), paired against the untransformed baseline:
@@ -118,7 +121,7 @@ Without shot noise (EXP-009) the advantage \emph{reverses}: QUIVER wins only 7 o
 is confirmed empirically here (Section~\ref{sec:fracqft}); a run-key scheme that omits
 \texttt{max\_iter}, \texttt{reps} and \texttt{shots} and consequently overwrote 2\,402 convergence
 traces (Section~\ref{sec:runkey}); an asymmetric energy-reporting convention that favours QUIVER
-(Chapter~\ref{sec:artifacts}); one campaign (EXP-019) whose data file was never committed; and two
+(Chapter~\ref{sec:artifacts}); two campaigns (EXP-019, EXP-029) whose data files were never committed; and two
 implemented transform methods, \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated}, that appear in
 \emph{no} 1D result file at all.
 
@@ -127,6 +130,16 @@ implemented transform methods, \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated},
 never been catalogued. Its 54 surviving runs and 25 exact ground energies were extracted for this
 report; the energies agree with the committed package to $4.8\times10^{-7}$
 (Chapter~\ref{sec:exp028}).
+
+\medskip\noindent\textbf{A second uncatalogued experiment --- and a correction.} The first version of
+this report described the analysis in \path{Oussama Benchmarking/} (EXP-013) as a re-analysis of
+committed data. It is in fact the analysis of a separate \textbf{1\,010-run sweep}, now catalogued as
+\textbf{EXP-029}, whose data and generating notebook were never committed. It is the only dataset in
+the project where a transform arm beats the baseline with a confidence interval separated from zero:
+\texttt{AQFT2Frac-Only-Before} wins 61\% of 242 matched pairs, with a negligible overall effect
+($\delta=-0.125$) concentrated on TFIM and KitaevChain. A natural experiment inside the data shows the
+TFIM gain is mostly the starting state; part of the KitaevChain gain is unexplained
+(Chapter~\ref{sec:exp029}).
 \clearpage
 \part{What Was Done}
 
@@ -287,7 +300,7 @@ cannot be attributed to a specific campaign for those keys.
 \chapter{The experiment inventory}
 \label{ch:inventory}
 
-Twenty-eight experiments were identified and assigned identifiers \texttt{EXP-001}--\texttt{EXP-028},
+Twenty-nine experiments were identified and assigned identifiers \texttt{EXP-001}--\texttt{EXP-029},
 grouped into 14 families. The complete inventory, with 45 recorded fields per experiment, is shipped
 as \path{experiment_inventory.csv} and \path{experiment_inventory.json}. Table~\ref{tab:A}
 summarises it.
@@ -301,7 +314,7 @@ Families were assigned \emph{after} the inventory was complete, not before:
 \midrule
 F0 & Infrastructure / smoke test & 1 \\
 F1 & 1D core benchmark & 4 \\
-F2 & Approximate and fractional QFT & 2 \\
+F2 & Approximate and fractional QFT & 3 \\
 F3 & Optimizer and shot noise & 2 \\
 F4 & Initialisation scale & 1 \\
 F5 & Reference-vs-basis analysis & 1 \\
@@ -349,7 +362,7 @@ invalidates part of EXP-006. \\
 2026-07-17 & 2D campaign opens & \path{MODELS.md}, \path{PLAN.md}, six phase configurations, and the
 FFFT-vs-QFT diagnostic (EXP-014). \\
 2026-07-19 & 2D Phase 0--1 & EXP-015 (positive control passes) and EXP-016 (the 2$\times$2 result
-later withdrawn). In parallel, the 1D analysis report (EXP-013). \\
+later withdrawn). In parallel, the 1D analysis report (EXP-013), which analyses the uncommitted EXP-029 sweep. \\
 2026-07-25 & \flag{Correction} & EXP-017: the 2$\times$2 advantage does not survive reference
 matching. \\
 2026-07-29 & 2D Phase 1 final & EXP-018, the full 375-run campaign, with RQ1 and RQ2 recorded as
@@ -946,6 +959,8 @@ Cell 3 of the notebook performs a separate analysis on \textbf{9 hand-entered re
 means, medians and variances from them. Those summary statistics are not reliable at that sample
 size and are recorded here only for completeness.
 
+\input{exp029}
+
 \part{Interpretation}
 
 \chapter{Physical checks}
@@ -1015,7 +1030,7 @@ implemented for exactly this purpose and was never run in 1D.}
 \section{Parameter count and resource overhead}
 Two confounds are unquantifiable from the repository:
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-\item \flag{No result file records gate counts, circuit depth, or two-qubit gate counts.} A QFT
+\item \flag{No committed result file records gate counts, circuit depth, or two-qubit gate counts.} (The uncommitted EXP-029 data does; Chapter~\ref{sec:exp029}.) A QFT
 wrapper adds $O(n^2)$ controlled-phase gates; on hardware this would dominate the comparison. Every
 accuracy statement in this project is therefore made at unequal circuit cost, with the transform arms
 paying more for --- at best --- parity.
@@ -1059,9 +1074,14 @@ Stated conservatively, and confined to the configurations actually tested:
 \item \textbf{No consistent accuracy improvement from any Fourier wrapper was observed.} In EXP-001,
 EXP-007, EXP-018 and (as recovered) EXP-019, no transform arm beat its matched baseline with a
 non-negligible effect size. In EXP-018 three of four arms lost every one of 75 paired comparisons.
+\emph{The one exception is EXP-029} (Chapter~\ref{sec:exp029}): \texttt{AQFT2Frac-Only-Before} beats
+Standard with a negligible overall effect ($\delta=-0.125$) but small-to-medium effects on TFIM and
+KitaevChain. It is model-specific and absent or reversed on the other four models.
 \item \textbf{Where a wrapper appeared to help, a reference-state difference was present.} EXP-016
 $\rightarrow$ EXP-017 is the clearest case: the advantage vanished when references were matched.
-EXP-019 reports the same pattern on TFIM near criticality.
+EXP-019 reports the same pattern on TFIM near criticality, and EXP-029's HVA natural experiment
+shows it directly: the same transform wins or loses on TFIM according to which starting state it
+produces.
 \item \textbf{At $\theta=0$ the exact QFT/AQFT family has only two distinct reference states}, verified
 to $10^{-15}$ in 1D and reproduced independently in 2D.
 \item \textbf{The reference state is the dominant controllable factor} in the 2D Hubbard setting:
@@ -1115,7 +1135,8 @@ the 2D plan identified as the falsification test for the whole Fourier hypothesi
 \section{Unverifiable results}
 EXP-019's data is on Google Drive, not in the repository; its numbers here are transcribed from a PDF
 and could not be recomputed. EXP-012's source CSV is likewise absent. EXP-028 survives only as a
-truncated log.
+truncated log. EXP-029's 1\,010 runs were verified against a local copy and reproduce exactly, but
+neither the data nor its generating notebook is in the repository.
 
 \section{Environment}
 Python version, operating system and hardware are unrecorded. PennyLane 0.44.1 is recorded on every
@@ -1170,8 +1191,8 @@ was never implemented or tested. \\
 \toprule
 \textbf{Quantity} & \textbf{Count} \\
 \midrule
-Experiments catalogued (\texttt{EXP-001}--\texttt{EXP-028}) & 28 \\
-\quad of which produced results & 22 \\
+Experiments catalogued (\texttt{EXP-001}--\texttt{EXP-029}) & 29 \\
+\quad of which produced results & 23 \\
 \quad of which configured but never executed & 6 \\
 \quad of which superseded by a later rerun & 2 (EXP-006, EXP-016) \\
 Experimental families & 14 \\
@@ -1195,6 +1216,7 @@ Configuration files (1D + 2D) & 19 \\
 2D runs (EXP-018 375 + EXP-020 300 + EXP-017 24 + EXP-015 2) & 701 \\
 Runs recovered from the uncatalogued notebook (EXP-028) & 54 \\
 Runs reported but not committed (EXP-019) & 253 \\
+Runs held locally but not committed (EXP-029) & 1\,010 \\
 \midrule
 Distinct experimental conditions, EXP-001 & 754 \\
 Total recorded wall-clock across 1D rows (hours) & 320.84 \\
@@ -1202,8 +1224,9 @@ Runs recorded as failed (\texttt{success=False}) & \textbf{0} \\
 Planned runs never executed (1D configurations) & 3\,800 \\
 \midrule
 Commits in history & 87 \\
-Experiments with an execution date recorded & \textbf{2 of 28} (EXP-012, EXP-019) \\
+Experiments with an execution date recorded & \textbf{2 of 29} (EXP-012, EXP-019) \\
 Experiments dated only by commit date & 26 \\
+Experiments with no date of any kind & 1 (EXP-029) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1225,11 +1248,11 @@ Every artifact traced to an experiment, config, code and commit & yes, 0 unattri
 Duplicate and rerun relationships identified and explained & yes \\
 Failed and negative results retained & yes; the principal findings are negative \\
 Superseded data retained rather than deleted & yes (EXP-006, EXP-016) \\
-Second pass for forgotten experiments & yes; found EXP-028 \\
+Second pass for forgotten experiments & yes; found EXP-028 (EXP-029 found in a 2026-10-04 review) \\
 Statistics use median, IQR, bootstrap CI, Cliff's $\delta$ and paired designs & yes \\
 No winner declared from a single seed & yes \\
 Missing information left visibly missing & yes \\
-Dates not invented & yes; 26 of 28 labelled as commit-dated \\
+Dates not invented & yes; 26 of 29 commit-dated, 1 undated \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1238,7 +1261,7 @@ Dates not invented & yes; 26 of 28 labelled as commit-dated \\
 The following could not be resolved from repository evidence and remain open:
 
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
-\item \textbf{Execution dates for 26 of 28 experiments.} Only commit dates exist.
+\item \textbf{Execution dates for 27 of 29 experiments.} Only commit dates exist, and EXP-029 has none at all.
 \item \textbf{The provenance of the $n=12$ data in EXP-001.} It is not produced by any committed
 configuration. Whether it came from a command-line override or an uncommitted configuration
 \NE{}.
@@ -1247,6 +1270,7 @@ record one exists. Both readings remain open.
 \item \textbf{EXP-019's underlying data}, held on Google Drive. Its numbers are transcribed from a
 PDF and unverified.
 \item \textbf{EXP-012's source CSV} (\path{qft_vqe_results.csv}), never committed.
+\item \textbf{EXP-029's data and generating notebook}, never committed; reproducible only from a local copy.
 \item \textbf{The remaining 846 jobs of EXP-028}, lost to Colab output truncation.
 \item \textbf{Authorship of EXP-028.} The notebook records none.
 \item \textbf{How much of the QUIVER shot-noise advantage is attributable to best-of-trajectory
@@ -1267,7 +1291,7 @@ reporting.} The data needed to separate the two was not retained.
 \midrule
 \path{QFT_VQE_complete_experimental_report.pdf} & this document \\
 \path{README_REPORT.md} & orientation and regeneration instructions \\
-\path{experiment_inventory.csv} / \path{.json} & 28 experiments $\times$ 45 fields \\
+\path{experiment_inventory.csv} / \path{.json} & 29 experiments $\times$ 45 fields \\
 \path{result_traceability.csv} & 4\,572 artifacts with SHA-256 prefixes and commits \\
 \path{tex/main.tex}, \path{tex/tables/*.tex} & complete LaTeX source \\
 \path{figures/R1--R7} & report figures, \texttt{.pdf} and \texttt{.png} \\

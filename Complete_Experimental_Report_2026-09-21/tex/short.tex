@@ -31,21 +31,24 @@
 \begin{abstract}
 \noindent
 We ask whether wrapping a variational ansatz in a Fourier transform improves the converged energy of
-a VQE. The campaign comprises 28 experiments, 22 of which produced results; the \textbf{17 that form
+a VQE. The campaign comprises 29 experiments, 23 of which produced results; the \textbf{18 that form
 the experimental programme} are listed in Table~\ref{tab:design}. Together they cover
 \textbf{6\,651 recorded one-dimensional runs} (4\,249 distinct configurations) over five spin and
 fermion chains at 4--12 qubits, and \textbf{701 two-dimensional runs} on the $2\times3$ Fermi-Hubbard
-model at 12 qubits, across 13 transform variants, 3 ansatz families and 4 optimizers. Every comparison reported here is paired within matched cells, with bootstrap confidence
+model at 12 qubits, across 13 transform variants, 3 ansatz families and 4 optimizers, plus a further
+1\,010-run sweep whose data was never committed (EXP-029). Every comparison reported here is paired within matched cells, with bootstrap confidence
 intervals and Cliff's $\delta$.
 
-The answer is \textbf{no}. In the largest 1D campaign no transform arm improves on the untransformed
+The answer is \textbf{no}, with one model-specific exception. In the largest 1D campaign no transform arm improves on the untransformed
 baseline with a non-negligible effect size; two of the three are measurably worse. In 2D three of
 four transform arms lose \emph{every one} of 75 matched comparisons. We show that this is not an
 accident of tuning: among the exact QFT and AQFT variants there are only \textbf{two distinct
 $\theta=0$ reference states}, verified to $10^{-15}$, so eleven named methods collapse to two
 starting points. A dedicated experiment that varies \emph{only} the reference state, with no
 transform anywhere, then reproduces and exceeds the entire observed effect
-($\rho=+0.764$, $p=1.1\times10^{-58}$, three decades of median error). We also record the campaign's
+($\rho=+0.764$, $p=1.1\times10^{-58}$, up to $282\times$ in median error). The single exception, an
+uncommitted approximate-fractional sweep, shows a small gain on TFIM and KitaevChain; a natural
+experiment inside it shows the TFIM gain is mostly the starting state. We also record the campaign's
 one large positive result --- the QUIVER optimizer under shot noise --- together with the evidence
 that it does not generalise: noiselessly the same optimizer loses 53 of 60 matched pairs.
 \end{abstract}
@@ -408,6 +411,8 @@ Only the arms that invoke the inverse moved. The 240 rows that never touch the f
 reproduce \textbf{bit-for-bit} across a four-month gap --- incidentally the strongest determinism
 check available for the pipeline as a whole.
 
+\input{exp029_short}
+
 \subsection{The one large positive result, and its boundary}
 Under 1024-shot sampling at 4 qubits, the QUIVER optimizer is an order of magnitude better than the
 alternatives, with non-overlapping confidence intervals:
@@ -485,9 +490,11 @@ best case for the transforms; the QFT fails even there.
 \subsection{What the evidence supports}
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
 \item In the tested configurations, \textbf{no Fourier wrapper produced a consistent accuracy
-improvement}, and in 2D three of four arms lost every matched comparison.
+improvement}, and in 2D three of four arms lost every matched comparison. The one exception
+(EXP-029, Section~\ref{sec:exp029short}) is model-specific and of negligible size overall.
 \item \textbf{Where a wrapper appeared to help, a reference-state difference was present.} An early
-2D result showing a large FFFT advantage inverted once the references were matched.
+2D result showing a large FFFT advantage inverted once the references were matched, and in EXP-029
+the same transform wins or loses on TFIM according to the starting state it produces.
 \item \textbf{The exact QFT/AQFT family offers two reference states}, not eleven, and the
 before-transform's reference role equals a Hadamard layer.
 \item \textbf{The reference state is the dominant controllable factor} in the 2D Hubbard setting,
@@ -515,10 +522,10 @@ campaign uses one lattice, one model family and one optimizer.
 \item \textbf{Coverage.} \texttt{FFFT-Sandwich} and \texttt{QFT-HRotated} were implemented and never
 run. FracQFT was tested at a single $\alpha$. The pre-registered disorder falsification test (RQ5),
 identified in the plan as the decisive negative control, was never run.
-\item \textbf{Cost.} No gate counts were recorded anywhere, so the efficiency side of every
-comparison is unquantified.
-\item \textbf{Provenance.} One campaign's data file was never committed and its numbers could not be
-recomputed. 3\,800 further 1D runs were configured and never executed.
+\item \textbf{Cost.} No committed result file records gate counts, so the efficiency side of every
+comparison is unquantified. (The uncommitted EXP-029 data does record them.)
+\item \textbf{Provenance.} Two campaigns' data files were never committed: EXP-019's numbers could
+not be recomputed, and EXP-029's could only be checked against a local copy. 3\,800 further 1D runs were configured and never executed.
 \end{itemize}
 
 \section{What to run next}

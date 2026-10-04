@@ -26,7 +26,7 @@ visibly missing (`Not available in repository` / `Could not be established`) and
 | **The science: design, methods, results** | **`QFT_VQE_experiments_methods_results.pdf`** (13 pages) |
 | The whole archival record | `QFT_VQE_complete_experimental_report.pdf` (65 pages) |
 | Just the findings | Executive summary of the full report, pp. 3–4 |
-| What each experiment was | `experiment_inventory.csv` (28 experiments × 45 fields) |
+| What each experiment was | `experiment_inventory.csv` (29 experiments × 45 fields) |
 | Where a file came from | `result_traceability.csv` (4,572 artifacts) |
 | To re-derive every number | `scripts/` (see below) |
 
@@ -52,6 +52,36 @@ visibly missing (`Not available in repository` / `Could not be established`) and
    the advantage reverses** (wins 7 of 60 pairs, δ = +0.413).
 
 ---
+
+## Correction, 2026-10-04
+
+The first version of this report described Oussama's 1D analysis (EXP-013,
+`Oussama Benchmarking/1D_RESULTS.md`) as **a re-analysis of committed data that added no new runs.
+That was wrong.** It analyses a separate **1,010-run sweep**, now catalogued as **EXP-029**, with a
+model (KitaevChain), a transform (AQFT2Frac) and two ansätze (HEA, HVA) found nowhere else in the
+repository. Its data (`qft_vqe_results_quiver.csv`) and generating notebook were **never committed**;
+everything about it was verified against a local copy (SHA-256 prefix `a1ab67525b0eb4a2`) and every
+point estimate reproduces the committed analysis exactly.
+
+What EXP-029 shows — now Chapter 14 of the report:
+
+- It is the **only dataset in the project where a transform arm beats Standard** with a confidence
+  interval separated from zero: `AQFT2Frac-Only-Before` wins 61% of 242 matched pairs, Wilcoxon
+  p = 0.045, Cliff's δ = −0.125 (**negligible** overall).
+- The gain is **model-specific** (TFIM, KitaevChain; Heisenberg, XXZ and XY lose) and **not
+  QUIVER-specific** (stronger under COBYLA).
+- **On TFIM it is mostly the starting state.** The transform maps |0…0⟩ to exactly |+…+⟩. The HVA
+  ansatz opens with its own Hadamard layer, which cancels the transform — and HVA is the only
+  ansatz whose verdict flips with the field (wins 11.5× at h = 0.5, loses 277× at h = 3).
+  On KitaevChain part of the gain is unexplained.
+- **It is not free:** the winning arm uses a median 31 two-qubit gates against Standard's 14.
+  EXP-029 is the only dataset in the project that records circuit cost.
+- Effectively single-seed (974 of 1,010 runs share one seed): trust the directions, not the
+  multipliers.
+
+The headline conclusions are qualified, not reversed. To reproduce: `python3 scripts/exp029.py
+path/to/qft_vqe_results_quiver.csv`. **Committing that CSV is the one step that would make EXP-029
+verifiable from the repository.**
 
 ## What the audit found that was not previously recorded
 
@@ -80,7 +110,7 @@ visibly missing (`Not available in repository` / `Could not be established`) and
 QFT_VQE_experiments_methods_results.pdf    short paper (13 pp): design, methods, results, discussion
 QFT_VQE_complete_experimental_report.pdf   full archival record (65 pp, 7 parts, 19 chapters, 4 appendices)
 README_REPORT.md                           this file
-experiment_inventory.csv / .json           28 experiments × 45 fields
+experiment_inventory.csv / .json           29 experiments × 45 fields
 result_traceability.csv                    4,572 artifacts → experiment, config, code, commit, SHA-256
 tex/main.tex                               complete LaTeX source
 tex/tables/table{A..N}.tex                 14 generated tables
@@ -102,6 +132,7 @@ data/                                      intermediate extractions + recovered 
 | `init_check.py` | initialisation-scale paired analysis |
 | `crossval.py` | exact-energy cross-validation across implementations |
 | `recover_example2.py` | recovers EXP-028 from notebook outputs |
+| `exp029.py` | recomputes EXP-029 from the (uncommitted) quiver CSV and writes its report chapter |
 | `pdftext.py` | recovers EXP-019 from its committed report PDF |
 | `build_inventory.py` | builds `experiment_inventory.csv` / `.json` |
 | `build_traceability.py` | builds `result_traceability.csv` |
@@ -139,7 +170,7 @@ repository was taken as authoritative and the disagreement recorded.
   regime where VQE is actually needed.**
 - Most cells carry 5 seeds; VQE errors are heavy-tailed, so medians, IQRs, bootstrap CIs and paired
   designs are used throughout, and **no winner is declared from a single seed**.
-- 26 of 28 experiments have **no recorded execution date**; all dates in the report are git commit
+- 27 of 29 experiments have **no recorded execution date** (26 have a commit date; EXP-029 has none); all dates in the report are git commit
   dates and are labelled as such.
 - 3,800 planned 1D runs were configured and never executed, including the only configuration that
   would have exercised `FFFT-Sandwich`/`QFT-HRotated` and the pre-registered disorder falsification
