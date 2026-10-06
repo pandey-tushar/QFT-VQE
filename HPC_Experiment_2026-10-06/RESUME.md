@@ -1,0 +1,64 @@
+# Checkpoint and resume instructions
+
+Checkpoint taken 2026-10-06 22:48 UTC (15:48 PDT): Stage 1 had 732 / 1,210 runs,
+Stage 2 had 213 / 1,100 runs. Both result files are append-only, and both runners skip
+finished runs, so nothing done so far can be lost or repeated.
+
+## What happens if the laptop is closed
+
+| Part | Where | If the laptop sleeps |
+|---|---|---|
+| Stage 1 (8–20 qubits) | laptop | pauses, and continues by itself when the laptop wakes |
+| Stage 2 (16–100 qubits) | Hetzner server 169117082 (49.13.90.235) | keeps running on the server |
+| Server deletion | laptop watcher **or** server fallback | see below |
+
+Server deletion, two independent safeguards:
+1. **Laptop awake:** `code/hetzner_watch.sh` sees Stage 2 finish, copies
+   `stage2_mps.csv` and `stage2.log` into `results/`, then deletes the server.
+2. **Laptop asleep:** `code/server_finish.sh` (running on the server) waits for Stage 2 to
+   finish (dead-man deadline 4 h after 22:48 UTC), gives the laptop 20 minutes, then saves the
+   server disk as a **snapshot** described `qftvqe-stage2-results` (label `project=qftvqe-hpc`,
+   with `rows` and `status` labels) and deletes the server. The snapshot costs a few cents per
+   month until it is deleted.
+
+## After waking the laptop
+
+```bash
+cd ~/projects/QFT-VQE/HPC_Experiment_2026-10-06
+tail -2 results/stage1.log                  # Stage 1 progress ("ALL DONE" when finished)
+TOK=$(cat ~/.config/classiq_hetzner)
+curl -s -H "Authorization: Bearer $TOK" https://api.hetzner.cloud/v1/servers   # {"servers":[]} = nothing billing
+```
+
+**If Stage 1 is no longer running** (laptop was restarted) and the log has no "ALL DONE":
+```bash
+cd ~/projects/QFT-VQE/HPC_Experiment_2026-10-06/code
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 nohup caffeinate -is ~/qft-venv/bin/python -W ignore \
+  stage1_statevector.py --workers 4 >> ../results/stage1.log 2>&1 < /dev/null &
+```
+
+**If the server still exists:** run the watcher again; it copies the results and deletes it.
+```bash
+code/hetzner_watch.sh 49.13.90.235 169117082
+```
+
+**If the server is gone but `results/stage2_mps.csv` has fewer than 1,100 rows**, the results
+are in the snapshot:
+```bash
+TOK=$(cat ~/.config/classiq_hetzner)
+curl -s -H "Authorization: Bearer $TOK" "https://api.hetzner.cloud/v1/images?type=snapshot&label_selector=project=qftvqe-hpc"
+# note the image id, then create a small server from it:
+curl -s -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+  https://api.hetzner.cloud/v1/servers \
+  -d '{"name":"qftvqe-restore","server_type":"cx22","location":"fsn1","image":<IMAGE_ID>,"ssh_keys":["mac"]}'
+scp root@<NEW_IP>:~/hpc/results/{stage2_mps.csv,stage2.log} results/
+curl -s -X DELETE -H "Authorization: Bearer $TOK" https://api.hetzner.cloud/v1/servers/<NEW_SERVER_ID>
+curl -s -X DELETE -H "Authorization: Bearer $TOK" https://api.hetzner.cloud/v1/images/<IMAGE_ID>
+curl -s -H "Authorization: Bearer $TOK" https://api.hetzner.cloud/v1/servers   # must be {"servers":[]}
+```
+
+## When both stages are complete
+
+```bash
+cd code && ~/qft-venv/bin/python analyze.py     # summary_table.csv, summary.json, figures
+```
