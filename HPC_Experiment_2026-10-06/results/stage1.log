@@ -1059,3 +1059,16 @@
 07:26:59 [1058/1210] n=20 TFIM p=2.0 d= plain it150 s2: err=0.11581% nit=150 2909.1s
 07:28:46 [1059/1210] n=20 TFIM p=2.0 d= hadamard it150 s5: err=0.00516% nit=24 106.9s
 07:30:03 [1060/1210] n=20 TFIM p=2.0 d= plain it150 s3: err=0.08744% nit=150 2990.8s
+07:31:53 [1061/1210] n=20 TFIM p=2.0 d= hadamard it150 s6: err=0.00516% nit=22 109.6s
+07:36:09 [1062/1210] n=20 TFIM p=2.0 d= plain it150 s4: err=0.08663% nit=150 642.6s
+07:37:19 [1063/1210] n=20 TFIM p=2.0 d= plain it150 s5: err=0.16558% nit=150 623.9s
+07:37:52 [1064/1210] n=20 TFIM p=2.0 d= hadamard it150 s7: err=0.00516% nit=23 102.7s
+07:39:04 [1065/1210] n=20 TFIM p=2.0 d= hadamard it150 s8: err=0.00516% nit=14 71.6s
+07:39:38 [1066/1210] n=20 TFIM p=2.0 d= plain it150 s6: err=0.08183% nit=150 651.8s
+07:41:24 [1067/1210] n=20 TFIM p=2.0 d= hadamard it150 s9: err=0.00516% nit=24 105.8s
+07:42:36 [1068/1210] n=20 TFIM p=2.0 d= plain it150 s7: err=0.09674% nit=150 643.0s
+07:43:30 [1069/1210] n=20 TFIM p=3.0 d= hadamard it150 s0: err=0.00046% nit=11 54.3s
+07:48:13 [1070/1210] n=20 TFIM p=2.0 d= plain it150 s8: err=0.08229% nit=150 654.1s
+07:49:16 [1071/1210] n=20 TFIM p=3.0 d= hadamard it150 s1: err=0.00045% nit=12 62.9s
+07:49:24 [1072/1210] n=20 TFIM p=2.0 d= plain it150 s9: err=0.07512% nit=150 620.0s
+07:51:22 [1073/1210] n=20 TFIM p=3.0 d= hadamard it150 s2: err=0.00045% nit=23 118.5s

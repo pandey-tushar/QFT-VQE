@@ -1,5 +1,7 @@
 # HPC Experiment — does the Hadamard start survive at larger sizes? (2026-10-06)
 
+**Report:** [`report/Hadamard_start_scaling_report.pdf`](report/Hadamard_start_scaling_report.pdf) (7 pages; figures, tables and numbers generated from the result files).
+
 ## Why this experiment
 
 Across the 29 experiments catalogued in `Complete_Experimental_Report_2026-09-21/`, the only
@@ -87,7 +89,8 @@ server.
 | `code/analyze.py` | paired analysis, success rule, figures |
 | `results/stage1_statevector.csv`, `results/stage2_mps.csv` | one row per run |
 | `results/summary_table.csv`, `results/summary.json` | analysis output |
-| `figures/` | F1 error vs qubits, F2 gain vs qubits |
+| `figures/` | F1 error vs qubits, F2 gain vs qubits, F3 iterations, F4 check 2 |
+| `report/` | LaTeX report, its figure/table generator and the compiled PDF |
 
 ## Results (2026-10-07)
 
