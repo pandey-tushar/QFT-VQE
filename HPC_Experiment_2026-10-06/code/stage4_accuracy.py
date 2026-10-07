@@ -10,7 +10,7 @@ highly entangled), 'optimised' (final angles of the Stage-4 VQE runs, if present
 Cases: L=6 at n=32 and 100; L=8 at n=32.
 Usage: python stage4_accuracy.py --workers 16    -> ../results/stage4_accuracy.csv
 """
-import argparse, csv, glob, os, sys, time
+import argparse, csv, glob, os, re, sys, time
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,7 +40,8 @@ def build_cases():
                 dd = "na" if d is None else f"{d:g}"
                 pat = f"S4_{m}_p{p:g}_d{dd}_n{n}_L{L}_{arm}_s*_{meth}_it500.npy"
                 for f in sorted(glob.glob(os.path.join(PDIR, pat)))[:2]:
-                    cases.append((m, p, d, n, L, arm, "optimised", int(f.split("_s")[-1].split("_")[0]), f))
+                    seed = int(re.search(r"_s(\d+)_", os.path.basename(f)).group(1))
+                    cases.append((m, p, d, n, L, arm, "optimised", seed, f))
     return cases
 
 
@@ -81,7 +82,10 @@ def run_case(case):
                      "chi": chi, "eps": "" if eps is None else eps,
                      "energy_rel_err": abs(e - e_ex) / abs(e_ex), "infidelity": max(0.0, 1 - fid),
                      "max_bond": max(bonds), "mean_bond": float(np.mean(bonds)),
-                     "discarded_weight": sim.stats["discarded_weight"], "time_s": dt,
+                     # for 'fit' the SVD step's discarded weight does not describe the refined
+                     # state; its loss is the infidelity column
+                     "discarded_weight": (float("nan") if meth == "fit"
+                                          else sim.stats["discarded_weight"]), "time_s": dt,
                      "time_exact_s": t_ex})
     return rows
 

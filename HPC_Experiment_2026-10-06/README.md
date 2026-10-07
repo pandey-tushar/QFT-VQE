@@ -221,3 +221,52 @@ Questions and rules (5 seeds per cell):
 3. **Compressed VQE:** at L = 6, is the median true error of each compressed setting within
    a factor 1.1 of exact simulation ("matches"), or worse?
 4. **Beyond exact cost:** does L = 8 (svd χ = 32) give a median error ≥ 2× lower than L = 6?
+
+### Stage 5 — closed chains (rings) (design fixed 2026-10-07, before any Stage-5A result)
+**5A** (`code/stage5_ring.py`): the same 11 problems with the ring bond (n−1, 0) added;
+n = 8, 16, 32, 64, 100; normal vs Hadamard start; seeds 0–9; 150 L-BFGS-B iterations; same
+ansatz (linear CNOT ladder, no ring gate — only the Hamiltonian changes). Success rule as in the
+main experiment (Hadamard start wins ≥ 8/10 seeds **and** median error ≥ 2× lower). Added beyond
+the plan agreed in conversation: the normal start with 1000 iterations at n = 32 and 100, judged
+with the Check-2 rule. Exact ring energies: `common.exact_energy_ring` (Jordan–Wigner with both
+fermion-parity sectors; the ring bond's sign depends on the parity). 1320 runs.
+**5B** (`code/ring_fft_check.py`, descriptive, no decision rule; run 2026-10-07): how far the
+QFT and the fermionic Fourier transforms (periodic / antiperiodic momenta) untangle ring
+Hamiltonians at n = 4, 6, 8.
+
+## Independent verification and amendments (2026-10-07, before Stage-4/5A analysis)
+
+Six independent verifiers (each writing its own tests) and a skeptic per reported issue checked
+the new code and the Stage-3 numbers. **Not refuted:** exact ring energies (vs own diagonalisation
+and an independent momentum-space solution, ≤ 1.5e-13 up to n = 128; the parity logic matters —
+Kitaev Δ=0.5, μ=0.5 has its ring ground state in the odd sector at n = 8, 16); the ring MPO;
+`compress`, the eps rule, variational fitting and the untruncated adjoint gradient; the runners'
+task lists, seeds and pairing; every Stage-3 number; every Stage-5B number.
+
+Confirmed issues and what was done:
+1. *Fixed before it ran:* `stage4_accuracy.py` could not parse the seed from L = 8 file names.
+2. *Fixed:* `stage5_ring.py` now retries runs recorded as errors; the `fit` rows no longer report
+   the SVD step's discarded weight (their loss is the measured infidelity).
+3. *Stage-4 interpretation (major):* at the shared start angles, compression is far less accurate
+   for the **normal start** than for the Hadamard start (its intermediate states are much more
+   entangled), and so is the adjoint gradient (n = 16, χ = 32: ~2–4 % vs ~1e-6–1e-4). Compressed
+   comparisons **between the two starts** are therefore biased. **Question 2 (Hadamard start with
+   depth) is answered from the exact arms only (L = 2, 4, 6)**; compressed arms are compared with
+   exact simulation separately for each start (Question 3), and L = 8 is reported for each start
+   without a between-start verdict.
+4. *Stage-4 interpretation:* the `cutoff` arm's adjoint gradient is unreliable near convergence
+   (its errors mix compression and gradient error); it is reported with that caveat.
+5. *Wording:* the gradient-accuracy range quoted above was validated for the Hadamard start only;
+   "exact without truncation" requires the backward state not to be capped; `compress` is
+   quasi-optimal (sequential), not globally optimal; in compressed rows `E_init` is the
+   compressed-state energy (only `E_true` is the true circuit energy).
+6. *Stage-4 problem choice, stated precisely:* the four non-duplicate problems with the largest
+   Hadamard-start error at 100 qubits (Kitaev Δ = 1, μ = 1, the largest, is TFIM h = 1 in another
+   basis and is represented by TFIM h = 1).
+7. *Stage 3 wording:* at 64 and 100 qubits most normal-start runs with 1000 iterations stop at the
+   iteration cap, so the result is "does not catch up **within 1000 iterations**", not "reaches a
+   worse final answer". Some normal-start runs that stop before the cap end at saddle points
+   (L-BFGS-B's relative-reduction stop), not at minima.
+8. *Stage 5B interpretation:* for TightBinding/XY the obstruction is the parity-dependent boundary
+   (a parity-controlled FFFT diagonalises the ring exactly — which again amounts to solving it
+   classically); for TFIM/Kitaev it is the pairing term, which no number-conserving transform removes.

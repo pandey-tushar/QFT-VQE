@@ -1153,3 +1153,10 @@
 10:16:53 [1152/1210] n=20 KitaevChain p=0.5 d=0.5 plain it150 s0: err=0.81741% nit=150 1294.0s
 10:20:23 [1153/1210] n=20 KitaevChain p=0.5 d=0.5 hadamard it150 s1: err=0.13090% nit=102 897.9s
 10:26:19 [1154/1210] n=20 KitaevChain p=0.5 d=0.5 plain it150 s1: err=0.81658% nit=150 1313.8s
+10:35:27 [1155/1210] n=20 KitaevChain p=0.5 d=0.5 hadamard it150 s2: err=0.13088% nit=115 1113.2s
+10:41:11 [1156/1210] n=20 KitaevChain p=0.5 d=0.5 plain it150 s2: err=12.22191% nit=150 1508.7s
+10:45:34 [1157/1210] n=20 KitaevChain p=0.5 d=0.5 plain it150 s3: err=6.61641% nit=150 1511.2s
+10:47:22 [1158/1210] n=20 KitaevChain p=0.5 d=0.5 hadamard it150 s3: err=0.13088% nit=115 1262.5s
+10:57:12 [1159/1210] n=20 KitaevChain p=0.5 d=0.5 hadamard it150 s4: err=0.13089% nit=99 961.4s
+10:58:55 [1160/1210] n=20 KitaevChain p=0.5 d=0.5 plain it150 s4: err=12.42680% nit=150 1408.4s
+11:07:01 [1161/1210] n=20 KitaevChain p=0.5 d=0.5 hadamard it150 s5: err=0.13089% nit=97 1179.0s

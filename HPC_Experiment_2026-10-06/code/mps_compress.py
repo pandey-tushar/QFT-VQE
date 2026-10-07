@@ -18,7 +18,9 @@ value is inverted, so it is stable to machine precision.
 Gradients: `value_and_grad` (reverse-mode autodiff) for the exact method only;
 `value_and_grad_adjoint` for every method: forward states and the backward state H|psi>
 are compressed separately (backward bond cap chi_back), and every derivative is read off
-the overlap of the two at its rotation layer. Exact when nothing is truncated.
+the overlap of the two at its rotation layer. Exact when neither the forward nor the
+backward state is truncated (the backward state needs a larger bond than the forward one,
+so a capped chi_back can truncate it even when the forward state is exact).
 (A first version differentiated through "frozen" truncation projectors; its gradients were
 15-56 % wrong even when almost nothing was discarded, and it was removed.)
 """
@@ -116,7 +118,9 @@ def _svd(M):
 
 
 def compress(A, chi=None, eps=None, floor=1e-14):
-    """Optimal sequential truncation of a real MPS in canonical form (numpy).
+    """Sequential (quasi-optimal) truncation of a real MPS in canonical form (numpy):
+    each bond is cut optimally given the cuts already made; a global variational fit can do
+    slightly better (see _variational_fit).
 
     Left-canonicalise with QR, then sweep right to left with SVDs. At every bond keep at most
     `chi` singular values, drop the smallest ones whose total weight (relative to the norm)
@@ -238,6 +242,7 @@ class CompressedAnsatz:
             A, d = compress(full, chi=self.chi, eps=self.eps if self.method == "cutoff" else None)
             if self.method == "fit":
                 A = _variational_fit(full, A, self.fit_sweeps)
+                d = float("nan")          # the SVD step's weight does not describe the fitted state
             disc += d
             maxbond = max(maxbond, max(t.shape[2] for t in A[:-1]))
         self.stats = {"discarded_weight": disc, "max_bond": maxbond}

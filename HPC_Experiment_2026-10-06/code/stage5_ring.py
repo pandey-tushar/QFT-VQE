@@ -76,7 +76,8 @@ def main():
     done = set()
     if os.path.exists(OUT):
         with open(OUT) as fh:
-            done = {r["run_key"] for r in csv.DictReader(fh)}
+            done = {r["run_key"] for r in csv.DictReader(fh)
+                    if not r["opt_message"].startswith("ERROR")}     # errors are retried
     tasks = [t for t in build_tasks() if run_key("S5", *t[:6], t[6]) not in done]
     print(f"{time.strftime('%H:%M:%S')} {len(done)} done, {len(tasks)} to run", flush=True)
     new = not os.path.exists(OUT)
