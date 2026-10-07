@@ -12,15 +12,19 @@ Techniques
   fit      (accuracy benchmark only, no gradients) svd result refined by `sweeps` sweeps of
            variational fitting that maximise the overlap with the uncompressed layer state
 
-Gradients (techniques exact/svd/cutoff): reverse-mode autodiff with the truncation
-projectors held fixed ("frozen projectors"). Without truncation this is exact; with
-truncation it neglects the change of the kept subspace with the angles, an error that
-vanishes with the discarded weight. validate_compress.py measures it.
+Truncation (`compress`): canonical form by QR, then a right-to-left SVD sweep; no singular
+value is inverted, so it is stable to machine precision.
+
+Gradients: `value_and_grad` (reverse-mode autodiff) for the exact method only;
+`value_and_grad_adjoint` for every method: forward states and the backward state H|psi>
+are compressed separately (backward bond cap chi_back), and every derivative is read off
+the overlap of the two at its rotation layer. Exact when nothing is truncated.
+(A first version differentiated through "frozen" truncation projectors; its gradients were
+15-56 % wrong even when almost nothing was discarded, and it was removed.)
 """
 import numpy as np
 import autograd.numpy as anp
 from autograd import value_and_grad
-from autograd.tracer import getval
 
 from common import pauli_terms
 
@@ -61,7 +65,10 @@ def cascade_mpo(n):
     return [W[0:1]] + [W] * (n - 2) + [W.sum(axis=3, keepdims=True)]
 
 
-def ham_mpo(model, n, param, delta):
+def ham_mpo(model, n, param, delta, periodic=False):
+    """Hamiltonian MPO (real tensors M[a, s', s, b]). With periodic=True the ring bond
+    O_{n-1} O_0 is carried by one extra channel per two-site term type: opened at site 0,
+    passed through every bulk site by the identity, closed at site n-1."""
     two, one = [], []
     for c, f in pauli_terms(model, 2, param, delta):
         if len(f) == 2:
@@ -69,7 +76,8 @@ def ham_mpo(model, n, param, delta):
             two.append((-c, _Yr, _Yr) if p == "Y" else (c, {"X": _X, "Z": _Z}[p], {"X": _X, "Z": _Z}[p]))
         elif f[0][1] == 0:
             one.append((c, {"X": _X, "Z": _Z}[f[0][0]]))
-    D = len(two) + 2
+    k = len(two)
+    D = 2 + k + (k if periodic else 0)
     M = np.zeros((D, 2, 2, D))
     M[0, :, :, 0] = _I
     M[D - 1, :, :, D - 1] = _I
@@ -78,7 +86,15 @@ def ham_mpo(model, n, param, delta):
         M[a, :, :, D - 1] = Ro
     for c, O in one:
         M[0, :, :, D - 1] += c * O
-    return [M[0:1]] + [M] * (n - 2) + [M[:, :, :, D - 1:D]]
+    if not periodic:
+        return [M[0:1]] + [M] * (n - 2) + [M[:, :, :, D - 1:D]]
+    first, last = M.copy(), M.copy()
+    for a, (c, Lo, Ro) in enumerate(two, start=1):
+        w = k + a                                  # wrap channel of term type a
+        M[w, :, :, w] = _I                         # bulk: carry
+        first[0, :, :, w] = c * Lo                 # site 0: open
+        last[w, :, :, D - 1] = Ro                  # site n-1: close
+    return [first[0:1]] + [M] * (n - 2) + [last[:, :, :, D - 1:D]]
 
 
 def _ry(t):
@@ -87,56 +103,51 @@ def _ry(t):
 
 
 # ------------------------------------------------------------------ truncation
-def _sqrt_factor(G, rtol=1e-14):
-    w, Q = np.linalg.eigh(0.5 * (G + G.T))
-    keep = w > rtol * max(w.max(), 1e-300)
-    return Q[:, keep] * np.sqrt(w[keep])
+def _svd(M):
+    """Thin SVD; if LAPACK's divide-and-conquer driver (gesdd) fails to converge, fall back
+    to the slower but more robust QR-iteration driver (gesvd)."""
+    try:
+        return np.linalg.svd(M, full_matrices=False)
+    except np.linalg.LinAlgError:
+        if not np.all(np.isfinite(M)):
+            raise
+        from scipy.linalg import svd
+        return svd(M, full_matrices=False, lapack_driver="gesvd")
 
 
-def truncation_projectors(a, chi=None, eps=None):
-    """Sequential optimal truncation of a (real, unnormalised) MPS given as numpy tensors.
+def compress(A, chi=None, eps=None, floor=1e-14):
+    """Optimal sequential truncation of a real MPS in canonical form (numpy).
 
-    Returns {bond k: (P_L, P_R)} to insert on bond k (between sites k and k+1), and the
-    list of relative discarded weights. Bonds that need no truncation are skipped.
+    Left-canonicalise with QR, then sweep right to left with SVDs. At every bond keep at most
+    `chi` singular values, drop the smallest ones whose total weight (relative to the norm)
+    is <= `eps`, and always drop values below floor * S_max (numerically zero). No singular
+    value is ever inverted, so this is stable to machine precision.
+    Returns (tensors, total relative discarded weight).
     """
-    n = len(a)
-    GR = [None] * n                       # GR[k]: Gram of sites k+1..n-1 on bond k
-    G = np.ones((1, 1))
-    for k in range(n - 1, 0, -1):
-        G = _renv(a[k], G, a[k])
-        GR[k - 1] = G
-    norm2 = float(_renv(a[0], GR[0], a[0])[0, 0])
-    proj, disc = {}, []
-    GL = np.ones((1, 1))
-    cur = a[0]
+    A = [np.asarray(a, dtype=float) for a in A]
+    n = len(A)
     for k in range(n - 1):
-        GLk = _lenv(GL, cur, cur)
-        D = GLk.shape[0]
-        X, Y = _sqrt_factor(GLk), _sqrt_factor(GR[k])
-        U, S, Vt = np.linalg.svd(X.T @ Y, full_matrices=False)
-        w = S ** 2 / max(norm2, 1e-300)
-        keep = int((S > 1e-14 * S[0]).sum())
+        l, s, r = A[k].shape
+        Q, R = np.linalg.qr(A[k].reshape(l * s, r))
+        A[k] = Q.reshape(l, s, -1)
+        A[k + 1] = np.tensordot(R, A[k + 1], axes=(1, 0))
+    norm2 = float(np.sum(A[-1] ** 2))
+    if norm2 == 0.0:
+        return A, 0.0
+    disc = 0.0
+    for k in range(n - 1, 0, -1):
+        l, s, r = A[k].shape
+        U, S, Vt = _svd(A[k].reshape(l, s * r))
+        keep = max(1, int((S > floor * S[0]).sum()))
         if eps is not None:
-            tail = np.cumsum(w[::-1])[::-1]          # tail[i] = weight of S[i:]
-            keep = min(keep, max(1, int((tail > eps).sum())))   # discarded weight <= eps
+            tail = np.cumsum(S[::-1] ** 2)[::-1] / norm2      # tail[i] = weight of S[i:]
+            keep = min(keep, max(1, int((tail > eps).sum())))
         if chi is not None:
             keep = min(keep, chi)
-        keep = max(keep, 1)
-        if keep >= D and keep == len(S) and X.shape[1] == D and Y.shape[1] == D:
-            GL = GLk
-            nxt = a[k + 1]
-            disc.append(0.0)
-        else:
-            Sk = S[:keep]
-            PL = Y @ Vt[:keep].T / np.sqrt(Sk)
-            PR = (U[:, :keep] / np.sqrt(Sk)).T @ X.T
-            proj[k] = (PL, PR)
-            disc.append(float(w[keep:].sum()))
-            GL = PL.T @ GLk @ PL
-            nxt = np.einsum("cb,bsr->csr", PR, a[k + 1])
-        if k + 1 < n - 1:
-            cur = nxt
-    return proj, disc
+        disc += float(np.sum(S[keep:] ** 2)) / norm2
+        A[k] = Vt[:keep].reshape(keep, s, r)
+        A[k - 1] = np.tensordot(A[k - 1], U[:, :keep] * S[:keep], axes=(2, 0))
+    return A, disc
 
 
 def _variational_fit(target, init, sweeps=2):
@@ -188,42 +199,48 @@ def _variational_fit(target, init, sweeps=2):
 # ------------------------------------------------------------------ simulator
 class CompressedAnsatz:
     def __init__(self, model, n, param, delta, L, hadamard_start, method="exact",
-                 chi=None, eps=None, fit_sweeps=2):
+                 chi=None, eps=None, fit_sweeps=2, periodic=False):
         self.n, self.L, self.had = n, L, hadamard_start
         self.method, self.chi, self.eps, self.fit_sweeps = method, chi, eps, fit_sweeps
         self.cascade = cascade_mpo(n)
-        self.ham = ham_mpo(model, n, param, delta)
+        self.ham = ham_mpo(model, n, param, delta, periodic=periodic)
         self.stats = {}
         self.value_and_grad = value_and_grad(self.energy)
 
     def state(self, theta):
+        """Exact method: autograd-traceable, no truncation. Compressed methods: numpy."""
         n = self.n
         site0 = _HAD[:, 0] if self.had else np.array([1.0, 0.0])
-        A = [anp.reshape(anp.array(site0), (1, 2, 1)) for _ in range(n)]
-        idx, disc, maxbond = 0, [], 1
+        if self.method == "exact":
+            A = [anp.reshape(anp.array(site0), (1, 2, 1)) for _ in range(n)]
+            idx = 0
+            for layer in range(self.L + 1):
+                A = [anp.einsum("ps,lsr->lpr", _ry(theta[idx + k]), A[k]) for k in range(n)]
+                idx += n
+                if layer < self.L:
+                    new = []
+                    for k in range(n):
+                        T = anp.einsum("ayxb,lxr->layrb", self.cascade[k], A[k])
+                        s = T.shape
+                        new.append(anp.reshape(T, (s[0] * s[1], 2, s[3] * s[4])))
+                    A = new
+            self.stats = {"discarded_weight": 0.0, "max_bond": 2 ** self.L}
+            return A
+        theta = np.asarray(theta, dtype=float)
+        A = [site0.reshape(1, 2, 1).copy() for _ in range(n)]
+        idx, disc, maxbond = 0, 0.0, 1
         for layer in range(self.L + 1):
-            A = [anp.einsum("ps,lsr->lpr", _ry(theta[idx + k]), A[k]) for k in range(n)]
+            A = [np.einsum("ps,lsr->lpr", self._ry_np(theta[idx + k]), A[k]) for k in range(n)]
             idx += n
             if layer == self.L:
                 break
-            new = []
-            for k in range(n):
-                T = anp.einsum("ayxb,lxr->layrb", self.cascade[k], A[k])
-                s = T.shape
-                new.append(anp.reshape(T, (s[0] * s[1], 2, s[3] * s[4])))
-            A = new
-            if self.method in ("svd", "cutoff", "fit"):
-                vals = [np.asarray(getval(t)) for t in A]
-                proj, d = truncation_projectors(vals, chi=self.chi,
-                                                eps=self.eps if self.method == "cutoff" else None)
-                for k, (PL, PR) in proj.items():
-                    A[k] = anp.einsum("lsa,ac->lsc", A[k], PL)
-                    A[k + 1] = anp.einsum("cb,bsr->csr", PR, A[k + 1])
-                if self.method == "fit" and proj:
-                    A = _variational_fit(vals, [np.asarray(getval(t)) for t in A], self.fit_sweeps)
-                disc.append(float(np.sum(d)))
+            full = self._apply_mpo(self.cascade, A)
+            A, d = compress(full, chi=self.chi, eps=self.eps if self.method == "cutoff" else None)
+            if self.method == "fit":
+                A = _variational_fit(full, A, self.fit_sweeps)
+            disc += d
             maxbond = max(maxbond, max(t.shape[2] for t in A[:-1]))
-        self.stats = {"discarded_weight": float(np.sum(disc)) if disc else 0.0, "max_bond": maxbond}
+        self.stats = {"discarded_weight": disc, "max_bond": maxbond}
         return A
 
     # -------------------------------------------------- adjoint gradient (numpy only)
@@ -231,13 +248,10 @@ class CompressedAnsatz:
         # exact: lossless rank reduction only (drops numerically zero singular values),
         # which keeps the backward state H|psi> from doubling its bond at every layer
         if self.method == "exact":
-            chi = None
-        proj, d = truncation_projectors(A, chi=chi, eps=self.eps if self.method == "cutoff" else None)
-        A = list(A)
-        for k, (PL, PR) in proj.items():
-            A[k] = np.einsum("lsa,ac->lsc", A[k], PL)
-            A[k + 1] = np.einsum("cb,bsr->csr", PR, A[k + 1])
-        self._disc += float(np.sum(d))
+            A, d = compress(A)
+        else:
+            A, d = compress(A, chi=chi, eps=self.eps if self.method == "cutoff" else None)
+        self._disc += d
         return A
 
     def _apply_mpo(self, Ws, A, transpose=False):

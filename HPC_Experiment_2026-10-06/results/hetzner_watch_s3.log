@@ -1,0 +1,4 @@
+09:45:58 job finished
+09:46:01 pulled 330 result rows to /Users/t/projects/QFT-VQE/HPC_Experiment_2026-10-06/results
+09:46:01 DELETE server 169239383 -> HTTP 200
+servers still on account: [(169241482, 'qftvqe-dev')]

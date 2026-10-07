@@ -6,6 +6,21 @@ Checkpoint taken 2026-10-06 22:48 UTC (15:48 PDT): Stage 1 had 732 / 1,210 runs,
 Stage 2 had 213 / 1,100 runs. Both result files are append-only, and both runners skip
 finished runs, so nothing done so far can be lost or repeated.
 
+
+## Status 2026-10-07 (afternoon, UTC)
+
+- Stage 3 (Check 2 at 32-100 qubits): **complete**, 330 rows in `results/stage3_check2_large.csv`;
+  its server (169239383) was deleted after the results were copied.
+- Stage 4 + Part A + Stage 5A run as a **queue** on the dev server **169241482** (`qftvqe-dev`,
+  2.31.60.231, cx53). Queue file `~/hpc/queue.txt`, log `~/hpc/results/queue.log`.
+  Safeguards: laptop watcher (`code/hetzner_watch.sh 2.31.60.231 169241482 queue ALL run_queue.sh`)
+  copies the whole `~/hpc/results/` back and deletes the server when the queue says ALL DONE;
+  the server-side fallback snapshots itself (label `project=qftvqe-dev`) and self-deletes if the
+  laptop is asleep (20-min grace) or after 10 h at the latest.
+- If the dev server is gone and `results/stage4_depth.csv` is missing or short, restore from the
+  snapshot labelled `project=qftvqe-dev` (same steps as above, server type ccx33 or cx53) and
+  copy `~/hpc/results/*`.
+
 ## What happens if the laptop is closed
 
 | Part | Where | If the laptop sleeps |

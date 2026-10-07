@@ -21,20 +21,22 @@ N_LAYERS = 2
 INIT_SCALE = 0.1
 
 
-def pauli_terms(model, n, param, delta=None):
-    """List of (coefficient, [(pauli, wire), ...]) for the Hamiltonian."""
+def pauli_terms(model, n, param, delta=None, periodic=False):
+    """List of (coefficient, [(pauli, wire), ...]) for the Hamiltonian.
+    periodic=True closes the chain into a ring with the bond (n-1, 0)."""
     terms = []
+    bonds = [(i, i + 1) for i in range(n - 1)] + ([(n - 1, 0)] if periodic and n > 2 else [])
     if model == "TFIM":
-        for i in range(n - 1):
-            terms.append((-1.0, [("Z", i), ("Z", i + 1)]))
+        for i, j in bonds:
+            terms.append((-1.0, [("Z", i), ("Z", j)]))
         for i in range(n):
             terms.append((-param, [("X", i)]))
     elif model == "KitaevChain":
         t, d, mu = 1.0, delta, param
-        for i in range(n - 1):
-            terms.append((-0.5 * (t + d), [("X", i), ("X", i + 1)]))
+        for i, j in bonds:
+            terms.append((-0.5 * (t + d), [("X", i), ("X", j)]))
             if abs(t - d) > 0:
-                terms.append((-0.5 * (t - d), [("Y", i), ("Y", i + 1)]))
+                terms.append((-0.5 * (t - d), [("Y", i), ("Y", j)]))
         for i in range(n):
             terms.append((-mu, [("Z", i)]))
     else:
@@ -60,6 +62,58 @@ def exact_energy(model, n, param, delta=None):
         add(2 * j + 1, 2 * j + 2, 0.5 * (t + d))
         add(2 * j, 2 * j + 3, -0.5 * (t - d))
     return float(-0.25 * np.abs(np.linalg.eigvalsh(1j * A)).sum())
+
+
+def _pfaffian_sign(A, tol=1e-10):
+    """Sign of the Pfaffian of a real antisymmetric matrix (0 if singular), via the real
+    Schur form A = Z T Z^T: Pf(A) = det(Z) * prod of the 2x2 block entries T[i, i+1]."""
+    from scipy.linalg import schur
+    T, Zm = schur(A, output="real")
+    sign, i, m = np.sign(np.linalg.det(Zm)), 0, A.shape[0]
+    while i < m:
+        if i + 1 < m and abs(T[i + 1, i]) > tol:
+            sign *= np.sign(T[i, i + 1]); i += 2
+        else:
+            return 0.0
+    return float(sign)
+
+
+def exact_energy_ring(model, n, param, delta=None):
+    """Exact ground energy of the closed chain (ring), any n.
+
+    After Jordan-Wigner the ring bond carries the fermion parity P = prod Z: in the sector
+    P = p the fermions obey gamma_{2n+r} = -p gamma_r (p = +1: antiperiodic). For each sector
+    we build the quadratic Hamiltonian, find its ground-state parity from the sign of the
+    Pfaffian, and take the lowest state of the matching parity (the ground state, or the
+    ground state plus the smallest quasiparticle energy). The answer is the lower sector.
+    """
+    if model == "TFIM":
+        a, b, mu = 1.0, 0.0, param            # TFIM(h) = Hadamard-rotated -XX - h Z ring
+    else:
+        a, b, mu = 0.5 * (1.0 + delta), 0.5 * (1.0 - delta), param
+    best = np.inf
+    for p in (+1, -1):
+        s = -p
+        A = np.zeros((2 * n, 2 * n))
+
+        def add(i, j, c):
+            A[i, j] += 2 * c
+            A[j, i] -= 2 * c
+
+        for j in range(n):
+            add(2 * j, 2 * j + 1, mu)
+        for j in range(n - 1):
+            add(2 * j + 1, 2 * j + 2, a)
+            add(2 * j, 2 * j + 3, -b)
+        add(2 * n - 1, 0, s * a)
+        add(2 * n - 2, 1, -s * b)
+        lam = np.linalg.eigvalsh(1j * A)
+        e_gs = -0.25 * np.abs(lam).sum()
+        eps_min = float(np.min(np.abs(lam)))
+        par = _pfaffian_sign(A)
+        e_p = e_gs if (par == p or par == 0.0) else e_gs + eps_min
+        best = min(best, e_p)
+    return float(best)
 
 
 def n_params(n):

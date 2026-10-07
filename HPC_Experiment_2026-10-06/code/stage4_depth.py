@@ -61,6 +61,25 @@ def build_tasks(pilot=False):
 
 
 def run_one(task):
+    """Run one task; a failure is recorded as a row (opt_message starts with ERROR)
+    instead of stopping the whole pool."""
+    try:
+        return _run_one(task)
+    except Exception as exc:                      # noqa: BLE001
+        import traceback
+        model, param, delta, n, L, arm, seed, method, chi, eps, max_iter = task
+        nan = float("nan")
+        return {"run_key": key(task), "model": model, "param": param,
+                "delta": "" if delta is None else delta, "n_qubits": n, "layers": L, "arm": arm,
+                "seed": seed, "method": method, "chi": "" if chi is None else chi,
+                "eps": "" if eps is None else eps, "max_iter": max_iter, "n_params": "",
+                "E_init": nan, "E_reported": nan, "E_true": nan, "exact_energy": nan,
+                "rel_error_pct": nan, "rel_error_reported_pct": nan, "n_iter": 0, "n_fev": 0,
+                "hit_cap": False, "max_bond": "", "wall_time_s": nan, "eval_time_s": nan,
+                "opt_message": "ERROR " + "".join(traceback.format_exception_only(type(exc), exc)).strip()}
+
+
+def _run_one(task):
     import numpy as np
     from scipy.optimize import minimize
     from mps_compress import CompressedAnsatz, n_params
@@ -114,7 +133,8 @@ def main():
     done = set()
     if os.path.exists(a.out):
         with open(a.out) as fh:
-            done = {r["run_key"] for r in csv.DictReader(fh)}
+            done = {r["run_key"] for r in csv.DictReader(fh)
+                    if not r["opt_message"].startswith("ERROR")}     # errors are retried
     tasks = [t for t in build_tasks(a.pilot) if key(t) not in done]
     print(f"{time.strftime('%H:%M:%S')} {len(done)} done, {len(tasks)} to run", flush=True)
     new = not os.path.exists(a.out)

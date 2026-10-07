@@ -9,7 +9,7 @@
 T=$LC_HTOKEN; unset LC_HTOKEN; echo "token received: ${#T} characters"
 ID=$1; JOB=${2:-stage2}; LABEL=${3:-qftvqe-hpc}
 LOG=~/hpc/results/$JOB.log; CSV=$(ls -t ~/hpc/results/*.csv | head -1); PAT=${JOB_PATTERN:-stage2_mps.py}
-DEADLINE=$(( $(date +%s) + 4*3600 )); gone=0; status=done
+DEADLINE=$(( $(date +%s) + ${DEADLINE_H:-4}*3600 )); gone=0; status=done
 while true; do
   grep -q "ALL DONE" $LOG && break
   if [ "$(pgrep -c -f "[${PAT:0:1}]${PAT:1}")" -eq 0 ]; then gone=$((gone+1)); [ $gone -ge 2 ] && { status=stopped; break; }; else gone=0; fi

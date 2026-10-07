@@ -1,0 +1,367 @@
+{
+ "exact_L2_vs_stage2_max_diff": 8.881784197001252e-15,
+ "exact_L46_vs_statevector": {
+  "max_energy_diff": 2.4424906541753444e-15,
+  "max_grad_diff": 5.551115123125783e-15
+ },
+ "truncation": [
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 64,
+   "energy_err_vs_exact": 2.833681966028583e-12,
+   "below_E0": false,
+   "infidelity": 3.1530333899354446e-14,
+   "discarded_weight": 0.0
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 4,
+   "energy_err_vs_exact": 0.12628609206419497,
+   "below_E0": false,
+   "infidelity": 0.31780701820265544,
+   "discarded_weight": 0.340528955692761
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 8,
+   "energy_err_vs_exact": 0.02238901336382547,
+   "below_E0": false,
+   "infidelity": 0.05283176546304813,
+   "discarded_weight": 0.053165491040888614
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 16,
+   "energy_err_vs_exact": 0.0013206256102585075,
+   "below_E0": false,
+   "infidelity": 0.002823714599043181,
+   "discarded_weight": 0.002829024394192627
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 32,
+   "energy_err_vs_exact": 2.582349624563911e-06,
+   "below_E0": false,
+   "infidelity": 4.49950127545673e-06,
+   "discarded_weight": 4.499501265895844e-06
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 4,
+   "energy_err_vs_exact": 0.12391245906583609,
+   "below_E0": false,
+   "infidelity": 0.3014277254371067,
+   "discarded_weight": 0.3607636362966927
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 8,
+   "energy_err_vs_exact": 0.022580077185500855,
+   "below_E0": false,
+   "infidelity": 0.05117182971697476,
+   "discarded_weight": 0.053812976531739554
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 16,
+   "energy_err_vs_exact": 0.0012463096466863274,
+   "below_E0": false,
+   "infidelity": 0.002765108146763784,
+   "discarded_weight": 0.0028302313455989664
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 64,
+   "energy_err_vs_exact": 8.676931087974985e-10,
+   "below_E0": false,
+   "infidelity": 2.2648549702353193e-14,
+   "discarded_weight": 0.0
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 4,
+   "energy_err_vs_exact": 2.240035202048348,
+   "below_E0": false,
+   "infidelity": 0.9963522799228137,
+   "discarded_weight": 2.4932810111208847
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 8,
+   "energy_err_vs_exact": 0.1547728183309197,
+   "below_E0": false,
+   "infidelity": 0.7083047857932226,
+   "discarded_weight": 0.8199731052639332
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 16,
+   "energy_err_vs_exact": 0.016980047815393643,
+   "below_E0": false,
+   "infidelity": 0.023836363854614406,
+   "discarded_weight": 0.02387303383819434
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 32,
+   "energy_err_vs_exact": 5.905781158693274e-08,
+   "below_E0": false,
+   "infidelity": 7.210506347554713e-08,
+   "discarded_weight": 7.210503972793352e-08
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 4,
+   "energy_err_vs_exact": 1.13918730400084,
+   "below_E0": false,
+   "infidelity": 0.9850492228596441,
+   "discarded_weight": 2.4839921690360116
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 8,
+   "energy_err_vs_exact": 0.20968377783849393,
+   "below_E0": false,
+   "infidelity": 0.6961011683705473,
+   "discarded_weight": 0.8255342109968902
+  },
+  {
+   "problem": "TFIM p=1.0 d=None",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 16,
+   "energy_err_vs_exact": 0.018038855022454114,
+   "below_E0": false,
+   "infidelity": 0.023789465484223227,
+   "discarded_weight": 0.0238730933252409
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 64,
+   "energy_err_vs_exact": 1.4449637707322905e-10,
+   "below_E0": false,
+   "infidelity": 5.140332604014475e-14,
+   "discarded_weight": 0.0
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 4,
+   "energy_err_vs_exact": 0.17091263446090155,
+   "below_E0": false,
+   "infidelity": 0.32848834544924355,
+   "discarded_weight": 0.35836887313291477
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 8,
+   "energy_err_vs_exact": 0.043172107993602,
+   "below_E0": false,
+   "infidelity": 0.07731622760237755,
+   "discarded_weight": 0.07784350580981925
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 16,
+   "energy_err_vs_exact": 0.001778005064127176,
+   "below_E0": false,
+   "infidelity": 0.003383361137472396,
+   "discarded_weight": 0.003385029226827259
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "svd",
+   "chi": 32,
+   "energy_err_vs_exact": 2.42486354664487e-06,
+   "below_E0": false,
+   "infidelity": 3.974475766610475e-06,
+   "discarded_weight": 3.9744757344303276e-06
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 4,
+   "energy_err_vs_exact": 0.16104359034992505,
+   "below_E0": false,
+   "infidelity": 0.30412113814762953,
+   "discarded_weight": 0.37364679588840544
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 8,
+   "energy_err_vs_exact": 0.03906414850112483,
+   "below_E0": false,
+   "infidelity": 0.07239318226280467,
+   "discarded_weight": 0.07828345511780795
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 0.1,
+   "method": "fit",
+   "chi": 16,
+   "energy_err_vs_exact": 0.0016877152372291443,
+   "below_E0": false,
+   "infidelity": 0.0032474863580338464,
+   "discarded_weight": 0.0033849096127566342
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 64,
+   "energy_err_vs_exact": 4.8846894820852175e-09,
+   "below_E0": false,
+   "infidelity": 1.5987211554602254e-14,
+   "discarded_weight": 0.0
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 4,
+   "energy_err_vs_exact": 3.9844279960259668,
+   "below_E0": false,
+   "infidelity": 0.9935964031596718,
+   "discarded_weight": 2.4519681140301444
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 8,
+   "energy_err_vs_exact": 0.40250865750702364,
+   "below_E0": false,
+   "infidelity": 0.7774661743454105,
+   "discarded_weight": 0.9266616926860963
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 16,
+   "energy_err_vs_exact": 0.016309249757501133,
+   "below_E0": false,
+   "infidelity": 0.04639535230542502,
+   "discarded_weight": 0.046407580865965824
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "svd",
+   "chi": 32,
+   "energy_err_vs_exact": 1.9589703475391405e-05,
+   "below_E0": false,
+   "infidelity": 3.89837541592275e-06,
+   "discarded_weight": 3.898375398878839e-06
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 4,
+   "energy_err_vs_exact": 5.927225324388748,
+   "below_E0": false,
+   "infidelity": 0.9843393670945633,
+   "discarded_weight": 2.403806017306542
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 8,
+   "energy_err_vs_exact": 0.050739403227821486,
+   "below_E0": false,
+   "infidelity": 0.7587083679309404,
+   "discarded_weight": 0.9280124977892067
+  },
+  {
+   "problem": "KitaevChain p=1.0 d=0.5",
+   "scale": 1.0,
+   "method": "fit",
+   "chi": 16,
+   "energy_err_vs_exact": 0.009221069061986177,
+   "below_E0": false,
+   "infidelity": 0.04525844877883678,
+   "discarded_weight": 0.04640759000057032
+  }
+ ],
+ "frozen_gradient": [
+  {
+   "chi": 8,
+   "scale": 0.1,
+   "rel_grad_err": 0.5161062063552245,
+   "discarded_weight": 0.03466101487500395
+  },
+  {
+   "chi": 8,
+   "scale": 1.0,
+   "rel_grad_err": 0.6138224465062891,
+   "discarded_weight": 0.3868649769417636
+  },
+  {
+   "chi": 16,
+   "scale": 0.1,
+   "rel_grad_err": 0.15587411198580967,
+   "discarded_weight": 0.0018460592410806517
+  },
+  {
+   "chi": 16,
+   "scale": 1.0,
+   "rel_grad_err": 0.5618400739143669,
+   "discarded_weight": 0.0013084299879157835
+  },
+  {
+   "chi": 32,
+   "scale": 0.1,
+   "rel_grad_err": 0.2129972503542415,
+   "discarded_weight": 2.120428594272165e-07
+  },
+  {
+   "chi": 32,
+   "scale": 1.0,
+   "rel_grad_err": 0.4671986088082937,
+   "discarded_weight": 2.2520303846526782e-08
+  }
+ ]
+}
