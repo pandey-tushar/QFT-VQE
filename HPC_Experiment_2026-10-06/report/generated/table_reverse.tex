@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lrrr|rrr@{}}
+\toprule
+ & \multicolumn{3}{c|}{forward ladder (this study)} & \multicolumn{3}{c}{reversed ladder (Qiskit default)}\\
+Problem ($n=12$) & $\ket{0}$ & $\ket{+}$ & $\ket{+}$ wins & $\ket{0}$ & $\ket{+}$ & $\ket{+}$ wins\\
+\midrule
+TFIM, $h=1$ & 0.773 & 0.262 & 5/5 & 1.28 & 1.57 & 0/5\\
+TFIM, $h=2$ & 0.059 & 0.0045 & 5/5 & 0.0045 & 0.067 & 0/5\\
+Kitaev $\Delta=0.5$, $\mu=0.5$ & 0.614 & 0.138 & 5/5 & 0.835 & 0.895 & 0/5\\
+Kitaev $\Delta=0.5$, $\mu=2$ & 0.464 & 0.0022 & 5/5 & 0.0022 & 0.182 & 0/5\\
+\bottomrule
+\end{tabular}

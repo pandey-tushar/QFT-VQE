@@ -1,0 +1,7 @@
+{
+ "qft_on_zero_is_plus": true,
+ "forward_ladder_is_running_parity": true,
+ "forward_ladder_is_local_in_hadamard_basis": true,
+ "reverse_ladder_equals_R_H_F_H_R": true,
+ "ring_mpo_vs_dense_max_abs_diff": 0.0
+}

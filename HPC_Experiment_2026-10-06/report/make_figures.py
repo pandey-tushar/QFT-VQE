@@ -334,6 +334,26 @@ def numbers(d, p, tab, c2):
     kd = select(tab, "KitaevChain", 0.5, 2.0).set_index("n")
     N["kdStartPlain"] = f"{kd.start_plain[100]:.0f}"; N["kdStartHad"] = f"{kd.start_had[100]:.0f}"
     N["kdGain"] = f"{kd.gain[100]:.0f}"
+    # per-seed gains in the passing cells at n >= 32 (the macro range above is over MEDIANS)
+    pp = p[(p.max_iter == 150) & p.arm.isin(["plain", "hadamard"]) & (p.n_qubits >= 32)]
+    pv = pp.pivot_table(index=["model", "delta", "param", "n_qubits", "seed"], columns="arm",
+                        values="rel_error_pct", dropna=False).dropna().reset_index()
+    passing = set(map(tuple, tab[(tab.n >= 32) & tab.passes][["model", "param", "n"]].values.tolist()))
+    pv = pv[[(m, pr, n) in passing for m, pr, n in zip(pv.model, pv.param, pv.n_qubits)]]
+    r = pv.plain / pv.hadamard
+    N["gainSeedMinBig"] = f"{r.min():.1f}"; N["gainSeedMaxBig"] = f"{r.max():,.0f}"
+    hi = m[m.arm == "hadamard"].groupby("n_qubits").n_iter.median()
+    N["itHadMin"] = f"{hi.min():.0f}"; N["itHadMax"] = f"{hi.max():.0f}"
+    # how much the median error grows from n = 8 to n = 100 (per problem), for each start
+    gr = tab.set_index(["model", "delta", "param", "n"])
+    g8 = tab[tab.n == 8].set_index(["model", "delta", "param"]); g100 = tab[tab.n == 100].set_index(["model", "delta", "param"])
+    N["hadGrowMax"] = f"{(g100.med_had / g8.med_had).max():.1f}"; N["plainGrowMax"] = f"{(g100.med_plain / g8.med_plain).max():.0f}"
+    g32 = tab[tab.n == 32].set_index(["model", "delta", "param"])
+    N["gainGrowCount"] = int((g100.gain > g32.gain).sum())
+    capped = mm[mm.cap_sv | mm.cap_mps]
+    rel = (capped.rel_error_pct_sv - capped.rel_error_pct_mps).abs() / capped[["rel_error_pct_sv", "rel_error_pct_mps"]].min(axis=1)
+    N["overlapCapMedRel"] = f"{100 * rel.median():.1f}"
+    N["overlapCapMaxPP"] = f"{(capped.rel_error_pct_sv - capped.rel_error_pct_mps).abs().max():.1f}"
     import json
     v = json.load(open(os.path.join(RES, "validation_mps.json")))["summary"]
     N["valChecks"] = v["checks"]; N["valE"] = sci(v["max_energy_diff"]); N["valG"] = sci(v["max_gradient_diff"])

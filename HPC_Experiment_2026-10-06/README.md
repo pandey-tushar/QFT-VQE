@@ -270,3 +270,14 @@ Confirmed issues and what was done:
 8. *Stage 5B interpretation:* for TightBinding/XY the obstruction is the parity-dependent boundary
    (a parity-controlled FFFT diagonalises the ring exactly — which again amounts to solving it
    classically); for TFIM/Kitaev it is the pairing term, which no number-conserving transform removes.
+
+### Amendment 9 — the better start depends on the direction of the CNOT ladder (2026-10-07, after the report review)
+The independent review of the report found, and we confirmed, that the result is tied to the ladder
+used here (CNOT(1,2) applied first). The reversed ladder (Qiskit's default `reverse_linear`) equals
+R·H^{⊗n}·C·H^{⊗n}·R exactly (R = mirror of the chain; `code/check_identities.py` →
+`results/identities.json`), so for these mirror-symmetric chains a reversed-ladder run is a forward-ladder
+run on the Hadamard-rotated Hamiltonian. With the reversed ladder the |0…0⟩ start wins: direct runs at n = 12
+(`code/reverse_ladder_check.py` → `results/reverse_ladder_n12.csv`) give |+⟩ wins 5/5 with the forward
+ladder and 0/5 with the reversed ladder on all four problems tested. The general rule is to start in the
+basis in which the CNOT ladder acts locally. Report: `report/Hadamard_start_scaling_report.pdf` (Stages 1–5);
+estimated cloud cost: `results/hpc_costs.md`.

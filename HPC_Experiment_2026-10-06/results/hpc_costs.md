@@ -1,0 +1,16 @@
+# Cloud cost of the HPC experiment (estimate)
+
+Hetzner Cloud, gross hourly prices from the API on 2026-10-07; billed per started hour. Lifetimes from
+the launch/deletion logs in this folder (`hetzner_watch*.log`, `server_finish.log`) and the session log.
+
+| Server | Type (€/h) | Job | Lifetime | Billed | Cost |
+|---|---|---|---|---|---|
+| 169117082 `qftvqe-hpc` | ccx33 (0.264) | Stage 2 | 2026-10-06 22:31 → 23:2x UTC (self-deleted) | 1 h | €0.26 |
+| snapshot 440475621 | 0.9 GB | Stage 2 results while the laptop slept | ~15 h | — | < €0.01 |
+| 169232447 `qftvqe-restore` | ccx33 (0.264) | restore the snapshot | ~10 min | 1 h | €0.26 |
+| 169239383 `qftvqe-s3` | ccx33 (0.264) | Stage 3 | 2026-10-07 15:2x → 16:46 UTC | 2 h | €0.53 |
+| 169241482 `qftvqe-dev` | cx53 (0.056) | Stage 4, Part A, Stage 5A | 2026-10-07 15:44 → 21:58 UTC | 7 h | €0.39 |
+| **Total** | | | | | **≈ €1.4** |
+
+The exact amount is on the Hetzner usage page (https://accounts.hetzner.com/usage). All servers and the
+snapshot were deleted; nothing from this experiment is billing.
