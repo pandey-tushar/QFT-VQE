@@ -281,3 +281,21 @@ run on the Hadamard-rotated Hamiltonian. With the reversed ladder the |0…0⟩ 
 ladder and 0/5 with the reversed ladder on all four problems tested. The general rule is to start in the
 basis in which the CNOT ladder acts locally. Report: `report/Hadamard_start_scaling_report.pdf` (Stages 1–5);
 estimated cloud cost: `results/hpc_costs.md`.
+
+### Stage 6 — the colleague's requests (design fixed 2026-10-07, before any Stage-6 run)
+**6A — catch-up to convergence.** In Stage 3 the normal start with 1000 iterations was still at the cap in
+67 % / 73 % of runs at 64 / 100 qubits. Here it gets up to **5000** L-BFGS-B iterations at n = 64 and 100
+(11 problems × 10 seeds = 220 runs, exact MPS, open chains). Compared with the Stage-2 Hadamard start
+(150 iterations; it converges in a median of 26). Same catch-up rule (r ≤ 1.1 catches up, r ≥ 2 does not);
+we also report the fraction of runs that stop before the cap and the final gradient norm.
+
+**6B — is it the Hadamard, or just "not starting near zero"?** n = 16, 32, 64, 100; 11 problems × 10 seeds;
+150 iterations (as in Stage 2); four new arms next to the existing normal (|0⟩, small angles) and Hadamard arms:
+- `wide`: |0⟩ start, every angle U(−π, π) (the archival EXP-001 rule);
+- `wide_had`: Hadamard start, every angle U(−π, π);
+- `wide_first`: |0⟩ start, first-layer angles U(−π, π), the other layers as in Stage 2;
+- `minus`: |0⟩ start with the first layer shifted by −π/2, i.e. the product state |−…−⟩, other angles as in Stage 2.
+Rules: the Hadamard start is **specific** (not just "not near zero") at a size if it beats `wide` and
+`wide_first` by the success rule (≥ 8/10 seeds and median ≥ 2× lower) on the problems where it beats the normal
+start. Mechanism prediction, stated before the runs: `minus` (also an X-basis product state, around which the
+ladder acts locally) behaves like the Hadamard start (median within 2×), while `wide` and `wide_first` do not.
