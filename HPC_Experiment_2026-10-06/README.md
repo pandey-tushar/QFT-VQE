@@ -89,6 +89,90 @@ server.
 | `results/summary_table.csv`, `results/summary.json` | analysis output |
 | `figures/` | F1 error vs qubits, F2 gain vs qubits |
 
-## Results
+## Results (2026-10-07)
 
-*(filled in after both stages finished — see below)*
+Stage 2: 1,100 / 1,100 runs (finished 2026-10-06 23:00 UTC; the server snapshotted itself and
+self-deleted while the laptop slept; results restored from the snapshot, which was then deleted).
+Stage 1: all 8-, 12- and 16-qubit runs complete; its 20-qubit runs only duplicate Stage 2's
+20-qubit runs (overlap check) and were still finishing at write-up. **Primary data: statevector
+for 8–16 qubits, exact MPS for 20–100 qubits.**
+
+### Checks
+- **Check 1:** AQFT2Frac-Before and the Hadamard start gave identical final energies in all
+  110 pairs (max |ΔE| = 0). The EXP-029 "transform" effect is the Hadamard start.
+- **Statevector vs MPS** (288 matched runs at 16 and 20 qubits): runs that converged agree
+  within 1.7e-6 percentage points; the median difference over all matched runs is 9e-9.
+
+### Success rule (Hadamard start wins ≥ 8/10 seeds and median error ≥ 2× lower)
+
+| Problem | 8 | 12 | 16 | 20 | 32 | 64 | 100 |
+|---|---|---|---|---|---|---|---|
+| TFIM h=0.5 | PASS | – | – | – | – | – | – |
+| TFIM h=1 | – | PASS | PASS | PASS | PASS | PASS | PASS |
+| TFIM h=1.5 | – | PASS | PASS | PASS | PASS | PASS | PASS |
+| TFIM h=2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| TFIM h=3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| Kitaev Δ=1 μ=0.5 | – | PASS | PASS | PASS | PASS | PASS | PASS |
+| Kitaev Δ=1 μ=1 | – | – | – | PASS | PASS | PASS | PASS |
+| Kitaev Δ=1 μ=2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| Kitaev Δ=0.5 μ=0.5 | – | PASS | PASS | PASS | PASS | PASS | PASS |
+| Kitaev Δ=0.5 μ=1 | PASS | – | – | – | PASS | PASS | PASS |
+| Kitaev Δ=0.5 μ=2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| **passes** | **6/11** | **8/11** | **8/11** | **9/11** | **10/11** | **10/11** | **10/11** |
+
+### Median error at 100 qubits (10 seeds, 150 iterations)
+
+| Problem | Normal start | Hadamard start | Gain | Hadamard wins |
+|---|---|---|---|---|
+| TFIM h=0.5 | 0.102 % | 0.096 % | 1.06× | 9 (1 tie) |
+| TFIM h=1 | 1.88 % | 0.50 % | 3.8× | 10/10 |
+| TFIM h=1.5 | 5.85 % | 0.034 % | 170× | 10/10 |
+| TFIM h=2 | 5.40 % | 0.0060 % | 902× | 10/10 |
+| TFIM h=3 | 2.49 % | 0.00053 % | 4,739× | 10/10 |
+| Kitaev Δ=1 μ=0.5 | 8.34 % | 0.0080 % | 1,047× | 10/10 |
+| Kitaev Δ=1 μ=1 | 5.64 % | 0.62 % | 9.1× | 10/10 |
+| Kitaev Δ=1 μ=2 | 5.65 % | 0.0060 % | 943× | 10/10 |
+| Kitaev Δ=0.5 μ=0.5 | 8.16 % | 0.124 % | 66× | 10/10 |
+| Kitaev Δ=0.5 μ=1 | 1.69 % | 0.243 % | 6.9× | 10/10 |
+| Kitaev Δ=0.5 μ=2 | 1.57 % | 0.0029 % | 541× | 10/10 |
+
+With the Hadamard start the error stays almost flat as the chain grows (TFIM h=3: 0.00033 % at
+8 qubits, 0.00053 % at 100); with the normal start it grows (0.0096 % → 2.49 %). See
+`figures/F1_error_vs_qubits.png` and `F2_gain_vs_qubits.png`.
+
+### Speed versus final quality
+
+- **Iterations** (`F3`): the Hadamard start needs a median of **26 iterations at every size**
+  and hit the 150 limit in 0.5 % of runs; the normal start hit the limit in 87 % of runs
+  (95 % at 100 qubits).
+- **Check 2** (`F4`, normal start given 1,000 iterations at 12 and 16 qubits):
+  - it **catches up** on TFIM h = 1, 1.5, 2 and Kitaev μ = 2 (both Δ) — there the Hadamard
+    start reaches the *same* answer about 6× faster;
+  - it **does not catch up** on TFIM h = 3 (0.013 % vs 0.00043 % at 16 qubits), Kitaev Δ=0.5
+    μ=0.5 (0.98 % vs 0.13 %) and Kitaev Δ=0.5 μ=1 (0.70 % vs 0.51 %) — there the Hadamard start
+    reaches a *better* answer; Kitaev Δ=1 μ=0.5 is partial (0.067 % vs 0.018 %), Kitaev Δ=1
+    μ=1 is close (1.12 % vs 1.08 %), and TFIM h=0.5 converges either way (0.12 % vs 0.08 %).
+- **Not a "closer start":** at 100 qubits, Kitaev Δ=0.5 μ=2 starts *further* from the answer
+  with the Hadamard start (68 % vs 64 % error before optimising) and still ends 541× lower.
+
+### Conclusions
+
+1. The only gain found in the earlier experiments, "QFT/AQFT before the ansatz", is exactly a
+   Hadamard start, which for RealAmplitudes is a π/2 shift of the first layer of angles.
+2. At a fixed budget of 150 L-BFGS-B iterations, this start beats the normal start for
+   10 of 11 problems at 32, 64 and 100 qubits, by 3.8× to 4,739×, in every seed. The
+   advantage grows with size. It holds on the genuinely different model (Kitaev Δ = 0.5) and
+   not only on TFIM and its rotated twin.
+3. Much of it is speed: about 26 iterations at every size, while the normal start runs out of
+   iterations. In 3 of 11 problems (tested at 12–16 qubits) the normal start does not catch up
+   even with 1,000 iterations, so there the final answer is also better.
+4. TFIM h = 0.5 is the exception: both starts converge to about the same error.
+
+### Limitations
+
+- The 1,000-iteration check was run only at 12 and 16 qubits. At 32–100 qubits it is **not
+  yet known** how much of the gap is speed and how much is final quality.
+- One ansatz (RealAmplitudes, 2 layers), one optimiser, noiseless simulation, open chains.
+- Both models are exactly solvable on a classical computer (free fermions). This experiment
+  tests how the VQE optimisation behaves as size grows; it makes no quantum-advantage claim.
+- The effect comes from where the optimisation starts, not from a Fourier transform.

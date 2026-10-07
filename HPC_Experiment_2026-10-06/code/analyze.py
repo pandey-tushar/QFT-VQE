@@ -101,13 +101,49 @@ def checks(d):
     return out
 
 
+def primary(tab):
+    """Statevector (Stage 1) up to 16 qubits, exact MPS (Stage 2) from 20 qubits."""
+    return tab[((tab.stage == "S1") & (tab.n_qubits <= 16)) | ((tab.stage == "S2") & (tab.n_qubits >= 20))]
+
+
+def figure_iterations(d):
+    m = d[(d.max_iter == 150) & d.arm.isin(["plain", "hadamard"])]
+    m = m[((m.stage == "S1") & (m.n_qubits <= 16)) | ((m.stage == "S2") & (m.n_qubits >= 20))]
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    for arm, lab, st in (("plain", "normal start", "o--"), ("hadamard", "Hadamard start", "s-")):
+        g = m[m.arm == arm].groupby("n_qubits").n_iter
+        ax.plot(g.median().index, g.median().values, st, label=f"{lab} (median)")
+        ax.fill_between(g.quantile(0.1).index, g.quantile(0.1).values, g.quantile(0.9).values, alpha=0.15)
+    ax.axhline(150, color="k", ls=":", label="iteration limit (150)")
+    ax.set_xscale("log"); ax.set_xticks([8, 12, 16, 20, 32, 64, 100]); ax.set_xticklabels([8, 12, 16, 20, 32, 64, 100])
+    ax.set_xlabel("qubits"); ax.set_ylabel("L-BFGS-B iterations used"); ax.grid(alpha=0.3)
+    ax.set_title("Iterations needed (all 11 problems x 10 seeds; band = 10th-90th percentile)")
+    ax.legend(); fig.tight_layout(); fig.savefig(os.path.join(FIG, "F3_iterations_vs_qubits.png"), dpi=150); plt.close(fig)
+
+
+def figure_check2(ch):
+    c = pd.DataFrame(ch["check2"])
+    if c.empty:
+        return
+    c["n_qubits"] = c.n_qubits.astype(int)
+    c = c[c.n_qubits == 16].sort_values("problem")
+    x = np.arange(len(c)); w = 0.27
+    fig, ax = plt.subplots(figsize=(11, 4.5))
+    ax.bar(x - w, c.median_plain150, w, label="normal start, 150 iterations")
+    ax.bar(x, c.median_plain1000, w, label="normal start, 1000 iterations")
+    ax.bar(x + w, c.median_hadamard150, w, label="Hadamard start, 150 iterations")
+    ax.set_xticks(x); ax.set_xticklabels(c.problem, rotation=30, ha="right", fontsize=8)
+    ax.set_yscale("log"); ax.set_ylabel("median relative error (%)"); ax.grid(alpha=0.3, axis="y")
+    ax.set_title("Check 2 at 16 qubits: does the normal start catch up with 6.7x more iterations?")
+    ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(os.path.join(FIG, "F4_check2_16q.png"), dpi=150); plt.close(fig)
+
+
 def figures(tab):
     os.makedirs(FIG, exist_ok=True)
     fams = [("TFIM", "TFIM (h)"), ("Kitaev d=1 ", "KitaevChain t=Δ=1 (μ)"),
             ("Kitaev d=0.5", "KitaevChain Δ=0.5 (μ)")]
-    # Stage 1 for n <= 20, Stage 2 for n > 20
-    t = tab[((tab.stage == "S1") & (tab.n_qubits <= 20)) | ((tab.stage == "S2") & (tab.n_qubits > 20))]
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), sharey=True)
+    t = primary(tab)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 6.2), sharey=True)
     for ax, (key, title) in zip(axes, fams):
         sub = t[t.problem.str.startswith(key)]
         for i, (prob, g) in enumerate(sub.groupby("problem")):
@@ -117,7 +153,8 @@ def figures(tab):
             ax.plot(g.n_qubits, g.median_hadamard, "s-", color=c, label=f"{lab} Hadamard")
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_title(title)
         ax.set_xticks([8, 12, 16, 20, 32, 64, 100]); ax.set_xticklabels([8, 12, 16, 20, 32, 64, 100])
-        ax.set_xlabel("qubits"); ax.grid(alpha=0.3, which="both"); ax.legend(fontsize=7, ncol=2)
+        ax.set_xlabel("qubits"); ax.grid(alpha=0.3, which="both")
+        ax.legend(fontsize=7.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.14))
     axes[0].set_ylabel("median relative error (%) over 10 seeds")
     fig.suptitle("Normal start (dashed) vs Hadamard start (solid); RealAmplitudes, L-BFGS-B, 150 iterations")
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "F1_error_vs_qubits.png"), dpi=150); plt.close(fig)
@@ -143,6 +180,13 @@ def main():
                "rule_passed": int(tab.passes_rule.sum()), "rule_cells": len(tab)},
               open(os.path.join(RES, "summary.json"), "w"), indent=1, default=int)
     figures(tab)
+    figure_iterations(d)
+    figure_check2(ch)
+    pt = primary(tab)
+    print("\nSuccess rule passed (statevector <=16 q, MPS >=20 q):")
+    print(pt.pivot_table(index="problem", columns="n_qubits", values="passes_rule", aggfunc="first")
+          .replace({True: "PASS", False: "-"}).to_string())
+    print("passes per size:", pt.groupby("n_qubits").passes_rule.sum().to_dict(), "of 11")
     pd.set_option("display.width", 220)
     print(tab.sort_values(["problem", "n_qubits", "stage"]).round(5).to_string(index=False))
     print(json.dumps(ch, indent=1, default=str))

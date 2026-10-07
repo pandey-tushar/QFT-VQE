@@ -1,5 +1,7 @@
 # Checkpoint and resume instructions
 
+Status 2026-10-07: Stage 2 complete (results restored from the snapshot; server and snapshot deleted). Stage 1 finishing its 20-qubit overlap runs.
+
 Checkpoint taken 2026-10-06 22:48 UTC (15:48 PDT): Stage 1 had 732 / 1,210 runs,
 Stage 2 had 213 / 1,100 runs. Both result files are append-only, and both runners skip
 finished runs, so nothing done so far can be lost or repeated.
