@@ -179,3 +179,45 @@ With the Hadamard start the error stays almost flat as the chain grows (TFIM h=3
 - Both models are exactly solvable on a classical computer (free fermions). This experiment
   tests how the VQE optimisation behaves as size grows; it makes no quantum-advantage claim.
 - The effect comes from where the optimisation starts, not from a Fourier transform.
+
+## Follow-up experiments (design fixed 2026-10-07, before their results)
+
+### Stage 3 — Check 2 at large sizes
+Normal start with **1000** L-BFGS-B iterations at n = 32, 64, 100 (11 problems × 10 seeds =
+330 runs, exact MPS), compared with the Stage-2 Hadamard-start runs (150 iterations). Same
+verdict rule as Check 2 at 16 qubits: ratio r = median(normal, 1000) / median(Hadamard, 150);
+"catches up" if r ≤ 1.1, "does not catch up" if r ≥ 2, "partial" otherwise.
+Runner: `stage2_mps.py --stage S3 --arms plain --max-iter 1000 --sizes 32 64 100`.
+
+### Stage 4 — deeper circuits and MPS compression
+Simulator `code/mps_compress.py`: RealAmplitudes with L layers; after each CNOT ladder the
+MPS can be compressed with
+- **exact** — no truncation (bond 2^L);
+- **svd** — optimal SVD truncation of every bond to at most χ;
+- **cutoff** — adaptive: per bond, drop the smallest singular values whose total weight is
+  ≤ ε (bond capped);
+- **fit** — SVD result refined by 2 sweeps of variational fitting (accuracy study only).
+
+Gradients: exact autodiff for `exact`; for compressed runs an **adjoint** gradient (forward
+states and the backward state H|ψ⟩ compressed separately, backward cap 2χ). Validation
+(n = 16, L = 6): without truncation it equals autodiff to 7e-15; at χ = 32 its error is
+7e-5 (VQE-like angles) to 6e-3 (random angles). A first attempt with "frozen projectors" was
+rejected: its gradient error was 15–56 % even when almost nothing was discarded.
+
+**Part A — compression accuracy** (`stage4_accuracy.py`): each technique at χ = 4–32 or
+ε = 1e-4–1e-8, on VQE start angles, random angles and optimised angles; L = 6 (n = 32, 100)
+and L = 8 (n = 32); energy error and infidelity against the exact state, bond size, time.
+
+**Part B — VQE with deeper circuits** (`stage4_depth.py`): 4 problems with the largest
+remaining Hadamard-start error (TFIM h = 0.5, 1; Kitaev Δ = 0.5, μ = 0.5, 1), n = 32 and 100,
+both starts, seeds 0–4, 500 iterations; L = 2, 4, 6 exact; L = 6 with svd χ = 16, 32 and
+cutoff ε = 1e-6 (cap 64); L = 8 with svd χ = 32 (exact bond 256). Compressed runs are
+re-evaluated with the exact simulator, so every reported error is that of the true circuit.
+
+Questions and rules (5 seeds per cell):
+1. **Depth:** does L = 4 or 6 give a median error ≥ 2× lower than L = 2 (same start)?
+2. **Hadamard start with depth:** at each L, does the Hadamard start win in ≥ 4/5 seeds with a
+   median error ≥ 2× lower?
+3. **Compressed VQE:** at L = 6, is the median true error of each compressed setting within
+   a factor 1.1 of exact simulation ("matches"), or worse?
+4. **Beyond exact cost:** does L = 8 (svd χ = 32) give a median error ≥ 2× lower than L = 6?

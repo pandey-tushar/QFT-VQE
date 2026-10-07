@@ -1,7 +1,8 @@
 #!/bin/bash
 # Wait for Stage 2 on the Hetzner server, pull the results, then DELETE the server.
 # Deletes only after the results file has been copied back. Hard cap: 6 hours.
-IP=$1; ID=$2; TOK=$(cat ~/.config/classiq_hetzner)
+IP=$1; ID=$2; JOB=${3:-stage2}; CSVNAME=${4:-stage2_mps.csv}; PAT=${5:-stage2_mps.py}
+TOK=$(cat ~/.config/classiq_hetzner)
 DEST=$(cd "$(dirname "$0")/../results" && pwd)
 START=$(date +%s); gone=0
 while true; do
@@ -12,7 +13,7 @@ while true; do
     exit 0
   fi
   out=$(ssh -o ConnectTimeout=15 -o BatchMode=yes root@$IP \
-        'grep -c "ALL DONE" ~/hpc/results/stage2.log; pgrep -c -f "[s]tage2_mps.py"; true' 2>/dev/null)
+        "grep -c 'ALL DONE' ~/hpc/results/$JOB.log; pgrep -c -f '[${PAT:0:1}]${PAT:1}'; true" 2>/dev/null)
   if [ -n "$out" ]; then
     flag=$(echo "$out" | head -1); procs=$(echo "$out" | tail -1)
     [ "$flag" -ge 1 ] 2>/dev/null && { echo "$(date +%T) job finished"; break; }
@@ -22,9 +23,9 @@ while true; do
   sleep 120
 done
 for i in 1 2 3; do
-  scp -q root@$IP:~/hpc/results/stage2_mps.csv root@$IP:~/hpc/results/stage2.log "$DEST/" && break; sleep 20
+  scp -q root@$IP:~/hpc/results/$CSVNAME root@$IP:~/hpc/results/$JOB.log "$DEST/" && break; sleep 20
 done
-rows=$(( $(wc -l < "$DEST/stage2_mps.csv" 2>/dev/null || echo 1) - 1 ))
+rows=$(( $(wc -l < "$DEST/$CSVNAME" 2>/dev/null || echo 1) - 1 ))
 echo "$(date +%T) pulled $rows result rows to $DEST"
 if [ "$rows" -gt 0 ]; then
   curl -s -o /dev/null -w "$(date +%T) DELETE server $ID -> HTTP %{http_code}\n" -X DELETE \
