@@ -1,0 +1,785 @@
+{
+ "rule": [
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 8,
+   "med_normal": 0.22067753740570165,
+   "med_hadamard": 0.25401898227554187,
+   "gain": 0.8687442781985727,
+   "hadamard_wins": 5,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 16,
+   "med_normal": 0.9953427702910027,
+   "med_hadamard": 0.1876012613921299,
+   "gain": 5.30562941264295,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 32,
+   "med_normal": 7.9333664561029105,
+   "med_hadamard": 0.1547043226972912,
+   "gain": 51.280832479555656,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 64,
+   "med_normal": 8.071760795927059,
+   "med_hadamard": 0.13836479666358253,
+   "gain": 58.336809582805806,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 100,
+   "med_normal": 8.932532553919442,
+   "med_hadamard": 0.1334890543733516,
+   "gain": 66.91584261984735,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 8,
+   "med_normal": 0.6366363926046503,
+   "med_hadamard": 0.5847414947833047,
+   "gain": 1.088748444029232,
+   "hadamard_wins": 10,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 16,
+   "med_normal": 0.4757524925953709,
+   "med_hadamard": 0.30444830889839325,
+   "gain": 1.5626708334062345,
+   "hadamard_wins": 10,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 32,
+   "med_normal": 1.2750570614793464,
+   "med_hadamard": 0.2312580514429337,
+   "gain": 5.513568299670575,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 64,
+   "med_normal": 2.312211393775658,
+   "med_hadamard": 0.20811611006079425,
+   "gain": 11.110198980272223,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 100,
+   "med_normal": 1.7169039473384888,
+   "med_hadamard": 0.20262124301455195,
+   "gain": 8.473464686104919,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 8,
+   "med_normal": 0.07179461318720559,
+   "med_hadamard": 0.21859243813718643,
+   "gain": 0.32844051605366154,
+   "hadamard_wins": 2,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 16,
+   "med_normal": 0.9366372977810732,
+   "med_hadamard": 0.11036136543633315,
+   "gain": 8.487003527710193,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 32,
+   "med_normal": 1.4333811400850678,
+   "med_hadamard": 0.05668598987300195,
+   "gain": 25.286338710788744,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 64,
+   "med_normal": 1.5676741891103236,
+   "med_hadamard": 0.029840700999865202,
+   "gain": 52.53476415039329,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 100,
+   "med_normal": 1.5898270451318293,
+   "med_hadamard": 0.02017793252745365,
+   "gain": 78.7903836514839,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 8,
+   "med_normal": 0.02472387768098095,
+   "med_hadamard": 0.02666805029731015,
+   "gain": 0.9270973095275249,
+   "hadamard_wins": 5,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 16,
+   "med_normal": 0.06892083160080084,
+   "med_hadamard": 0.0121752219033401,
+   "gain": 5.660745417863257,
+   "hadamard_wins": 9,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 32,
+   "med_normal": 8.185257072329714,
+   "med_hadamard": 0.00917151036894405,
+   "gain": 892.4655528980352,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 64,
+   "med_normal": 8.581129018605242,
+   "med_hadamard": 0.0076781318913127505,
+   "gain": 1117.6063579103359,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 100,
+   "med_normal": 9.479150435465453,
+   "med_hadamard": 0.0071420661567167,
+   "gain": 1327.2280356225572,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 8,
+   "med_normal": 1.3194276176322544,
+   "med_hadamard": 1.32667973463633,
+   "gain": 0.9945336339926354,
+   "hadamard_wins": 2,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 16,
+   "med_normal": 1.090987274891448,
+   "med_hadamard": 0.7743555840675342,
+   "gain": 1.4088970201011675,
+   "hadamard_wins": 8,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 32,
+   "med_normal": 4.573567585797155,
+   "med_hadamard": 0.6172833671577836,
+   "gain": 7.409186492186994,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 64,
+   "med_normal": 5.232519346433993,
+   "med_hadamard": 0.5686677119384141,
+   "gain": 9.201365290457474,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 100,
+   "med_normal": 5.02340084901039,
+   "med_hadamard": 0.5560367667359969,
+   "gain": 9.034296200408402,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 8,
+   "med_normal": 0.3988461865141685,
+   "med_hadamard": 0.782755753132238,
+   "gain": 0.5095410476616297,
+   "hadamard_wins": 0,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 16,
+   "med_normal": 0.43237187591601045,
+   "med_hadamard": 0.39149092858286383,
+   "gain": 1.1044237410075612,
+   "hadamard_wins": 7,
+   "passes": false
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 32,
+   "med_normal": 4.28609532265509,
+   "med_hadamard": 0.19883222658422625,
+   "gain": 21.55634122439141,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 64,
+   "med_normal": 5.514003293681425,
+   "med_hadamard": 0.10251439959202205,
+   "gain": 53.787597797241936,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 100,
+   "med_normal": 5.711616476530641,
+   "med_hadamard": 0.06783693173467445,
+   "gain": 84.19626788060023,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 8,
+   "med_normal": 0.048140653773973904,
+   "med_hadamard": 0.08050829876284385,
+   "gain": 0.5979589000605209,
+   "hadamard_wins": 4,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 16,
+   "med_normal": 0.07501258769701125,
+   "med_hadamard": 0.0807349920439745,
+   "gain": 0.9291211381572145,
+   "hadamard_wins": 3,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 32,
+   "med_normal": 0.09502608583698995,
+   "med_hadamard": 0.0924700640796361,
+   "gain": 1.0276416133458346,
+   "hadamard_wins": 9,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 64,
+   "med_normal": 0.09660344136206385,
+   "med_hadamard": 0.0953176278715796,
+   "gain": 1.0134897764369106,
+   "hadamard_wins": 9,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 100,
+   "med_normal": 0.09712824687913996,
+   "med_hadamard": 0.0963828107439956,
+   "gain": 1.0077341190756963,
+   "hadamard_wins": 1,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 8,
+   "med_normal": 1.1790452684929411,
+   "med_hadamard": 1.3271443383808332,
+   "gain": 0.8884077145153793,
+   "hadamard_wins": 0,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 16,
+   "med_normal": 1.1332763528521466,
+   "med_hadamard": 0.7748746789181912,
+   "gain": 1.462528565824764,
+   "hadamard_wins": 10,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 32,
+   "med_normal": 1.5731652295276184,
+   "med_hadamard": 0.7854110899483958,
+   "gain": 2.0029832143457265,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 64,
+   "med_normal": 1.7246609432495275,
+   "med_hadamard": 0.8248798539824144,
+   "gain": 2.090802599824793,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 100,
+   "med_normal": 1.769420343758111,
+   "med_hadamard": 0.7204607010193471,
+   "gain": 2.455956780508137,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 8,
+   "med_normal": 1.0843375423408386,
+   "med_hadamard": 1.4407874925466686,
+   "gain": 0.7526006076192501,
+   "hadamard_wins": 2,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 16,
+   "med_normal": 0.8965596871629062,
+   "med_hadamard": 0.7161471733153801,
+   "gain": 1.2519210025116936,
+   "hadamard_wins": 10,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 32,
+   "med_normal": 2.8986951556299267,
+   "med_hadamard": 0.3754779961213136,
+   "gain": 7.720013384468431,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 64,
+   "med_normal": 5.412772979095433,
+   "med_hadamard": 0.20560241729290396,
+   "gain": 26.326407297946908,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 100,
+   "med_normal": 5.977543451159594,
+   "med_hadamard": 0.14444713652888447,
+   "gain": 41.38222186193556,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 8,
+   "med_normal": 0.39884626745914276,
+   "med_hadamard": 0.7827353843203051,
+   "gain": 0.509554410658826,
+   "hadamard_wins": 0,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 16,
+   "med_normal": 0.45614001311561575,
+   "med_hadamard": 0.3914852754915431,
+   "gain": 1.1651524122916068,
+   "hadamard_wins": 9,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 32,
+   "med_normal": 3.582914702028713,
+   "med_hadamard": 0.19883096215087745,
+   "gain": 18.01990325485583,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 64,
+   "med_normal": 5.093445368072549,
+   "med_hadamard": 0.1025092179995307,
+   "gain": 49.687681434618575,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 100,
+   "med_normal": 5.467108089647446,
+   "med_hadamard": 0.0678333167982765,
+   "gain": 80.59620769990644,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 8,
+   "med_normal": 0.09197580585814236,
+   "med_hadamard": 0.34575050120603135,
+   "gain": 0.2660178525766889,
+   "hadamard_wins": 1,
+   "passes": false
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 16,
+   "med_normal": 0.6586918383211433,
+   "med_hadamard": 0.1730102681213789,
+   "gain": 3.8072413011869592,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 32,
+   "med_normal": 2.031433756098875,
+   "med_hadamard": 0.08677965000134115,
+   "gain": 23.409102895292616,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 64,
+   "med_normal": 2.4431604816181163,
+   "med_hadamard": 0.04366218202754285,
+   "gain": 55.95598680975057,
+   "hadamard_wins": 10,
+   "passes": true
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 100,
+   "med_normal": 2.4727480104025714,
+   "med_hadamard": 0.028137599114960297,
+   "gain": 87.88056153262387,
+   "hadamard_wins": 10,
+   "passes": true
+  }
+ ],
+ "check2": [
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 32,
+   "med_normal1000": 7.307035243150269,
+   "med_hadamard150": 0.1547043226972912,
+   "ratio": 47.232262911282,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.1
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "n": 100,
+   "med_normal1000": 8.849802090075494,
+   "med_hadamard150": 0.1334890543733516,
+   "ratio": 66.29608795732229,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.4
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 32,
+   "med_normal1000": 0.32622709130860605,
+   "med_hadamard150": 0.2312580514429337,
+   "ratio": 1.4106626310872785,
+   "verdict": "partial",
+   "normal1000_capped": 0.8
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "n": 100,
+   "med_normal1000": 1.097633298038708,
+   "med_hadamard150": 0.20262124301455195,
+   "ratio": 5.41716792231838,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.5
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 32,
+   "med_normal1000": 0.0880745473502289,
+   "med_hadamard150": 0.05668598987300195,
+   "ratio": 1.5537269005542498,
+   "verdict": "partial",
+   "normal1000_capped": 0.3
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "n": 100,
+   "med_normal1000": 1.3322689931021081,
+   "med_hadamard150": 0.02017793252745365,
+   "ratio": 66.02604064065792,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.7
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 32,
+   "med_normal1000": 7.761354520190277,
+   "med_hadamard150": 0.00917151036894405,
+   "ratio": 846.2460606784301,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.5
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "n": 100,
+   "med_normal1000": 9.476290002746168,
+   "med_hadamard150": 0.0071420661567167,
+   "ratio": 1326.8275306907183,
+   "verdict": "does not catch up",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 32,
+   "med_normal1000": 0.6130891809234118,
+   "med_hadamard150": 0.6172833671577836,
+   "ratio": 0.9932054118780431,
+   "verdict": "catches up",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "n": 100,
+   "med_normal1000": 3.949683784067916,
+   "med_hadamard150": 0.5560367667359969,
+   "ratio": 7.10327809301719,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 32,
+   "med_normal1000": 0.27101853057168657,
+   "med_hadamard150": 0.19883222658422625,
+   "ratio": 1.3630513283865575,
+   "verdict": "partial",
+   "normal1000_capped": 0.2
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "n": 100,
+   "med_normal1000": 3.4038955599638934,
+   "med_hadamard150": 0.06783693173467445,
+   "ratio": 50.17761671882946,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 32,
+   "med_normal1000": 0.09502608583698995,
+   "med_hadamard150": 0.0924700640796361,
+   "ratio": 1.0276416133458346,
+   "verdict": "catches up",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "n": 100,
+   "med_normal1000": 0.09712824687913996,
+   "med_hadamard150": 0.0963828107439956,
+   "ratio": 1.0077341190756963,
+   "verdict": "catches up",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 32,
+   "med_normal1000": 0.6213171756038156,
+   "med_hadamard150": 0.7854110899483958,
+   "ratio": 0.7910725778580976,
+   "verdict": "catches up",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "TFIM h=1",
+   "n": 100,
+   "med_normal1000": 1.5031687262200935,
+   "med_hadamard150": 0.7204607010193471,
+   "ratio": 2.0863993332229342,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 32,
+   "med_normal1000": 0.37561205767373373,
+   "med_hadamard150": 0.3754779961213136,
+   "ratio": 1.0003570423668098,
+   "verdict": "catches up",
+   "normal1000_capped": 0.6
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "n": 100,
+   "med_normal1000": 1.2181180283869901,
+   "med_hadamard150": 0.14444713652888447,
+   "ratio": 8.432967642410885,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 32,
+   "med_normal1000": 0.21143857506751615,
+   "med_hadamard150": 0.19883096215087745,
+   "ratio": 1.0634087004370665,
+   "verdict": "catches up",
+   "normal1000_capped": 0.9
+  },
+  {
+   "problem": "TFIM h=2",
+   "n": 100,
+   "med_normal1000": 3.1035432680006263,
+   "med_hadamard150": 0.0678333167982765,
+   "ratio": 45.75249176197559,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 32,
+   "med_normal1000": 0.10200319508168984,
+   "med_hadamard150": 0.08677965000134115,
+   "ratio": 1.1754275925302005,
+   "verdict": "partial",
+   "normal1000_capped": 0.0
+  },
+  {
+   "problem": "TFIM h=3",
+   "n": 100,
+   "med_normal1000": 1.791805627715406,
+   "med_hadamard150": 0.028137599114960297,
+   "ratio": 63.68011785208542,
+   "verdict": "does not catch up",
+   "normal1000_capped": 1.0
+  }
+ ],
+ "ring_vs_open_n100": [
+  {
+   "problem": "Kitaev d=0.5 mu=0.5",
+   "open_hadamard": 0.12424712111483516,
+   "open_plain": 8.163477574916904,
+   "ring_hadamard": 0.1334890543733516,
+   "ring_plain": 8.932532553919442
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=1",
+   "open_hadamard": 0.2430134544432892,
+   "open_plain": 1.6879074348825256,
+   "ring_hadamard": 0.20262124301455195,
+   "ring_plain": 1.7169039473384888
+  },
+  {
+   "problem": "Kitaev d=0.5 mu=2",
+   "open_hadamard": 0.002905233952503,
+   "open_plain": 1.572979005300935,
+   "ring_hadamard": 0.02017793252745365,
+   "ring_plain": 1.5898270451318293
+  },
+  {
+   "problem": "Kitaev d=1 mu=0.5",
+   "open_hadamard": 0.0079649341383338,
+   "open_plain": 8.338688928411568,
+   "ring_hadamard": 0.0071420661567167,
+   "ring_plain": 9.479150435465453
+  },
+  {
+   "problem": "Kitaev d=1 mu=1",
+   "open_hadamard": 0.619366684532273,
+   "open_plain": 5.636212589619331,
+   "ring_hadamard": 0.5560367667359969,
+   "ring_plain": 5.02340084901039
+  },
+  {
+   "problem": "Kitaev d=1 mu=2",
+   "open_hadamard": 0.005991435260699,
+   "open_plain": 5.651962727246543,
+   "ring_hadamard": 0.06783693173467445,
+   "ring_plain": 5.711616476530641
+  },
+  {
+   "problem": "TFIM h=0.5",
+   "open_hadamard": 0.0959729286232306,
+   "open_plain": 0.10203745688107496,
+   "ring_hadamard": 0.0963828107439956,
+   "ring_plain": 0.09712824687913996
+  },
+  {
+   "problem": "TFIM h=1",
+   "open_hadamard": 0.5011571927663956,
+   "open_plain": 1.8823342903652467,
+   "ring_hadamard": 0.7204607010193471,
+   "ring_plain": 1.769420343758111
+  },
+  {
+   "problem": "TFIM h=1.5",
+   "open_hadamard": 0.03442764547242025,
+   "open_plain": 5.846936935936972,
+   "ring_hadamard": 0.14444713652888447,
+   "ring_plain": 5.977543451159594
+  },
+  {
+   "problem": "TFIM h=2",
+   "open_hadamard": 0.0059829655361569,
+   "open_plain": 5.399550758520883,
+   "ring_hadamard": 0.0678333167982765,
+   "ring_plain": 5.467108089647446
+  },
+  {
+   "problem": "TFIM h=3",
+   "open_hadamard": 0.00052507172965685,
+   "open_plain": 2.4880721340816887,
+   "ring_hadamard": 0.028137599114960297,
+   "ring_plain": 2.4727480104025714
+  }
+ ],
+ "passes_per_n": {
+  "8": 0,
+  "16": 4,
+  "32": 10,
+  "64": 10,
+  "100": 10
+ }
+}

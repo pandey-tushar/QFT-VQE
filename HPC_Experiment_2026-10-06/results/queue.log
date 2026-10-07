@@ -1,0 +1,9 @@
+2026-10-07T16:40:29Z START OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_depth.py --workers 16 > ~/hpc/results/stage4_depth.log 2>&1
+2026-10-07T20:41:19Z END (exit 0) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_depth.py --workers 16 > ~/hpc/results/stage4_depth.log 2>&1
+2026-10-07T20:41:19Z START OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_depth.py --workers 16 >> ~/hpc/results/stage4_depth.log 2>&1
+2026-10-07T21:22:28Z END (exit 0) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_depth.py --workers 16 >> ~/hpc/results/stage4_depth.log 2>&1
+2026-10-07T21:22:28Z START OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_accuracy.py --workers 16 > ~/hpc/results/stage4_accuracy.log 2>&1
+2026-10-07T21:23:49Z END (exit 0) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage4_accuracy.py --workers 16 > ~/hpc/results/stage4_accuracy.log 2>&1
+2026-10-07T21:23:49Z START OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage5_ring.py --workers 16 > ~/hpc/results/stage5_ring.log 2>&1
+2026-10-07T21:54:46Z END (exit 0) OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ~/venv/bin/python -u stage5_ring.py --workers 16 > ~/hpc/results/stage5_ring.log 2>&1
+2026-10-07T21:54:46Z ALL DONE
