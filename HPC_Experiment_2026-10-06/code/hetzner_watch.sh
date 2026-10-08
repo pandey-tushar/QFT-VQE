@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wait for Stage 2 on the Hetzner server, pull the results, then DELETE the server.
 # Deletes only after the results file has been copied back. Hard cap: 6 hours.
-IP=$1; ID=$2; JOB=${3:-stage2}; CSVNAME=${4:-stage2_mps.csv}; PAT=${5:-stage2_mps.py}; CAP_H=${6:-6}
+IP=$1; ID=$2; JOB=${3:-stage2}; CSVNAME=${4:-stage2_mps.csv}; PAT=${5:-stage2_mps.py}; CAP_H=${6:-6}; EXTRA=${7:-}  # EXTRA: more files in results/
 TOK=$(cat ~/.config/classiq_hetzner)
 DEST=$(cd "$(dirname "$0")/../results" && pwd)
 START=$(date +%s); gone=0
@@ -26,7 +26,7 @@ for i in 1 2 3; do
   if [ "$CSVNAME" = "ALL" ]; then        # pull the whole results directory
     scp -q -r "root@$IP:~/hpc/results/*" "$DEST/" && break
   else
-    scp -q root@$IP:~/hpc/results/$CSVNAME root@$IP:~/hpc/results/$JOB.log "$DEST/" && break
+    scp -q root@$IP:~/hpc/results/$CSVNAME root@$IP:~/hpc/results/$JOB.log $(for f in $EXTRA; do echo root@$IP:~/hpc/results/$f; done) "$DEST/" && break
   fi
   sleep 20
 done

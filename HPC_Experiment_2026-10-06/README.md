@@ -299,3 +299,50 @@ Rules: the Hadamard start is **specific** (not just "not near zero") at a size i
 `wide_first` by the success rule (≥ 8/10 seeds and median ≥ 2× lower) on the problems where it beats the normal
 start. Mechanism prediction, stated before the runs: `minus` (also an X-basis product state, around which the
 ladder acts locally) behaves like the Hadamard start (median within 2×), while `wide` and `wide_first` do not.
+
+### Stage 6 — results (2026-10-08; analysis `code/analyze_stage6.py` → `results/stage6_summary.json`)
+1980 runs, no errors; the server snapshotted itself while the laptop slept, results restored, server and snapshot deleted.
+
+**6A — catch-up within 5000 iterations (normal start, default L-BFGS-B tolerances).** 0 % (64 qubits) and 7 %
+(100 qubits) of the runs reached the cap. Every other run stopped on L-BFGS-B's default relative-reduction test
+(ftol ≈ 2.2e-9), none on the gradient test: median final gradient norms are 4.5e-4 to 9.9e-3, so **these stops are
+not stationary points**. With the catch-up rule: at 64 qubits 6 catch up, 1 partial, 4 do not; at 100 qubits 3, 1, 7
+(with 1000 iterations it was 1/0/10 at both sizes). Where it catches up, the normal start needs 178–4,288 iterations,
+1.9×–172× more than the Hadamard start in the same cell (59–172× except on TFIM h = 0.5). Where it does not, its median
+error at the stop is 4.8×–1,045× higher.
+*Caveat found by the independent review:* 11 of these stopped normal-start runs were continued with tight tolerances
+(ftol 1e-15, gtol 1e-10). Six reached the Hadamard answer (TFIM h = 3 at 64 qubits, two seeds; TFIM h = 2, Kitaev
+Δ = 1 μ = 2 and Kitaev Δ = 0.5 μ = 2 at 100 qubits; Kitaev Δ = 1 μ = 0.5 at 64 qubits, seed 4); five stayed at a worse
+stationary point (Kitaev Δ = 0.5 μ = 0.5, two seeds; Kitaev Δ = 0.5 μ = 1; Kitaev Δ = 1 μ = 0.5 at 64 and 100 qubits,
+seed 0). So in 6A "does not catch up" means "stops at a worse point under the default tolerances", not "converges to
+a worse minimum". Stage 6C repeats 6A with tight tolerances.
+
+**6B — start controls (150 iterations, as in Stage 2).** Pre-registered rule, per size: the Hadamard start is
+specific if it beats `wide` and `wide_first` on every problem where it beats the normal start. It beats `wide` on
+7/8 such problems at n = 16 and 10/10 at n = 32, 64, 100; `wide_had` on 8/8 and 10/10; but `wide_first` only on
+1/8, 6/10, 7/10 and 8/10. **So by the rule as written it is specific at no size.** Counted per cell (post hoc, n ≥ 32):
+it beats `wide` in 30/30 cells (by 2.4×–7,200×; under 10× in 9 cells), `wide_had` in 30/30 and `wide_first` in
+21/30. On Kitaev μ = 2 about half of the random first layers land on the Hadamard answer. The prediction for
+`minus` held (within 2× of the Hadamard start in 33/33 cells at n ≥ 32 and 11/11 at n = 16), but the `minus` start is
+the Hadamard start up to a sign flip of the boundary terms (U(θ)|−⟩ = Z_{n−1}Z_n U(sθ)|+⟩), so it is a consistency
+check, not an independent test. The prediction that `wide_first` would not come within 2× failed in 7/33 cells.
+Caveat: 52–86 % of the `wide`, `wide_had` and `wide_first` runs hit the 150-iteration cap at n ≥ 32, so these are
+fixed-budget comparisons (the same budget as Stage 2), not comparisons at convergence.
+
+### Stage 6C — Stage 6A with tight tolerances (design fixed 2026-10-08, before any Stage-6C run)
+**Why.** The review showed that the 6A stops are not stationary points (above).
+**Runs.** Normal start (|0⟩, small angles) and Hadamard start, n = 64 and 100, 11 problems × 10 seeds = 440 runs,
+exact MPS, open chains, the same starting angles as Stages 2 and 6A. L-BFGS-B with ftol = 1e-15, gtol = 1e-10, up to
+20000 iterations (maxfun 60000). L-BFGS-B's iterates do not depend on ftol/gtol, so each run follows the Stage-2/6A
+path and simply continues (checked: identical error after 150 iterations). Errors after 150, 1000 and 5000
+iterations are recorded. Runner `code/stage6c.py` → `results/stage6c.csv`, final angles in `results/stage6c_x.jsonl`.
+**Rules.**
+- Catch-up at convergence: r_c = median error (normal) / median error (Hadamard), both with tight tolerances;
+  catches up if r_c ≤ 1.1, does not if r_c ≥ 2, partial otherwise (the Stage-3 rule).
+- Per seed, the normal start *reaches the Hadamard answer* if its error is ≤ 1.1× the same seed's Hadamard error.
+- A run is *stationary* if it stopped before the cap with gradient 2-norm ≤ 1e-5. A *worse local minimum* is a
+  stationary normal-start run with ≥ 2× the same seed's Hadamard error.
+- Speed: per cell, median iterations (normal) / median iterations (Hadamard).
+**Prediction (from the 11 continuation runs, written before the runs).** More cells catch up than in 6A; worse local
+minima remain on Kitaev Δ = 0.5 μ = 0.5, Kitaev Δ = 0.5 μ = 1 and, for some seeds, Kitaev Δ = 1 μ = 0.5.
+Stages 1–3, 6A and 6B stand as fixed-budget results.

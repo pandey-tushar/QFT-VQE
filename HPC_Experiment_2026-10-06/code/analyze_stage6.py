@@ -77,6 +77,19 @@ def main():
         "6B_specific": int((big.beats_wide & big.beats_wide_first).sum()),
         "6B_minus_within_2x": int(((B[B.n >= 32].ratio_minus >= 0.5) & (B[B.n >= 32].ratio_minus <= 2)).sum()),
         "6B_cells_n32plus": int((B.n >= 32).sum()),
+        "6B_wide_ratio_range_beaten_cells": [float(big.ratio_wide.min()), float(big.ratio_wide.max())],
+        "6B_wide_ratio_median_beaten_cells": float(big.ratio_wide.median()),
+        "6B_wide_ratio_under10": int((big.ratio_wide < 10).sum()), "6B_wide_ratio_over100": int((big.ratio_wide > 100).sum()),
+        "6B_wide_first_within_2x_n32plus": int(((B[B.n >= 32].ratio_wide_first >= 0.5) & (B[B.n >= 32].ratio_wide_first <= 2)).sum()),
+        "6B_minus_within_2x_n16": int(((B[B.n == 16].ratio_minus >= 0.5) & (B[B.n == 16].ratio_minus <= 2)).sum()),
+        # the pre-registered rule is per size: specific at a size if it beats wide and wide_first on every problem
+        # where it beats the normal start
+        "6B_per_size": {int(n): dict(cells=int(len(g)), beats_wide=int(g.beats_wide.sum()), beats_wide_had=int(g.beats_wide_had.sum()),
+                                     beats_wide_first=int(g.beats_wide_first.sum()),
+                                     specific=bool(len(g) > 0 and (g.beats_wide & g.beats_wide_first).all()))
+                        for n, g in B[B.beats_normal].groupby("n")},
+        "6B_capped_frac": {arm: {int(n): float(g.hit_cap.astype(str).str.lower().eq("true").mean()) for n, g in b6[b6.arm == arm].groupby("n_qubits")}
+                           for arm in ("wide", "wide_had", "wide_first", "minus")},
     }
     json.dump(out, open(os.path.join(RES, "stage6_summary.json"), "w"), indent=1)
     pd.set_option("display.width", 220)
