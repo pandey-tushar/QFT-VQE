@@ -10,7 +10,10 @@ the launch/deletion logs in this folder (`hetzner_watch*.log`, `server_finish.lo
 | 169232447 `qftvqe-restore` | ccx33 (0.264) | restore the snapshot | ~10 min | 1 h | €0.26 |
 | 169239383 `qftvqe-s3` | ccx33 (0.264) | Stage 3 | 2026-10-07 15:2x → 16:46 UTC | 2 h | €0.53 |
 | 169241482 `qftvqe-dev` | cx53 (0.056) | Stage 4, Part A, Stage 5A | 2026-10-07 15:44 → 21:58 UTC | 7 h | €0.39 |
-| **Total** | | | | | **≈ €1.4** |
+| 169287340 `qftvqe-s6` | cx53 (0.056) | Stage 6 | 2026-10-07 23:06 → 2026-10-08 02:52 UTC (self-deleted) | 4 h | €0.22 |
+| snapshot 440919946 | — | Stage 6 results while the laptop slept | ~8 h | — | < €0.01 |
+| 169370780 `qftvqe-restore6` | cx53 (0.056) | restore the Stage-6 snapshot | ~10 min | 1 h | €0.06 |
+| **Total** | | | | | **≈ €1.7** |
 
 The exact amount is on the Hetzner usage page (https://accounts.hetzner.com/usage). All servers and the
 snapshot were deleted; nothing from this experiment is billing.

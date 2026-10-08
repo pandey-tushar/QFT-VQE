@@ -79,3 +79,13 @@ curl -s -H "Authorization: Bearer $TOK" https://api.hetzner.cloud/v1/servers   #
 ```bash
 cd code && ~/qft-venv/bin/python analyze.py     # summary_table.csv, summary.json, figures
 ```
+
+## Status 2026-10-08 — Stage 6C (Stage 6A with tight tolerances) running
+
+- Server **169391395** (`qftvqe-s6c`, 2.31.60.231, cx53), started 13:33 UTC: `stage6c.py --workers 16`,
+  440 runs, log `~/hpc/results/stage6c.log` ("ALL DONE" at the end).
+- Laptop watcher: `code/hetzner_watch.sh 2.31.60.231 169391395 stage6c stage6c.csv stage6c.py 18 stage6c_x.jsonl`
+  (log `results/hetzner_watch_s6c.log`) copies `stage6c.csv`, `stage6c.log`, `stage6c_x.jsonl`, then deletes the server.
+- Server fallback: snapshot labelled `project=qftvqe-s6c`, then self-delete (20-min grace; 16 h deadline).
+  To restore: create a cx53 server from that snapshot (steps above), copy `~/hpc/results/stage6c*`, delete server and snapshot.
+- The runner skips finished runs, so a partial `stage6c.csv` can be resumed on a new server.

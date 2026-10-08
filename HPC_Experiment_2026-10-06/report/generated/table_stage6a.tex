@@ -1,0 +1,18 @@
+\begin{tabular}{@{}l rr r r | rr r r@{}}
+\toprule
+ & \multicolumn{4}{c|}{$n=64$} & \multicolumn{4}{c}{$n=100$}\\
+Problem & $r_{1000}$ & $r_{5000}$ & iter. & reach & $r_{1000}$ & $r_{5000}$ & iter. & reach\\
+\midrule
+TFIM, $h=0.5$ & 1.00\,\textsc{c} & 1.00\,\textsc{c} & 178/94 & 10 & 1.06\,\textsc{c} & 1.06\,\textsc{c} & 219/26 & 10\\
+TFIM, $h=1$ & 2.90\,\textbf{\textsc{n}} & 0.99\,\textsc{c} & 1,730/18 & 9 & 3.30\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 3,260/19 & 8\\
+TFIM, $h=1.5$ & 7.73\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 2,421/26 & 10 & 31\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 4,288/25 & 7\\
+TFIM, $h=2$ & 15\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 2,457/24 & 6 & 500\,\textbf{\textsc{n}} & 14\,\textbf{\textsc{n}} & 1,748/24 & 4\\
+TFIM, $h=3$ & 1,600\,\textbf{\textsc{n}} & 34\,\textbf{\textsc{n}} & 1,298/13 & 0 & 3,489\,\textbf{\textsc{n}} & 35\,\textbf{\textsc{n}} & 2,036/12 & 0\\
+Kitaev $\Delta=1$, $\mu=0.5$ & 851\,\textbf{\textsc{n}} & 851\,\textbf{\textsc{n}} & 200/11 & 0 & 1,045\,\textbf{\textsc{n}} & 1,045\,\textbf{\textsc{n}} & 286/11 & 0\\
+Kitaev $\Delta=1$, $\mu=1$ & 3.81\,\textbf{\textsc{n}} & 1.11\,\textsc{p} & 1,626/72 & 2 & 7.00\,\textbf{\textsc{n}} & 1.44\,\textsc{p} & 2,994/67 & 2\\
+Kitaev $\Delta=1$, $\mu=2$ & 16\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 2,664/45 & 8 & 560\,\textbf{\textsc{n}} & 16\,\textbf{\textsc{n}} & 1,842/32 & 1\\
+Kitaev $\Delta=0.5$, $\mu=0.5$ & 50\,\textbf{\textsc{n}} & 50\,\textbf{\textsc{n}} & 1,218/40 & 0 & 63\,\textbf{\textsc{n}} & 62\,\textbf{\textsc{n}} & 1,986/40 & 0\\
+Kitaev $\Delta=0.5$, $\mu=1$ & 6.95\,\textbf{\textsc{n}} & 6.95\,\textbf{\textsc{n}} & 132/85 & 0 & 4.81\,\textbf{\textsc{n}} & 4.81\,\textbf{\textsc{n}} & 1,124/88 & 0\\
+Kitaev $\Delta=0.5$, $\mu=2$ & 340\,\textbf{\textsc{n}} & 1.00\,\textsc{c} & 3,266/44 & 9 & 453\,\textbf{\textsc{n}} & 14$^\dagger$\,\textbf{\textsc{n}} & 4,304/48 & 0\\
+\bottomrule
+\end{tabular}
