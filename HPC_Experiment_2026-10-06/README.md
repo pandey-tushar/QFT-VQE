@@ -346,3 +346,17 @@ iterations are recorded. Runner `code/stage6c.py` → `results/stage6c.csv`, fin
 **Prediction (from the 11 continuation runs, written before the runs).** More cells catch up than in 6A; worse local
 minima remain on Kitaev Δ = 0.5 μ = 0.5, Kitaev Δ = 0.5 μ = 1 and, for some seeds, Kitaev Δ = 1 μ = 0.5.
 Stages 1–3, 6A and 6B stand as fixed-budget results.
+
+### Stage 6C extension — iterations to the tight stop versus size (design fixed 2026-10-08, before any of these runs)
+Requested by the colleague after reading the Stage-6C design ("plot iterations to a fixed tight tolerance vs n for both
+starts and log |g| at every stop; if the speed-up grows with n, that's the headline"). Written after the Stage-6C
+results at 64 and 100 qubits were in (there the ratio grows from 64 to 100 qubits on all 11 problems) and before any
+run at the smaller sizes.
+**Runs.** The Stage-6C runner, unchanged (both starts, ftol 1e-15, gtol 1e-10, up to 20000 iterations, gradient norm
+logged at every stop), at n = 8, 12, 16, 20, 32: 11 problems × 10 seeds × 2 starts × 5 sizes = 1100 runs, exact MPS,
+open chains; `python stage6c.py --sizes 32,20,16,12,8 --tag small` → `results/stage6c_small.csv`.
+**Rules.** For each problem and size, s(n) = median iterations (normal start) / median iterations (Hadamard start), both
+to the tight stop. The speed-up *grows with n* on a problem if the least-squares slope of log s against log n over
+n = 16, 20, 32, 64, 100 is positive and s(100) ≥ 2 s(16). It is a headline only if this holds on at least 8 of the
+11 problems. s(n) is a pure speed-up only where both starts end at the same answer (catch-up rule); the other cells are
+reported separately. The catch-up verdicts of Stage 6C are reported at the new sizes as well.

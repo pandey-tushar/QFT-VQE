@@ -6,6 +6,8 @@ ftol = 1e-15, gtol = 1e-10, up to 20000 iterations, n = 64 and 100, 11 problems 
 L-BFGS-B's iterates do not depend on ftol/gtol, so each run follows the Stage-2/6A path and simply goes on.
 The errors after 150, 1000 and 5000 iterations are recorded on the way (exact energy at that iterate).
 Usage: python stage6c.py --workers 16   -> ../results/stage6c.csv (+ final angles in stage6c_x.jsonl)
+Extension (README, 'Stage 6C extension'): python stage6c.py --sizes 32,20,16,12,8 --tag small
+                                          -> ../results/stage6c_small.csv, same rules and tolerances.
 """
 import argparse, csv, json, os, sys, time
 from multiprocessing import Pool
@@ -29,10 +31,10 @@ def key(m, p, d, n, arm, seed):
     return f"S6C|{m}|p{p:g}|d{'na' if d is None else f'{d:g}'}|n{n}|{arm}|s{seed}"
 
 
-def build_tasks():
+def build_tasks(sizes=(100, 64)):
     t = []
     for arm in ("plain", "hadamard"):                 # slow arm first, large n first
-        for n in (100, 64):
+        for n in sizes:
             for (m, p, d) in PROBLEMS:
                 for seed in SEEDS:
                     t.append((m, p, d, n, arm, seed))
@@ -89,12 +91,17 @@ def run_one(task):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--sizes", default="100,64")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    global OUT, XOUT
+    if a.tag:
+        OUT = os.path.join(RES, f"stage6c_{a.tag}.csv"); XOUT = os.path.join(RES, f"stage6c_{a.tag}_x.jsonl")
     done = set()
     if os.path.exists(OUT):
         with open(OUT) as fh:
             done = {r["run_key"] for r in csv.DictReader(fh) if not r["opt_message"].startswith("ERROR")}
-    tasks = [t for t in build_tasks() if key(*t) not in done]
+    tasks = [t for t in build_tasks(tuple(int(x) for x in a.sizes.split(","))) if key(*t) not in done]
     print(f"{time.strftime('%H:%M:%S')} {len(done)} done, {len(tasks)} to run", flush=True)
     new = not os.path.exists(OUT)
     with open(OUT, "a", newline="") as fh, open(XOUT, "a") as fx, Pool(a.workers) as pool:
