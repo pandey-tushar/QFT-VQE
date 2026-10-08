@@ -89,3 +89,8 @@ cd code && ~/qft-venv/bin/python analyze.py     # summary_table.csv, summary.jso
 - Server fallback: snapshot labelled `project=qftvqe-s6c`, then self-delete (20-min grace; 16 h deadline).
   To restore: create a cx53 server from that snapshot (steps above), copy `~/hpc/results/stage6c*`, delete server and snapshot.
 - The runner skips finished runs, so a partial `stage6c.csv` can be resumed on a new server.
+
+## Status 2026-10-08 (evening) — all runs complete
+Stage 6C (440 runs) and its size extension (1100 runs) are done and copied to `results/`; both servers deleted, no
+snapshots from this experiment, nothing billing. Analysis: `code/analyze_stage6c.py`; figures and numbers:
+`report/make_figures_stage6c.py`.

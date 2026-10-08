@@ -360,3 +360,44 @@ to the tight stop. The speed-up *grows with n* on a problem if the least-squares
 n = 16, 20, 32, 64, 100 is positive and s(100) ≥ 2 s(16). It is a headline only if this holds on at least 8 of the
 11 problems. s(n) is a pure speed-up only where both starts end at the same answer (catch-up rule); the other cells are
 reported separately. The catch-up verdicts of Stage 6C are reported at the new sizes as well.
+
+### Stage 6C — results (2026-10-08; analysis `code/analyze_stage6c.py` → `results/stage6c_summary.json`)
+440 runs, no errors, none at the 20000-iteration cap; **every run is stationary** (largest final gradient norm 5.4e-6,
+median 6.5e-7; `grad_norm` and `grad_max` are logged for every run in `results/stage6c.csv`). Same outcome at 64 and
+100 qubits, in three groups:
+- **Same answer, Hadamard start faster (6 of 11 problems):** TFIM h = 1, 1.5, 2, 3 and Kitaev μ = 2 (Δ = 1 and 0.5).
+  r_c = 0.99–1.00; the Hadamard start needs 9–125× fewer iterations at 64 qubits and 16–188× fewer at 100. On these
+  problems the whole 150-iteration gain of Stage 2 is speed. (At 100 qubits 3/10 normal-start seeds on TFIM h = 1.5 and
+  4/10 on h = 3 still end at a worse stationary point.)
+- **Hadamard start better (3 problems):** Kitaev Δ = 0.5 μ = 0.5 (r_c = 50, 57), Kitaev Δ = 1 μ = 0.5 (574, 550) and
+  Kitaev Δ = 0.5 μ = 1 (3.0, 2.2): the normal start ends at a worse stationary point (50 of 60 runs ≥ 2× worse than the
+  same seed's Hadamard run). Kitaev Δ = 1 μ = 1 is partial (1.12, 1.44).
+- **Normal start better (1 problem):** TFIM h = 0.5, r_c = 0.075 — the normal start ends 13× lower in all 10 seeds at
+  both sizes (0.0072 % vs 0.095 % at 100 qubits), after 12,410 iterations against 196.
+Catch-up rule: 7 catch up / 1 partial / 3 do not at both sizes (6A with default tolerances: 6/1/4 and 3/1/7; it had
+put 1 and 4 of the same-answer problems in "does not catch up"). The prediction held (more cells catch up; the three
+problems with worse stationary points were named in advance), except that on Kitaev Δ = 1 μ = 0.5 the normal start ends
+worse in 8 and 10 of 10 seeds rather than in "some"; the TFIM h = 0.5 reversal was not predicted.
+**The key pair at convergence:** TFIM h = 0.5 → normal start 13× better; its rotated twin Kitaev Δ = 1 μ = 0.5 → Hadamard
+start 550× better; the best error is the same (0.007 %). The ladder-local start (Hadamard) is the faster one in all 22
+cells (3.6–188×), and this ratio is larger at 100 than at 64 qubits on all 11 problems.
+
+### Stage 6C extension — results (2026-10-08)
+1100 runs at n = 8–32, no errors, none capped, all stationary (largest gradient norm over all 1540 tight-tolerance
+runs 5.4e-6). Iterations to the tight stop (pooled median over problems and seeds):
+
+| n | 8 | 12 | 16 | 20 | 32 | 64 | 100 |
+|---|---|---|---|---|---|---|---|
+| Hadamard start | 161 | 192 | 184 | 204 | 223 | 210 | 219 |
+| normal start | 384 | 598 | 818 | 1,030 | 1,603 | 3,242 | 5,383 |
+
+The Hadamard start is flat (log–log slope 0.07 over 16–100 qubits); the normal start grows in proportion to n
+(slope 1.02, about 51 iterations per qubit). **By the rule fixed in advance the ratio s grows with n on 11 of 11
+problems** (slopes 0.51–1.59, median 1.06; s = 0.8–52× at 16 qubits, 6.0–188× at 100) → headline. At 8–16 qubits the
+normal start is the faster one in five cells (three of them Kitaev Δ = 0.5 μ = 0.5). s is a pure speed-up only where
+both starts end at the same answer.
+Catch-up verdicts (catch up / partial / not): 10/1/0 at 8 qubits, 9/2/0 at 12 and 16, 8/1/2 at 20 and 32, 7/1/3 at 64
+and 100: the worse stationary points of the normal start appear with size (Kitaev μ = 0.5 from 20 qubits on, Kitaev
+Δ = 0.5 μ = 1 from 64). Key pair: on TFIM h = 0.5 the normal start ends lower from 12 qubits on (4.5× at 12, 13× at 100);
+on Kitaev Δ = 1 μ = 0.5 the starts agree up to 16 qubits and the Hadamard start ends 267–574× lower from 20 on.
+Figure `report/figures/fig_iters.pdf`; gradient norms of every run in `results/stage6c*.csv` (`grad_norm`, `grad_max`).

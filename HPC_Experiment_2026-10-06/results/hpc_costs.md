@@ -13,7 +13,9 @@ the launch/deletion logs in this folder (`hetzner_watch*.log`, `server_finish.lo
 | 169287340 `qftvqe-s6` | cx53 (0.056) | Stage 6 | 2026-10-07 23:06 → 2026-10-08 02:52 UTC (self-deleted) | 4 h | €0.22 |
 | snapshot 440919946 | — | Stage 6 results while the laptop slept | ~8 h | — | < €0.01 |
 | 169370780 `qftvqe-restore6` | cx53 (0.056) | restore the Stage-6 snapshot | ~10 min | 1 h | €0.06 |
-| **Total** | | | | | **≈ €1.7** |
+| 169391395 `qftvqe-s6c` | cx53 (0.056) | Stage 6C (tight tolerances, 440 runs) | 2026-10-08 13:28 → 20:15 UTC | 7 h | €0.39 |
+| 169442178 `qftvqe-s6cs` | cx53 (0.056) | Stage 6C size extension (n = 8–32, 1100 runs) | 2026-10-08 22:33 → 23:21 UTC | 1 h | €0.06 |
+| **Total** | | | | | **≈ €2.2** |
 
-The exact amount is on the Hetzner usage page (https://accounts.hetzner.com/usage). All servers and the
-snapshot were deleted; nothing from this experiment is billing.
+The exact amount is on the Hetzner usage page (https://accounts.hetzner.com/usage). All servers and
+snapshots were deleted; nothing from this experiment is billing.
