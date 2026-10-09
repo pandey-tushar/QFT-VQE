@@ -1,8 +1,7 @@
-"""Figures, tables and numbers for the lead example and Stage 6 (from the result files).
+"""Figures, tables and numbers for the lead example and Stages 6A/6B (from the result files).
 
-Outputs: figures/fig_pair.pdf (lead example: TFIM h=0.5 vs Kitaev Delta=1, mu=0.5),
-figures/fig_controls.pdf (Stage 6B start arms at n=100), generated/table_stage6a.tex,
-generated/numbers_stage6.tex.
+Outputs: figures/fig_controls.pdf (Stage 6B start arms at n=100), generated/table_stage6a.tex,
+generated/numbers_stage6.tex. The lead-example figure is made by make_figures_stage6c.py.
 """
 import json, os
 
@@ -15,32 +14,6 @@ from matplotlib.lines import Line2D
 
 from make_figures import FIG, GEN, RES, OI, label, load, primary, paired_table, select
 from make_figures_followup import PROB_ORDER
-
-SIZES = [8, 12, 16, 20, 32, 64, 100]
-
-
-def fig_pair(tab):
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
-    for ax, (m, d, p), title in ((axes[0], ("TFIM", None, 0.5), r"(a) TFIM, $h=0.5$"),
-                                 (axes[1], ("KitaevChain", 1.0, 0.5), r"(b) Kitaev $\Delta=1$, $\mu=0.5$ (same spectrum)")):
-        g = select(tab, m, d, p).sort_values("n")
-        ax.plot(g.n, g.med_plain, "--o", color=OI[0], mfc="white", label=r"normal start $\ket{0}^{\otimes n}$".replace(r"\ket{0}", r"|0\rangle"))
-        ax.plot(g.n, g.med_had, "-s", color=OI[3], label=r"Hadamard start $|+\rangle^{\otimes n}$")
-        last = g[g.n == 100].iloc[0]
-        if last.gain >= 10:
-            ax.annotate(f"{last.gain:,.0f}$\\times$", xy=(100, np.sqrt(last.med_plain * last.med_had)),
-                        xytext=(60, np.sqrt(last.med_plain * last.med_had)), fontsize=8.5, ha="right", va="center")
-            ax.annotate("", xy=(100, last.med_had), xytext=(100, last.med_plain),
-                        arrowprops=dict(arrowstyle="<->", color="0.4", lw=0.8))
-        else:
-            ax.text(30, 0.6, f"no gain ({last.gain:.2f}$\\times$ at $n=100$)", fontsize=8.5, ha="center")
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks(SIZES); ax.set_xticklabels(SIZES); ax.minorticks_off()
-        ax.set_xlim(7.2, 125); ax.set_xlabel("number of qubits $n$"); ax.set_title(title)
-    axes[0].set_ylabel("median relative error (%)")
-    axes[0].legend(loc="upper left", frameon=False)
-    fig.tight_layout(w_pad=0.5)
-    fig.savefig(os.path.join(FIG, "fig_pair.pdf")); plt.close(fig)
-
 
 def load_s6():
     s6 = pd.read_csv(os.path.join(RES, "stage6.csv"))
@@ -83,7 +56,6 @@ def fig_controls(d):
 def main():
     d = load(); p = primary(d); tab = paired_table(p)
     tab = tab.rename(columns={"n": "n"})
-    fig_pair(tab)
     fig_controls(d)
     s = json.load(open(os.path.join(RES, "stage6_summary.json")))
     A = pd.DataFrame(s["6A"]); B = pd.DataFrame(s["6B"])

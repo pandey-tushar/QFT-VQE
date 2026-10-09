@@ -392,12 +392,21 @@ runs 5.4e-6). Iterations to the tight stop (pooled median over problems and seed
 | normal start | 384 | 598 | 818 | 1,030 | 1,603 | 3,242 | 5,383 |
 
 The Hadamard start is flat (log–log slope 0.07 over 16–100 qubits); the normal start grows in proportion to n
-(slope 1.02, about 51 iterations per qubit). **By the rule fixed in advance the ratio s grows with n on 11 of 11
-problems** (slopes 0.51–1.59, median 1.06; s = 0.8–52× at 16 qubits, 6.0–188× at 100) → headline. At 8–16 qubits the
+(slope 1.02, about 51 iterations per qubit). **By the growth rule (fixed after the 64/100-qubit results were known,
+before these runs) the ratio s grows with n on 11 of 11 problems** (slopes 0.51–1.59, median 1.06; s = 0.8–52× at 16 qubits, 6.0–188× at 100) → headline. At 8–16 qubits the
 normal start is the faster one in five cells (three of them Kitaev Δ = 0.5 μ = 0.5). s is a pure speed-up only where
-both starts end at the same answer.
+both starts end at the same answer. On the sizes run after the rule was fixed (8–32 qubits) s alone rises on 9 of 11
+problems and is flat on the two Kitaev μ = 2 chains (growth only at 64–100 qubits). s counts iterations to the
+machine-precision stop: after 150 iterations every Hadamard run at n ≥ 12 is within 1.1× of its final error.
 Catch-up verdicts (catch up / partial / not): 10/1/0 at 8 qubits, 9/2/0 at 12 and 16, 8/1/2 at 20 and 32, 7/1/3 at 64
 and 100: the worse stationary points of the normal start appear with size (Kitaev μ = 0.5 from 20 qubits on, Kitaev
 Δ = 0.5 μ = 1 from 64). Key pair: on TFIM h = 0.5 the normal start ends lower from 12 qubits on (4.5× at 12, 13× at 100);
 on Kitaev Δ = 1 μ = 0.5 the starts agree up to 16 qubits and the Hadamard start ends 267–574× lower from 20 on.
 Figure `report/figures/fig_iters.pdf`; gradient norms of every run in `results/stage6c*.csv` (`grad_norm`, `grad_max`).
+
+**Independent check of the Stage-6C text (2026-10-08).** One reviewer recomputed every Stage-6C number in the report
+from the CSVs without this repository's analysis code; all reproduced. Wording corrected after it: "same answer" holds
+for medians (at 100 qubits 3/10 normal-start seeds on TFIM h = 1.5 end 24× higher and 4/10 on h = 3 end 2,700–12,300×
+higher); the growth rule was fixed after the 64/100 results were known; the ladder-local start stops sooner in all 44
+cells from 20 qubits on but only in 28 of 33 at 8–16 qubits; 38 of the 440 stops (101 of 1540) are line-search
+terminations at machine precision that satisfy the gradient criterion.
