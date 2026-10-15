@@ -1,0 +1,9 @@
+Title: A Hadamard start, not a Fourier transform: speed and ordering in variational quantum eigensolvers up to 100 qubits
+
+Authors: Tushar Pandey, Oussama Turki
+
+Abstract (check the character limit shown in the DPG form; a shorter cut is given below):
+A Fourier transform placed before a variational ansatz changes the start state, not only the basis: a quantum Fourier transform maps |0...0> to |+...+>, so "QFT before the ansatz" is a Hadamard start. With exact matrix-product-state simulation of Ising and Kitaev chains of 8 to 100 qubits, this start wins every seed on 10 of 11 problems at 32-100 qubits after 150 L-BFGS-B iterations (median gains 3.8x to 4,739x). Run to local minima it is mainly a speed-up: it needs a nearly constant number of iterations, while the normal start needs about 51 per qubit. The final answer follows the phase of the chain: the same in the field-polarized phase, better for the start aligned with the order in the ordered phase, where the misaligned start is trapped by domain walls. Which start is faster is set by the direction of the ansatz's CNOT ladder. On a 12-qubit Fermi-Hubbard lattice the fermionic Fourier transform helps only as state preparation.
+
+Shorter cut (if the form limit is tight):
+A quantum Fourier transform maps |0...0> to |+...+>, so "QFT before a variational ansatz" is a Hadamard start. With exact matrix-product-state simulation of Ising and Kitaev chains of 8 to 100 qubits, this start is mainly a speed-up: it needs a nearly constant number of iterations, the normal start about 51 per qubit. The final answer follows the phase: the same in the field-polarized phase, better for the start aligned with the order in the ordered phase, where the other start is trapped by domain walls. Which start is faster is set by the direction of the ansatz's CNOT ladder.

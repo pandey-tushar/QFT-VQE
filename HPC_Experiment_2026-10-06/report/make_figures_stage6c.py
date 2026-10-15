@@ -80,7 +80,7 @@ def fig_iters(d6, C):
         ax.fill_between(q.index, q[0.1], q[0.9], color=c, alpha=0.15, lw=0)
         ax.plot(q.index, q[0.5], ls + mk, color=c, mfc=mfc, label=lab)
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("number of qubits $n$")
-    ax.set_ylabel("L-BFGS-B iterations to the tight stop"); ax.set_title("(a) all problems and seeds (median, 10th--90th pct.)")
+    ax.set_ylabel("L-BFGS-B iterations to the tight stop"); ax.set_title("(a) all problems and seeds (median, 10th–90th percentile)")
     ax.legend(loc="upper left", frameon=False)
     ax = axes[1]
     for (m, dl, p) in PROB_ORDER:

@@ -1,0 +1,19 @@
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{start error (\%)} & \multicolumn{2}{c}{final error (\%)} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Problem & normal & Hadamard & normal & Hadamard & gain & Hadamard wins\\
+\midrule
+TFIM, $h=0.5$ & 57 & 57 & 0.102 & 0.096 & 1.1 & 9/10 (1 tie) \\
+TFIM, $h=1$ & 64 & 28 & 1.88 & 0.501 & 3.8 & 10/10 \\
+TFIM, $h=1.5$ & 73 & 18 & 5.85 & 0.034 & 170 & 10/10 \\
+TFIM, $h=2$ & 79 & 14 & 5.40 & 0.0060 & 902 & 10/10 \\
+TFIM, $h=3$ & 86 & 11 & 2.49 & $5.3\,{\times}10^{-4}$ & 4,739 & 10/10 \\
+Kitaev $\Delta=1$, $\mu=0.5$ & 82 & 18 & 8.34 & 0.0080 & 1,047 & 10/10 \\
+Kitaev $\Delta=1$, $\mu=1$ & 71 & 32 & 5.64 & 0.619 & 9.1 & 10/10 \\
+Kitaev $\Delta=1$, $\mu=2$ & 65 & 60 & 5.65 & 0.0060 & 943 & 10/10 \\
+Kitaev $\Delta=0.5$, $\mu=0.5$ & 78 & 22 & 8.16 & 0.124 & 65.7 & 10/10 \\
+Kitaev $\Delta=0.5$, $\mu=1$ & 66 & 40 & 1.69 & 0.243 & 6.9 & 10/10 \\
+Kitaev $\Delta=0.5$, $\mu=2$ & 64 & 68 & 1.57 & 0.0029 & 541 & 10/10 \\
+\bottomrule
+\end{tabular}

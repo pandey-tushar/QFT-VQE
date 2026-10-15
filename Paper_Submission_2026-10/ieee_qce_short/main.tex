@@ -1,0 +1,407 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{braket}
+\usepackage{booktabs,array}
+\usepackage{bm}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../shared/figures/}}
+\newcommand{\RY}{R_Y}
+\newcommand{\gen}[1]{\input{../shared/generated/#1}}
+\gen{numbers.tex}
+\gen{numbers_followup.tex}
+\gen{numbers_stage6.tex}
+\gen{numbers_stage6c.tex}
+\gen{numbers_paper.tex}
+\gen{numbers_hessian.tex}
+
+\begin{document}
+
+\title{Fourier Transforms in Variational Quantum Eigensolvers Act Mainly Through the Reference State:
+Speed, Ordering and CNOT-Ladder Direction up to 100 Qubits}
+
+\author{\IEEEauthorblockN{Tushar Pandey}
+\IEEEauthorblockA{[Affiliation]}
+\and
+\IEEEauthorblockN{Oussama Turki}
+\IEEEauthorblockA{[Affiliation]}}
+
+\maketitle
+
+\begin{abstract}
+A Fourier transform in a variational circuit changes both the ansatz's basis and its starting state. We separate the two in noiseless VQE simulations. On a 12-qubit
+Fermi--Hubbard lattice the fermionic Fourier transform helps as preparation of the free-fermion reference (beating
+clustered and random references in all 15 cells), not as a frame at a fixed reference (worse in \hubSandWorse{} of
+\hubSandCells). The qubit QFT maps $\ket{0}^{\otimes n}$ to $\ket{+}^{\otimes n}$, so ``QFT before the ansatz'' is
+exactly a Hadamard start. On 11 Ising and Kitaev chains of 8 to 100 qubits, after 150
+L-BFGS-B iterations it wins every seed on 10 of 11 problems at 32--100 qubits (median gains
+\gainMinBig--\gainMaxBig$\times$). Run to stationary points (none with negative Hessian curvature) it is mainly a speed-up: its pooled median
+iteration count stays at \sixCItHadLo--\sixCItHadHi, against about \sixCItNormalPerQubit{} per qubit for the normal
+start. At 64 and 100 qubits the median final errors agree in the field-polarized phase and
+on the critical Ising chain; in the ordered phase the start aligned with the order ends lower, which gives two
+same-spectrum chains opposite verdicts. From 20 qubits on, the start that stops sooner is the one around which the CNOT ladder
+acts locally. Both chain models are classically solvable; we claim no quantum advantage.
+\end{abstract}
+
+\begin{IEEEkeywords}
+variational quantum eigensolver, quantum Fourier transform, initialization, benchmarking, matrix product states,
+transverse-field Ising model, Kitaev chain
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+The variational quantum eigensolver (VQE) \cite{peruzzo2014,cerezo2021,tilly2022} minimizes
+$\braket{\psi(\bm\theta)|H|\psi(\bm\theta)}$ over the angles of a parameterized circuit. Its accuracy depends on the
+ansatz, the optimizer and the starting point, and generic deep circuits suffer from barren plateaus \cite{mcclean2018}
+and local traps \cite{bittel2021,anschuetz2022}. For lattice models a recurring idea is to place a Fourier transform in
+the ansatz \cite{babbush2018,choquette2021}: for free fermions the fermionic Fourier transform (FFFT) diagonalizes the
+hopping \cite{verstraete2009,ferris2014,jiang2018}. The qubit quantum Fourier transform (QFT) and its approximate version
+\cite{coppersmith2002} can be inserted in the same way, although they act on binary-encoded indices rather than on
+fermionic modes; we study it because it gave an apparent gain in our own benchmark (Sec.~\ref{sec:small}).
+
+A transform placed in a circuit does two things at once: it changes the basis in which the ansatz acts, and it changes
+the state the ansatz starts from. An improvement of the final energy can come from either, and comparisons between
+transformed and untransformed ansätze do not always control the second (Ref.~\cite{choquette2021} is an exception). In
+our simulations the large gains come from the reference state, and for the qubit QFT that reference is a Hadamard layer.
+
+\emph{Related work.} Starting Ising circuits from $\ket{+}^{\otimes n}$ is standard in QAOA and in the Hamiltonian
+variational ansatz \cite{farhi2014,wiersema2020,wierichs2020}, and Clifford-point initializations, which include
+$\ket{+}^{\otimes n}$, have been proposed as VQE warm starts \cite{ravi2023cafqa,cheng2022,bhattacharyya2023}; classical
+warm starts \cite{egger2021,dborin2022,rudolph2023}, trainability-aware initializations \cite{grant2019,zhang2022} and the
+input-state dependence of hardware-efficient ansätze \cite{leone2022,wang2024eha} are well studied, including a
+comparison of $\ket{0}^{\otimes n}$ and $\ket{+}^{\otimes n}$ starts on 12-qubit chains \cite{wang2024eha}. We do not claim
+the Hadamard start as a new initialization.
+
+\emph{Contributions.} (i) Exact identities showing that the ``QFT-before'' gain of our 1D benchmark is this start, and
+that which start is favored is set by the direction of the ansatz's CNOT ladder; (ii) a separation of reference and
+basis effects at small scale; (iii) a decomposition, from 8 to 100 qubits and at stationary points without negative Hessian curvature, of a
+large fixed-budget gain into an optimization speed-up and a change of the final answer, organized by the phase of the
+chain; (iv) a same-spectrum pair on which the two components point in opposite directions, with trapped domain walls as
+the mechanism of the worse answers; and (v) benchmarking pitfalls that can make a speed-up look like a better answer.
+Both models studied at scale are free-fermion chains and classically solvable; this gives exact ground energies at 100
+qubits, and it is why we claim nothing about quantum advantage.
+
+%=====================================================================
+\section{Exact identities}\label{sec:identities}
+
+The benchmark ansätze (RealAmplitudes and EfficientSU2 with a linear entangler, named after the Qiskit circuit library
+\cite{qiskit2024} and implemented in our code) alternate single-qubit rotation layers with the CNOT ladder
+$C=\mathrm{CNOT}_{n-1,n}\cdots\mathrm{CNOT}_{1,2}$; RealAmplitudes with $L$ ladders reads
+$U(\bm\theta)=\RY(\bm\theta^{(L+1)})\,C\cdots C\,\RY(\bm\theta^{(1)})$.
+
+\emph{(i) A QFT on $\ket{0}^{\otimes n}$ is a Hadamard layer.} Every controlled phase involves a qubit still in
+$\ket{0}$, so $\mathrm{QFT}\ket{0}^{\otimes n}=\ket{+}^{\otimes n}$; the same holds for $\mathrm{QFT}^\dagger$, the
+approximate QFT \cite{coppersmith2002} and variants that rescale the phases, but not for the gate-interpolated fractional
+QFT of the benchmark package, which replaces each Hadamard by $\mathrm{H}^{1/2}$. On 8-qubit chains an approximate QFT
+with rescaled phases placed before the ansatz and the Hadamard start gave identical final energies in all
+\checkOnePairs{} paired runs.
+
+\emph{(ii) A Hadamard start is a shifted initialization.} Since $\mathrm{H}\ket{0}=\RY(\pi/2)\ket{0}$, prepending
+$\mathrm{H}^{\otimes n}$ to an ansatz whose first gate on each qubit is $\RY$ equals shifting the first $\RY$ layer by
+$\pi/2$; it removes the transform's two-qubit gates.
+
+\emph{(iii) The Kitaev chain at $t=\Delta=1$ is the TFIM in another basis.} Conjugation by $\mathrm{H}^{\otimes n}$ maps
+$-\sum X_iX_{i+1}-\mu\sum Z_i$ to $-\sum Z_iZ_{i+1}-\mu\sum X_i$, so TFIM($h$) and Kitaev($\Delta=1$, $\mu=h$) have
+identical spectra. The ansatz is not rotated, so they are different VQE problems.
+
+\emph{(iv) The ladder is local in one basis only.} In the computational basis $C$ maps $x_k$ to the running parity
+$x_1\oplus\cdots\oplus x_k$, so a bit flip on qubit $k$ flips qubits $k,\dots,n$; in the $\ket{\pm}$ basis it is the
+nearest-neighbor map $\tilde x_k\mapsto\tilde x_k\oplus\tilde x_{k+1}$. Small rotations around $\ket{0}^{\otimes n}$
+become long strings, around $\ket{+}^{\otimes n}$ they stay local. The reversed ladder ($\mathrm{CNOT}_{n-1,n}$ first;
+Qiskit's default) equals $R\,\mathrm{H}^{\otimes n}C\,\mathrm{H}^{\otimes n}R$ exactly ($R$: mirror), so for
+mirror-symmetric chains and starts a reversed-ladder run from $\ket{\phi}$ is a forward-ladder run on the
+Hadamard-rotated Hamiltonian from $\mathrm{H}^{\otimes n}\ket{\phi}$, with mirrored and sign-flipped angles; since the angle
+distribution is symmetric, the two agree in distribution, not seed by seed.
+
+\emph{(v) A $\ket{-}$ start is not an independent control.} For $L=2$,
+$U(\bm\theta)\ket{-}^{\otimes n}=Z_{n-1}Z_n\,U(\bm\sigma\circ\bm\theta)\ket{+}^{\otimes n}$ where $\bm\sigma\in\{\pm1\}^{3n}$
+flips the signs of all first-layer angles, of the last angle of the second layer and of the last two angles of the
+final layer, so a $\ket{-}^{\otimes n}$ start is the Hadamard start on a Hamiltonian in which two terms near the end of the chain change sign.
+
+The ladder fixes $\ket{0}^{\otimes n}$ and $\ket{+}^{\otimes n}$, so at $\bm\theta=0$ these circuits prepare exactly their
+input state, the \emph{reference}. All identities were also checked numerically.
+
+%=====================================================================
+\section{Small-scale evidence: reference versus basis}\label{sec:small}
+
+For a transform $F$ and ansatz $A$ we compare no transform ($A$), ``before'' ($AF$), ``after'' ($F^\dagger A$) and
+``sandwich'' ($F^\dagger AF$), always measuring the original $H$, with exact ground energies, 5 seeds per arm, and
+Cliff's $\delta$ \cite{cliff1993} over the 25 seed pairs ($\delta=-1$: lower error in every pair).
+
+\emph{2D Fermi--Hubbard.} A periodic $2\times3$ lattice at half filling (12 qubits, Jordan--Wigner; the periodic
+length-2 direction carries its bond twice, so the lattice is anisotropic), a Hamiltonian variational ansatz (HVA)
+\cite{wecker2015,cade2020} with $L\in\{2,4,6\}$, $U/t\in\{0,1,2,4,8\}$, L-BFGS-B (at most 200 iterations) and initial
+angles in $[-0.5,0.5]$. The sandwich starts from the Fermi sea and tests the momentum frame at a fixed reference: it
+gives a higher error than no transform in \hubSandWorse{} of \hubSandCells{} $(U,L)$ cells ($\delta=-1$ in
+\hubSandMinusOne), reaching relative errors of 0.19 against 0.016 at $U/t=8$, $L=6$, consistent with
+Ref.~\cite{choquette2021}. Keeping the real-space HVA fixed and changing only the reference reverses the ranking: the
+free-fermion reference prepared by the FFFT beats the clustered and random references in all 15 cells with $\delta=-1$,
+and a N\'eel-like reference with $\delta=-1$ in 13 of 15 (at $U/t=8$, $L=2$ the N\'eel-like start is better). The FFFT is thus valuable as one way to compile the
+free-fermion reference (a Givens network \cite{jiang2018,kivlichan2018} prepares it as well) and harmful as a change of
+frame for an ansatz whose interaction is simplest in real space.
+
+\emph{1D chains.} On open chains of 4 and 6 qubits (EfficientSU2 \cite{qiskit2024}, a hardware-efficient ansatz \cite{kandala2017}, two repetitions,
+L-BFGS-B with SciPy's default tolerances, at most 150 iterations), QFT-before lowers the median error of the TFIM at
+$h/J=3$ 10-fold at $n=4$ ($\delta=-0.68$) and 26-fold at $n=6$ ($\delta=-1$) with initial angles in $[-0.1,0.1]$
+radians; with angles in $[-\pi,\pi]$ the gain is gone. These stops are not stationary points, and at large scale the same
+problem reaches the same answer from both starts when run to a stationary point, so this gain is most likely one of
+speed. A lower reference energy is not sufficient: for tight binding $\ket{+\cdots+}$ has the lower energy, yet
+QFT-before is worse with near-zero initialization ($\delta=+1.00$ and $+0.80$). A reference effect cannot be read off a comparison with wide
+initialization: a uniform draw on $[-\pi,\pi]$ discards the reference before the first step.
+
+Since QFT-before \emph{is} a Hadamard start, the rest of the paper studies that start directly at scale. The small-scale
+initialization width is 0.1 radians and the large-scale one $0.1\pi$, and the ansätze differ; we report both and do not
+merge them into one claim.
+
+%=====================================================================
+\section{Large-scale method}\label{sec:scale}
+
+\emph{Models.} The TFIM $H=-\sum Z_iZ_{i+1}-h\sum X_i$ and the Kitaev chain in its Jordan--Wigner form
+$H_{\rm K}=-\tfrac{1+\Delta}{2}\sum X_iX_{i+1}-\tfrac{1-\Delta}{2}\sum Y_iY_{i+1}-\mu\sum Z_i$ on open chains. The 11
+problems are the TFIM with $h\in\{0.5,1,1.5,2,3\}$ and the Kitaev chain with $\Delta\in\{1,0.5\}$, $\mu\in\{0.5,1,2\}$; the
+three chains with $\Delta=1$ are the Hadamard-rotated twins of TFIM $h=0.5$, 1, 2. Both are ordered for $h,\mu<1$ (along
+$Z$ for the TFIM, along $X$ for the Kitaev chains), critical at $h=\mu=1$ and field-polarized above. Both are quadratic in
+Majorana operators \cite{lsm1961,pfeuty1970,kitaev2001} (our $\mu$ is half the chemical potential of Kitaev's
+convention), which gives exact ground energies $E_0$; the error of a run is
+$\varepsilon=100\,|E-E_0|/|E_0|$ (\%).
+
+\emph{Ansatz, starts, optimizer.} RealAmplitudes with $L=2$ ladders unless stated otherwise. The \emph{normal start} is
+$U(\bm\theta)\ket{0}^{\otimes n}$, the \emph{Hadamard start} $U(\bm\theta)\mathrm{H}^{\otimes n}\ket{0}^{\otimes n}$;
+initial angles are drawn from $\mathcal U(-0.1\pi,0.1\pi)$ with seeds 0--9, identical in both arms, so every comparison
+is paired by seed. SciPy's L-BFGS-B \cite{byrd1995} is used in two regimes: a \emph{fixed budget} of 150 iterations with
+default tolerances, and a \emph{stationary stop} with $\mathrm{ftol}=10^{-15}$, $\mathrm{gtol}=10^{-10}$ and at most
+20\,000 iterations. The default tolerances do not give stationary points at this scale (median final gradient norms
+$\sixAGradMin$ to $\sixAGradMax$).
+
+\emph{Simulation.} State vector for $n\le20$ (PennyLane \cite{pennylane}) and an exact matrix-product state (MPS) for
+$n\ge16$: the ladder is a matrix-product operator of bond dimension 2, so after $L$ ladders the state is an MPS of bond
+dimension $2^L$, stored without truncation \cite{vidal2003,schollwoeck2011}, with gradients by reverse-mode automatic
+differentiation \cite{autograd}. MPS energies and gradients agree with the state vector to $\valE$ and $\valG$. All
+stationary-stop runs use the exact MPS.
+
+\emph{Decision rules.} The \emph{success rule} counts the Hadamard start as better at a problem and size if it wins in at
+least 8 of 10 seed pairs with a median error at least $2\times$ lower. At the stationary stop, $r_{\rm c}$ is the ratio of
+the median final errors (normal over Hadamard): \emph{same answer} if $1/1.1\le r_{\rm c}\le1.1$, \emph{does not catch up}
+if $r_{\rm c}\ge2$, \emph{partial} otherwise, and \emph{normal start lower} if $r_{\rm c}<1/1.1$. A run is
+\emph{stationary} if it stops before the cap with gradient norm at most $10^{-5}$; $s$ is the ratio of the median iteration
+counts to the stationary stop (normal over Hadamard). The rules were written into the repository before the
+corresponding runs, except: the catch-up thresholds (after the 12/16-qubit catch-up runs), the growth rule for $s$ (after
+the 64/100-qubit results, before the 8--32-qubit runs), the ``same answer'' band, the ``from 20 qubits on'' threshold and
+the per-cell control summary (after the runs). We also report two-sided exact sign tests, Holm-corrected across the 11 problems within each size, and
+paired-bootstrap 95\,\% intervals of median ratios; this family was fixed with the per-cell win counts known. The seeds share one narrow angle distribution, so they probe
+robustness to small perturbations of one starting point, not a broad population of starts.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Fixed budget}\label{sec:fixed}
+With 150 iterations the number of problems on which the Hadamard start meets the success rule rises with size:
+\passEight, \passTwelve, \passSixteen{} and \passTwenty{} of 11 at $n=8$, 12, 16 and 20, and \passThirtyTwo,
+\passSixtyFour{} and \passHundred{} at 32, 64 and 100 qubits. From 32 qubits on it wins in every seed on every problem
+except the TFIM at $h=0.5$, with median gains of \gainMinBig$\times$ to \gainMaxBig$\times$ (Table~\ref{tab:key}). The
+sign tests reject equality after Holm correction in \statFBThirtyTwoReject, \statFBSixtyFourReject{} and
+\statFBHundredReject{} of 11 problems at 32, 64 and 100 qubits; with 10 seeds the smallest two-sided $p$ is
+$2^{-9}\approx2\times10^{-3}$, so a correction across all \statFBAllCells{} cells would reject none, and the effect rests
+on its consistency over seeds and sizes. The starting energy alone does not explain the gains: on Kitaev $\Delta=0.5$,
+$\mu=2$ the Hadamard start begins further from the ground energy ($\kdStartHad\,\%$ against $\kdStartPlain\,\%$) and still
+ends \kdGain$\times$ lower, a gain that Sec.~\ref{sec:stationary} shows to be pure speed. The regime is, however, dominated by speed: the normal start uses the whole budget in
+\capPlain\,\% of runs (\capPlainHundred\,\% at 100 qubits), the Hadamard start in \capHad\,\%.
+
+\begin{table}[t]
+\caption{Summary at $n=100$. gain$_{150}$: median error of the normal start / Hadamard start after 150 iterations;
+$r_{\rm c}$: the same ratio with both starts run to a stationary point; $s$: ratio of median iterations to the stationary
+stop, normal / Hadamard; reach: seeds (of 10) in which the normal start ends within $1.1\times$ of the same seed's
+Hadamard error.}
+\label{tab:key}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{../shared/generated/table_key100.tex}}
+\end{table}
+
+\subsection{Run to stationary points: speed versus answer by phase}\label{sec:stationary}
+We repeated the comparison with both starts run to the stationary stop at 8--100 qubits (\sixCRunsAll{} runs). No run
+reached the iteration cap and every run is stationary (largest final gradient norm $\sixCGradMaxAll$). To test whether
+the stops are minima, we computed the full Hessian, by central differences of the exact gradient, at the final angles of
+\hessChecked{} runs at 64 and 100 qubits, chosen before the computation. \hessText{} The outcome at 64 and 100 qubits is
+organized by the phase of the chain (Fig.~\ref{fig:speedanswer}, Table~\ref{tab:key}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_speed_answer.pdf}
+\caption{Speed or answer? (a) Fixed-budget gain (150 iterations) against the converged ratio $r_{\rm c}$ for every
+problem at 64 (open) and 100 qubits (filled); color: iteration ratio $s$; labels: I = TFIM with field $h$, K = Kitaev
+$\Delta=1$ and K$'$ = Kitaev $\Delta=0.5$ with $\mu$. Points in the gray band end at the same answer in the median, so
+their fixed-budget gain is speed; points on the dashed line keep their fixed-budget gain at convergence. (b) Final errors
+of every seed pair at 100 qubits, both starts stationary, colored by the outcome of the problem.}
+\label{fig:speedanswer}
+\end{figure*}
+
+\emph{Field-polarized phase and critical Ising chain: same answer in the median, Hadamard start faster
+(\sixCSameHundred{} of 11 problems).} On the TFIM at $h=1$, 1.5, 2 and 3 and on the Kitaev chains with $\mu=2$ the median
+final errors agree, and the Hadamard start needs \sixCSpeedSameMinSixtyFour--\sixCSpeedSameMaxSixtyFour$\times$ fewer
+iterations at 64 qubits and \sixCSpeedSameMinHundred--\sixCSpeedSameMaxHundred$\times$ fewer at 100. On these problems the
+fixed-budget gain, up to \gainMaxBig$\times$, is speed, whichever product state lies closer to the ground state. This
+holds in the median but not in every seed: at 100 qubits \sixCWorseTfA{} of 10 normal-start seeds on TFIM $h=1.5$ end
+\sixCWorseTfARatio$\times$ higher and \sixCWorseTfB{} of 10 on $h=3$ end \sixCWorseTfBMin--\sixCWorseTfBMax$\times$
+higher, while none does at 64 qubits; the $h=3$ verdict is one seed away from ``does not catch up''. At 64 qubits
+the paired test also detects a small consistent difference in the other direction on TFIM $h=1.5$ (normal start
+\statCSixtyFourSameSigPct\,\% lower in all 10 seeds).
+
+\emph{Ordered phase: the start aligned with the order ends lower.} On the TFIM at $h=0.5$, ordered along $Z$, the normal
+start ends \sixCTfBetterHundred$\times$ lower in all 10 seeds at both sizes, after \sixCTfItNormal{} iterations against
+\sixCTfItHad{} at 100 qubits; at 150 iterations the two starts were nearly equal. On the Kitaev chains with $\mu=0.5$,
+ordered along $X$, the Hadamard start ends lower: \sixCKiRatioHundred$\times$ for $\Delta=1$ and
+\sixCKdRatioHundred$\times$ for $\Delta=0.5$ at 100 qubits. The TFIM statement holds for two ladders only: with $L=4$ and 6
+the Hadamard start reaches lower errors on this problem within 500 iterations (Sec.~\ref{sec:robust}).
+
+\emph{Critical Kitaev chains: the Hadamard start ends somewhat lower.} At $\mu=1$ it ends lower on Kitaev $\Delta=0.5$
+($r_{\rm c}=3.02$ and 2.17 at 64 and 100 qubits; most of its fixed-budget gain of 6.95$\times$ at 100 qubits is still speed) and partly on $\Delta=1$ ($r_{\rm c}=\sixCPartialMin$ and \sixCPartialMax).
+
+In total the Hadamard start ends lower on \sixCNoProblems{} problems and partly on a fourth; \sixCNoWorseSeeds{} of the
+\sixCNoSeeds{} normal-start runs on those three problems (64 and 100 qubits) are at least $2\times$ worse than the same
+seed's Hadamard run. Default tolerances would have changed this picture: with up to 5000 iterations the normal start
+appeared not to catch up on \sixASixtyFourN{} and \sixAHundredN{} problems at 64 and 100 qubits, among them
+\sixCFlippedSixtyFour{} and \sixCFlippedHundred{} of the same-answer problems.
+
+\emph{The same-spectrum pair.} The TFIM at $h=0.5$ and its Hadamard-rotated twin, Kitaev $\Delta=1$, $\mu=0.5$, show both
+components. At 150 iterations the Hadamard start gains \pairTfGain$\times$ on the first and \pairKiGain$\times$ on the
+second. Run to stationary points, the better start flips between the two: on the TFIM the normal start ends lower from 12
+qubits on, by \sixCTfBetterTwelve$\times$ at 12 and \sixCTfBetterHundred$\times$ at 100 qubits ($\sixCTfNormal\,\%$
+against $\sixCTfHad\,\%$); on the twin the two starts agree in the median up to 16 qubits, and from 20 qubits on the
+Hadamard start ends \sixCKiRatioTwenty--\sixCKiRatioMax$\times$ lower ($\sixCKiHad\,\%$ against $\sixCKiNormal\,\%$ at
+100 qubits; bootstrap interval \statCKiCILow--\statCKiCIHigh$\times$). The median final errors of the better start agree
+between the two problems to \sixCBestDiffMax\,\%; what differs is which start finds that answer, and how fast. The jump
+between 16 and 20 qubits is not a simulator change: all stationary runs use the exact MPS.
+
+\subsection{Iterations versus size}\label{sec:iters}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_iters.pdf}
+\caption{Iterations to the stationary stop ($\mathrm{ftol}=10^{-15}$, every run stationary). (a) Median and
+10th--90th percentile over all problems and seeds. (b) Ratio $s$ of the median iterations, normal / Hadamard, for each
+problem; open markers: the two starts end at different answers ($r_{\rm c}$ outside $1/1.1$--$1.1$), so $s$ is not a
+pure speed-up there.}
+\label{fig:iters}
+\end{figure*}
+
+For the Hadamard start the pooled median iteration count to the stationary stop is nearly constant,
+\sixCItHadLo--\sixCItHadHi{} from 8 to 100 qubits (log--log slope \sixCPooledSlopeHad{} over 16--100 qubits); for the
+normal start it grows in proportion to the size, from \sixCItNormalLo{} to \sixCItNormalHi{} (slope
+\sixCPooledSlopeNormal, about \sixCItNormalPerQubit{} iterations per qubit) [Fig.~\ref{fig:iters}(a)]. We say $s$
+\emph{grows with $n$} if the least-squares slope of $\log s$ against $\log n$ over $n=16$--100 is positive and
+$s(100)\ge2\,s(16)$; by this rule it grows on \sixCGrowCount{} of 11 problems [Fig.~\ref{fig:iters}(b)], from
+\sixCSixteenSpeedMin--\sixCSixteenSpeedMax$\times$ at 16 qubits to \sixCHundredSpeedMin--\sixCHundredSpeedMax$\times$ at
+100. Because the rule was fixed after the 64- and 100-qubit results were known, the sizes run afterwards are the cleaner
+test: on 8--32 qubits alone the slope is positive on \sixCSmallSlopePos{} of 11 problems and flat on the two Kitaev
+chains with $\mu=2$. Counting function evaluations (\sixCFevMin--\sixCFevMax$\times$ at 64 and 100 qubits) or wall-clock
+time (\wallRatioMin--\wallRatioMax$\times$ at 100 qubits) gives the same picture. Most of the Hadamard start's iterations
+are polishing: after 150 iterations every Hadamard run at $n\ge12$ is within $1.1\times$ of its final error, whereas on the
+same-answer problems no normal-start run at 64 or 100 qubits is within $1.1\times$ after 1000 iterations.
+
+\subsection{The trap appears with size: domain walls}\label{sec:kinks}
+At 8--16 qubits no problem has $r_{\rm c}\ge2$ (largest \sixCSmallRatioMax); ``does not catch up'' verdicts appear on
+\sixCExtTwentyN, \sixCExtThirtyTwoN, \sixCExtSixtyFourN{} and \sixCExtHundredN{} problems at 20, 32, 64 and 100 qubits. On
+the Kitaev twin ($\Delta=1$, $\mu=0.5$) the energies of the trapped normal-start states above the ground state are
+integer multiples of \kinkUnit{} (within 5\,\% in \kinkClose{} of the \kinkTrapped{} trapped runs at 16--100 qubits),
+close to the single-quasiparticle gap $2(1-\mu)=1$: the energy pattern of $k$ trapped domain walls between regions
+ordered along $+X$ and $-X$. The mean number of walls grows with the chain: \kinkMeanSixteen, \kinkMeanTwenty,
+\kinkMeanThirtyTwo, \kinkMeanSixtyFour{} and \kinkMeanHundred{} at 16, 20, 32, 64 and 100 qubits, and only
+\kinkZeroHundred{} of 10 normal-start runs at 100 qubits are free of walls. A start in $\ket{0}^{\otimes n}$ is symmetric
+between the two orientations of the $X$ order, so the optimizer can rotate different regions toward opposite
+orientations; the Hadamard start already lies in one of them. We have not measured the domain profiles directly; the
+energy quantization is the evidence. On the TFIM at $h=0.5$ the Hadamard start ends at a different kind of worse
+stationary point (about 0.1 energy units above the ground state, not a multiple of the kink energy).
+
+\subsection{Ladder direction sets the faster start}\label{sec:ladder}
+From 20 qubits on, the Hadamard start, around which the forward ladder acts locally [statement (iv)], stops sooner in all
+\sixCSoonerBig{} cells; at 8--16 qubits in \sixCSoonerSmall{} of \sixCSoonerSmallTotal{} (the 20-qubit threshold was read
+off the data). Where the answers differ, stopping sooner can mean stopping at a worse point, as on the TFIM at $h=0.5$. By
+statement (iv), on the six problems with a rotated partner in our set the data imply that $\ket{0}^{\otimes n}$ is the
+faster start for the reversed ladder. Direct runs with the reversed ladder at $n=12$ (Table~\ref{tab:reverse}; 4
+problems, 5 seeds, 150 iterations) show the swap in both error and speed: with the forward ladder the $\ket{+}$ start wins
+5 of 5 seeds and stops after a median of \revItPlusFwdMin--\revItPlusFwdMax{} iterations while the $\ket{0}$ start uses
+the whole budget; with the reversed ladder the roles are exchanged. On two of the four problems the reversed-ladder error
+margin is small, and with 5 seeds no paired test can reach $p<0.05$; reversed-ladder runs at large $n$ remain to be done.
+A plausible reading, not tested causally, is that small rotations around a start in which the ladder is non-local spread
+into long strings; consistently, at the starting angles the normal-start state needs a mean bond dimension of
+\paNormStartBond{} of 64 at a cutoff of $10^{-6}$, the Hadamard-start state \paHadStartBond.
+
+\begin{table*}[t]
+\caption{Forward ladder (this study) versus reversed ladder (Qiskit's default RealAmplitudes) at $n=12$: median error
+(\%) and median iterations of the two starts over 5 seeds, and the number of seeds the $\ket{+}$ start won (state
+vector, at most 150 iterations, default tolerances).}
+\label{tab:reverse}
+\centering\small\setlength{\tabcolsep}{5pt}
+\input{../shared/generated/table_reverse_iters.tex}
+\end{table*}
+
+\subsection{Controls and robustness at a fixed budget}\label{sec:robust}
+\emph{Start controls} (16--100 qubits, 150 iterations): all angles from $\mathcal U(-\pi,\pi)$ (\texttt{wide}), the same
+with the Hadamard layer (\texttt{wide+H}), only the first layer wide (\texttt{wide-first}), and $\ket{-}^{\otimes n}$. The
+rule fixed before the runs asked that the Hadamard start beat \texttt{wide} and \texttt{wide-first} on every problem where
+it beats the normal start; it beats \texttt{wide-first} on only \sixBWideFirstSixteen/\sixBCellsSixteen,
+\sixBWideFirstThirtyTwo/\sixBCellsThirtyTwo, \sixBWideFirstSixtyFour/\sixBCellsSixtyFour{} and
+\sixBWideFirstHundred/\sixBCellsHundred{} such problems at 16, 32, 64 and 100 qubits, so by the rule as written the
+Hadamard start is \emph{not} specific at any size. Wide angles remove the benefit with or without the Hadamard layer (worse
+in \sixBWide{} of \sixBCells{} cells at $n\ge32$), so the small-angle regime matters. The $\ket{-}^{\otimes n}$ start
+matches the Hadamard start in all \sixBAll{} cells at $n\ge32$, a consistency check by statement (v), not an independent
+control. These controls were not run to stationary points and \sixBCapMin--\sixBCapMax\,\% of the wide-angle runs at
+$n\ge32$ reach the cap, so a deficit here can be speed only.
+
+\emph{Depth and rings.} With 2, 4 and 6 ladders ($n=32$ and 100, 4 problems, 5 seeds, 500 iterations) the Hadamard start
+wins 5 of 5 seeds in \qTwoAllWins{} of \qTwoTotal{} cells; within this budget extra layers lower the error by $\ge2\times$ in only \qOneTrue{}
+of \qOneTotal{} cases, four of them the TFIM at $h=0.5$ with the Hadamard start (\qOneTfMin--\qOneTfMax$\times$). On rings
+(closed by the Hamiltonian only; the ansatz has no gate across the ring bond) the fixed-budget pattern holds from 32 qubits on (success rule met on \ringPassThirtyTwo, \ringPassSixtyFour{} and
+\ringPassHundred{} of 11 problems at 32, 64 and 100 qubits, the TFIM at $h=0.5$ again the exception), but at 8 qubits it reverses (the Hadamard
+start has the higher median error on \ringEightWorse{} of 11 ring problems).
+
+%=====================================================================
+\section{Benchmarking practices and limitations}\label{sec:discussion}
+
+Four practices follow. (1) Report the reference error and the initialization width of every arm, and compare transforms
+at matched references. (2) Do not read a reference effect off a wide-initialization comparison. (3) State the stopping
+criterion with the final gradient norm: the 150-iteration budget made a speed-up look like a better answer on all
+\sixCSameHundred{} same-answer problems at 64 and 100 qubits, and default tolerances still did so on \sixCFlippedHundred{}
+with 5000 iterations at 100 qubits. (4) State the direction of the entangling ladder: for Qiskit's default
+RealAmplitudes the faster start is $\ket{0}^{\otimes n}$, not $\ket{+}^{\otimes n}$ (by the identity of statement (iv); directly checked at 12
+qubits).
+
+\emph{Limitations.} At scale we used one ansatz family at fixed depth $L=2$ with one ladder direction (the reversed ladder
+only at $n=12$), one optimizer and one small-angle initialization scale, with 10 seeds (5 in the depth and reversed-ladder
+runs). The depth needed to represent critical chains grows with $n$ \cite{bravoprieto2020}, so the critical cells may
+change at larger $L$. A stationary point is a local statement about one optimizer path per seed. The simulations are
+noiseless with exact expectation values; shot noise can help gradient-based optimizers escape saddle points
+\cite{liu2022}, so the gap may shrink under finite sampling. Both large-scale models are free-fermion chains; the
+interacting evidence is the 12-qubit Hubbard result, and on the Heisenberg and XXZ chains a transform before the
+ansatz gave no reliable gain at 6--8 qubits. Some summaries were chosen after data had been seen
+(Sec.~\ref{sec:scale}). Natural next steps are the reversed ladder at large $n$, a second optimizer such as the natural
+gradient \cite{wierichs2020}, shot noise, direct measurement of the domain-wall profiles and interacting chains.
+
+%=====================================================================
+\section{Conclusion}\label{sec:conclusions}
+
+A Fourier transform placed in a VQE circuit helped mainly through the reference state it prepares: on a 12-qubit Hubbard
+lattice as state preparation, not as a frame at a fixed reference. ``QFT before the ansatz'' acting on
+$\ket{0}^{\otimes n}$ is exactly a Hadamard start and costs no two-qubit gates. At a fixed budget of 150 iterations this
+start wins every seed on 10 of 11 Ising and Kitaev problems at 32--100 qubits; run to stationary points it is mainly a
+speed-up, with a nearly constant \sixCItHadLo--\sixCItHadHi{} iterations against about \sixCItNormalPerQubit{} per qubit
+for the normal start. The converged answer follows the phase: the same in the median in the field-polarized phase,
+better for the start aligned with the order in the ordered phase, where the misaligned start is trapped by domain walls
+whose number grows with the chain; the same-spectrum TFIM/Kitaev pair shows both outcomes. From 20 qubits on, the start
+that stops sooner is the one around which the CNOT ladder acts locally.
+
+\section*{Acknowledgment}
+[Acknowledgments and funding.] Numerical verification was assisted by AI agents (separate Claude sessions, Anthropic)
+that recomputed every reported number from the released result files with independently written code; the authors
+designed the study, checked all results and take full responsibility for the content. All per-run results, simulators,
+analysis scripts and the scripts that generate every number, table and figure are in [repository URL or archive DOI].
+
+\bibliographystyle{IEEEtran}
+\bibliography{../shared/references}
+
+\end{document}

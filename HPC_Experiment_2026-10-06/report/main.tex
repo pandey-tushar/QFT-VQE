@@ -70,8 +70,9 @@ Three exact observations change how this result should be read.
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item \textbf{A QFT acting on $\ket{0}^{\otimes n}$ is a Hadamard layer.} In the QFT circuit every
 controlled phase is controlled by a qubit that is still in $\ket{0}$ when the gate acts, so
-$\mathrm{QFT}\ket{0}^{\otimes n}=\ket{+}^{\otimes n}$; the same holds for the approximate, fractional and
-AQFT2Frac variants. In the EXP-029 data the five ``before'' variants give identical final energies to
+$\mathrm{QFT}\ket{0}^{\otimes n}=\ket{+}^{\otimes n}$; the same holds for the approximate QFT and for AQFT2Frac, which
+rescales the controlled-phase angles, but not for the benchmark package's gate-interpolated fractional QFT, which
+replaces each Hadamard by $H^{1/2}$. In the EXP-029 data the five ``before'' variants give identical final energies to
 every printed digit.
 \item \textbf{For RealAmplitudes, a Hadamard start is a shifted initialisation.} Because
 $H\ket{0}=\RY(\pi/2)\ket{0}$ and $\RY(\theta)\RY(\pi/2)=\RY(\theta+\pi/2)$, prepending $H^{\otimes n}$ equals

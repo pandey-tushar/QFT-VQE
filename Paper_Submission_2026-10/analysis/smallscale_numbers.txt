@@ -1,0 +1,70 @@
+== Fig 1 / correlations
+1D full_benchmark L-BFGS-B pooled rho=0.445 n=1249 distinct refs=30
+   within HeisenbergXXX        rho=+0.39 n=240
+   within TightBinding         rho=-0.04 n=289
+   within TransverseIsing_h3   rho=-0.04 n=240
+   within XXZModel             rho=+0.22 n=240
+   within XYModel              rho=+0.07 n=240
+   COBYLA pooled rho=+0.34
+   SPSA pooled rho=-0.02
+   random-start rho (all 1D rows) = +0.01, median rel_start = 1.00
+2D wrapper rho=0.726 n=375; wrapper+state-prep refs rho=0.667 n=600
+
+== wrapper test: none vs transformed arms, Cliff's delta (all U, L)
+   delta=-1 in 56/60; exceptions [(0.0, 2, 'FFFT-Sandwich', 0.12), (2.0, 4, 'FFFT-Sandwich', -0.84), (4.0, 4, 'FFFT-Sandwich', -0.84), (8.0, 4, 'FFFT-Sandwich', -0.84)]
+
+== state-prep test: hf vs other references, Cliff's delta
+   hf vs neel    : delta=-1 in 13/15 cells, values [-1.0, -0.52, 0.6]
+   hf vs product : delta=-1 in 15/15 cells, values [-1.0]
+   hf vs random  : delta=-1 in 15/15 cells, values [-1.0]
+arm             hf  neel  product  random
+depth U                                  
+2     0.0 4.14e-15 0.391    0.456   0.931
+      1.0   0.0084 0.394     0.51   0.949
+      2.0   0.0308 0.296    0.558    0.93
+      4.0    0.104  0.22    0.651   0.949
+      8.0    0.261 0.129    0.776   0.944
+4     0.0 8.29e-15  0.34    0.417    0.92
+      1.0  0.00172  0.34    0.421   0.919
+      2.0   0.0161 0.294    0.465   0.917
+      4.0   0.0372 0.219     0.54   0.918
+      8.0   0.0612 0.121     0.64   0.918
+6     0.0 1.38e-14 0.307    0.315   0.887
+      1.0  0.00106 0.262    0.354   0.899
+      2.0  0.00191 0.241    0.397   0.896
+      4.0  0.00935 0.185     0.42   0.905
+      8.0   0.0159 0.112    0.499   0.895
+median reference error by U:
+arm       hf  neel  product  random
+U                                  
+0.0 7.99e-15     1        1    1.01
+1.0  0.00945 0.876     1.12       1
+2.0   0.0356 0.759     1.24       1
+4.0    0.119 0.559     1.44       1
+8.0    0.307 0.307     1.69    1.01
+   within fixed (model, n, ansatz), full_benchmark L-BFGS-B: mean rho=-0.00 over 51 settings
+
+== Table I: aqft_quick_v2 (init [-pi,pi]) vs init_small ([-0.1,0.1]), medians in %, Cliff's delta vs Standard (negative = transform lower)
+                                      ref                                     wide                                   small                         
+method                     QFT-Only-After QFT-Only-Before  Standard QFT-Only-After QFT-Only-Before Standard QFT-Only-After QFT-Only-Before Standard
+model              n_sites                                                                                                                         
+HeisenbergXXX      4             146.4102        146.4102  146.4102         2.7081          3.5493   3.5493         2.7085          3.5493   3.5494
+                   6             150.1288        150.1288  150.1288         5.4179          5.2012   6.1549         5.0385          5.7928   6.1549
+TightBinding       4              32.9180         32.9180  100.0000         1.4816          1.5310   1.5310         2.3311          8.3814   1.5310
+                   6              28.4479         28.4479  100.0000         4.6884          6.4983   4.6068         4.3747          6.4089   5.9151
+TransverseIsing_h3 4               2.0453          2.0453   75.5113         0.2111          0.0039   0.0028         0.2126          0.0002   0.0018
+                   6               2.2717          2.2717   72.8533         0.4388          0.4863   0.0330         0.5633          0.0003   0.0069
+   wide  HeisenbergXXX        n=4  delta before=-0.16  after=-0.76
+   wide  HeisenbergXXX        n=6  delta before=-0.36  after=-0.12
+   wide  TightBinding         n=4  delta before=-0.16  after=-0.12
+   wide  TightBinding         n=6  delta before=+0.48  after=-0.12
+   wide  TransverseIsing_h3   n=4  delta before=-0.28  after=+0.20
+   wide  TransverseIsing_h3   n=6  delta before=+0.28  after=+0.76
+   small HeisenbergXXX        n=4  delta before=-0.40  after=-1.00
+   small HeisenbergXXX        n=6  delta before=-0.08  after=-0.28
+   small TightBinding         n=4  delta before=+1.00  after=+0.60
+   small TightBinding         n=6  delta before=+0.80  after=-0.60
+   small TransverseIsing_h3   n=4  delta before=-0.68  after=+1.00
+   small TransverseIsing_h3   n=6  delta before=-1.00  after=+1.00
+   QFT-before vs AQFT2-before max |final diff| = 2.6e-06
+saved figures to /Users/t/projects/QFT-VQE/Paper_Submission_2026-10/shared/figures/smallscale

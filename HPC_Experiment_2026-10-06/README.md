@@ -10,9 +10,10 @@ reliable gain over "no transform" was **QFT/AQFT applied *before* the ansatz** o
 before this experiment was designed, explain what that gain really is:
 
 1. **QFT-Before is a Hadamard layer.** Acting on |0…0⟩, every controlled phase in the QFT
-   circuit sees a control in |0⟩, so QFT|0…0⟩ = |+…+⟩ for the standard, approximate,
-   fractional and AQFT2Frac variants. In the EXP-029 data the five "before" variants give
-   **identical final energies to every printed digit**.
+   circuit involves a qubit still in |0⟩, so QFT|0…0⟩ = |+…+⟩ for the standard and approximate QFT and
+   for AQFT2Frac (phase-rescaled). *Correction 2026-10-14:* NOT for the benchmark package's gate-interpolated
+   fractional QFT (`FracQFT-*-a05`, replaces H by H^½; fidelity (3/4)^n with |+…+⟩). In the EXP-029 data the five
+   "before" variants give **identical final energies to every printed digit**.
 2. **For RealAmplitudes, a Hadamard start equals shifting the first layer of angles by π/2**
    (H|0⟩ = RY(π/2)|0⟩). Verified state-by-state at 20 random points. The effect is
    therefore an *initialisation* effect, not a new circuit.
