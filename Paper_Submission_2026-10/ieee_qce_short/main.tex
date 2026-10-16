@@ -18,6 +18,10 @@
 \gen{numbers_stage6c.tex}
 \gen{numbers_paper.tex}
 \gen{numbers_hessian.tex}
+\gen{numbers_walls.tex}
+\gen{numbers_cost.tex}
+\gen{numbers_chem.tex}
+\gen{numbers_chem_hf.tex}
 
 \begin{document}
 
@@ -46,7 +50,11 @@ start. At 64 and 100 qubits the median final errors agree in the field-polarized
 on the critical Ising chain; in the ordered phase the start aligned with the order ends lower for this two-ladder
 ansatz, which gives two same-spectrum chains opposite verdicts. In all \sixCSoonerBig{} cells from 20 qubits on (a threshold
 read off the data) the start that stops sooner is the one around which the CNOT ladder acts locally; direct runs at 12
-qubits (5 seeds) and an exact identity indicate that reversing the ladder swaps the roles. Both chain models are classically solvable; we claim no quantum advantage.
+qubits (5 seeds) and an exact identity indicate that reversing the ladder swaps the roles. In a pre-registered test on 18
+molecular geometries (8 and 12 qubits) the predicted ladder speed-up was not confirmed; instead, X gates on the occupied
+orbitals did not prepare the Hartree--Fock state, and with the true one Qiskit's default ladder stopped at the
+Hartree--Fock energy in every run near equilibrium. All systems are classically solvable at these sizes; we claim no
+quantum advantage.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -85,8 +93,9 @@ that which start is favored is set by the direction of the ansatz's CNOT ladder;
 basis effects at small scale; (iii) a decomposition, from 8 to 100 qubits and at stationary points (Hessians checked at
 64 and 100 qubits), of a
 large fixed-budget gain into an optimization speed-up and a change of the final answer, organized by the phase of the
-chain; (iv) a same-spectrum pair on which the two components point in opposite directions, with trapped domain walls
-as the likely mechanism of the worse answers on the Kitaev twin; and (v) benchmarking pitfalls that can make a speed-up look like a better answer.
+chain; (iv) a same-spectrum pair on which the two components point in opposite directions, with trapped domain walls,
+seen directly in the final states, as the mechanism of the worse answers on the Kitaev twin; (v) benchmarking pitfalls
+that can make a speed-up look like a better answer; and (vi) a pre-registered test on molecules.
 Both models studied at scale are free-fermion chains and classically solvable; this gives exact ground energies at 100
 qubits, and it is why we claim nothing about quantum advantage.
 
@@ -306,6 +315,9 @@ chains with $\mu=2$. Counting function evaluations (\sixCFevMin--\sixCFevMax$\ti
 time (\wallRatioMin--\wallRatioMax$\times$ at 100 qubits) gives the same picture. Most of the Hadamard start's iterations
 are polishing: after 150 iterations every Hadamard run at $n\ge12$ is within $1.1\times$ of its final error, whereas on the
 same-answer problems no normal-start run at 64 or 100 qubits is within $1.1\times$ after 1000 iterations.
+In an illustrative cost model (parameter-shift gradients, one 1000-shot task per circuit and measurement setting, public
+cloud prices \cite{braketpricing}) this is a median of \costHundredHadTasks{} against \costHundredNormalTasks{} tasks at
+100 qubits (\$\costHundredHadLo--\costHundredHadHi{} against \$\costHundredNormalLo--\costHundredNormalHi{} million).
 
 \subsection{The trap appears with size: domain walls}\label{sec:kinks}
 At 8--16 qubits no problem has $r_{\rm c}\ge2$ (largest \sixCSmallRatioMax); ``does not catch up'' verdicts appear on
@@ -318,8 +330,10 @@ ordered along $+X$ and $-X$. The mean number of walls grows with the chain: \kin
 \kinkZeroHundred{} of 10 normal-start runs at 100 qubits are free of walls (on Kitaev $\Delta=0.5$, $\mu=0.5$ the excess
 energies show no common unit). A start in $\ket{0}^{\otimes n}$ is symmetric
 between the two orientations of the $X$ order, so the optimizer can rotate different regions toward opposite
-orientations; the Hadamard start already lies in one of them. We have not measured the domain profiles directly; the
-energy quantization is the evidence. On the TFIM at $h=0.5$ the Hadamard start ends at a different kind of worse
+orientations; the Hadamard start already lies in one of them. The walls are also visible directly: in the exact final
+states of all \wallRuns{} normal-start runs $\langle X_i\rangle$ changes sign at each wall, and the excess energy is the sum
+of the wall energies (\wallUnitRelaxed{} for walls spread over a few bonds, \wallUnitSharp{} for sharp one-site walls; all
+\wallRuns{} within \wallResidMax), whereas the Hadamard-start states are uniformly ordered. On the TFIM at $h=0.5$ the Hadamard start ends at a different kind of worse
 stationary point (about 0.1 energy units above the ground state, not a multiple of the kink energy).
 
 \subsection{Ladder direction sets the faster start}\label{sec:ladder}
@@ -365,16 +379,30 @@ of \qOneTotal{} cases, four of them the TFIM at $h=0.5$ with the Hadamard start 
 \ringPassHundred{} of 11 problems at 32, 64 and 100 qubits, the TFIM at $h=0.5$ again the exception), but at 8 qubits it reverses (the Hadamard
 start has the higher median error on \ringEightWorse{} of 11 ring problems).
 
+\subsection{Molecules: a pre-registered test}\label{sec:chem}
+Molecules are the main application of VQE \cite{mcardle2020}. With a design fixed before the runs we tested the ladder
+rule on 18 STO-3G geometries of H$_4$, H$_6$, H$_2$O and N$_2$ (8 and 12 qubits, equilibrium to stretched), with the
+same circuit, a particle-number penalty \cite{ryabinkin2019} and runs to the stationary stop. The prediction that with a
+Hartree--Fock (HF) start the reversed ladder is faster in at least 12 of 18 geometries failed (\chemFasterHf/18). Two
+pitfalls appeared instead. X gates on the occupied orbitals do not output $\ket{\rm HF}$ once the ladders act (wrong
+electron number in \chemHfWrongN{} of \chemHfCells{} cases), so we added a compensated start $C^{-L}\ket{\rm HF}$. With it
+the reversed ladder is faster in \chemFasterHfComp/18 geometries, but near equilibrium all \chemHfAtHFRev{} of its runs end
+at the HF energy, a stationary point of that ansatz: to first order a small rotation flips only bits $\{j\}$, $\{j,j+1\}$ or
+$\{j,j+2\}$ of $\ket{\rm HF}$, which changes the electron number or spin or makes a single excitation, all decoupled from a
+converged HF state (Brillouin's theorem). The forward ladder reaches double excitations and leaves HF, but recovers a
+median of only \chemCorrRecEqMedian\,\% of the correlation energy. In chemistry the faster stop is mostly a stop at the
+reference.
+
 %=====================================================================
 \section{Benchmarking practices and limitations}\label{sec:discussion}
 
-Four practices follow. (1) Report the reference error and the initialization width of every arm, and compare transforms
+Five practices follow. (1) Report the reference error and the initialization width of every arm, and compare transforms
 at matched references. (2) Do not read a reference effect off a wide-initialization comparison. (3) State the stopping
 criterion with the final gradient norm: the 150-iteration budget made a speed-up look like a better answer on all
 \sixCSameHundred{} same-answer problems at 64 and 100 qubits, and default tolerances still did so on \sixCFlippedHundred{}
 with 5000 iterations at 100 qubits. (4) State the direction of the entangling ladder: for Qiskit's default
 RealAmplitudes the faster start is $\ket{0}^{\otimes n}$, not $\ket{+}^{\otimes n}$ (by the identity of statement (iv); directly checked at 12
-qubits).
+qubits). (5) Check what the circuit outputs at zero angles, and the gradient there (Sec.~\ref{sec:chem}).
 
 \emph{Limitations.} At scale we used one ansatz family at fixed depth $L=2$ with one ladder direction (the reversed ladder
 only at $n=12$), one optimizer and one small-angle initialization scale, with 10 seeds (5 in the depth and reversed-ladder
@@ -382,10 +410,10 @@ runs). The depth needed to represent critical chains grows with $n$ \cite{bravop
 change at larger $L$. A stationary point is a local statement about one optimizer path per seed. The simulations are
 noiseless with exact expectation values; shot noise can help gradient-based optimizers escape saddle points
 \cite{liu2022}, so the gap may shrink under finite sampling. Both large-scale models are free-fermion chains; the
-interacting evidence is the 12-qubit Hubbard result, and on the Heisenberg and XXZ chains a transform before the
+interacting evidence is the 12-qubit Hubbard result and the molecules, and on the Heisenberg and XXZ chains a transform before the
 ansatz gave no reliable gain at 6--8 qubits. Some summaries were chosen after data had been seen
 (Sec.~\ref{sec:scale}). Natural next steps are the reversed ladder at large $n$, a second optimizer such as the natural
-gradient \cite{wierichs2020}, shot noise, direct measurement of the domain-wall profiles and interacting chains.
+gradient \cite{wierichs2020}, shot noise, interacting chains and particle-conserving ansätze for molecules.
 
 %=====================================================================
 \section{Conclusion}\label{sec:conclusions}
@@ -397,9 +425,10 @@ start wins every seed on 10 of 11 Ising and Kitaev problems at 32--100 qubits; r
 speed-up, with a nearly constant \sixCItHadLo--\sixCItHadHi{} iterations against about \sixCItNormalPerQubit{} per qubit
 for the normal start. The converged answer follows the phase: the same in the median in the field-polarized phase,
 better for the start aligned with the order in the ordered phase (two ladders); on the Kitaev twin the misaligned start
-is trapped at energies quantized like domain walls, whose number grows with the chain. The same-spectrum TFIM/Kitaev
+is trapped by domain walls, seen directly in the final states, whose number grows with the chain. The same-spectrum TFIM/Kitaev
 pair shows both outcomes. From 20 qubits on (a threshold read off the data), the start that stops sooner is the one
-around which the CNOT ladder acts locally.
+around which the CNOT ladder acts locally. On molecules the predicted ladder speed-up was not confirmed; instead, the
+usual X-gate HF start is not the HF state, and the true HF state can be a stationary point of the ansatz.
 
 \section*{Acknowledgment}
 [Acknowledgments and funding.] Numerical verification was assisted by AI agents (separate Claude sessions, Anthropic)

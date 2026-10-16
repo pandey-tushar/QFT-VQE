@@ -21,6 +21,9 @@
 \gen{numbers_stage6c.tex}
 \gen{numbers_paper.tex}
 \gen{numbers_hessian.tex}
+\gen{numbers_walls.tex}
+\gen{numbers_chem.tex}
+\gen{numbers_chem_hf.tex}
 
 \titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
 \titlespacing*{\section}{0pt}{6pt plus 2pt minus 2pt}{3pt plus 1pt}
@@ -142,27 +145,27 @@ iterations per qubit. Their ratio grows with $n$ on \sixCGrowCount{} of 11 probl
 100-qubit results were known; on the sizes run afterwards (8--32 qubits) its log--log slope is positive on \sixCSmallSlopePos{} of 11 and it is flat on the two
 Kitaev chains with $\mu=2$.
 
-\pp{Domain walls.} No problem has $r_{\rm c}\ge2$ at 8--16 qubits. On the Kitaev twin the trapped normal-start energies are integer multiples of \kinkUnit{} above the
-ground state (within 0.05 units in \kinkClose{} of \kinkTrapped{} trapped runs), inside the single-quasiparticle band
-(1 to 3): the energy pattern of $k$ trapped domain walls between regions ordered along $\pm X$. Their mean number grows from
-\kinkMeanSixteen{} at 16 to \kinkMeanHundred{} at 100 qubits, where \kinkZeroHundred{} of 10
-normal-start runs are free of walls. $\ket{0}^{\otimes n}$ is symmetric between the two
-orientations; $\ket{+}^{\otimes n}$ lies in one of them. We have not measured domain profiles directly; the energy
-quantization is the evidence.
+\pp{Domain walls.} No problem has $r_{\rm c}\ge2$ at 8--16 qubits. On the Kitaev twin the trapped normal-start states
+contain domain walls between regions ordered along $\pm X$: $\langle X_i\rangle$ changes sign at each wall, and the excess
+energy is the sum of the wall energies (mostly integer multiples of \kinkUnit, inside the single-quasiparticle band; all
+\wallRuns{} runs within \wallResidMax). The mean number of walls grows from \kinkMeanSixteen{} at 16 to \kinkMeanHundred{}
+at 100 qubits. $\ket{0}^{\otimes n}$ is symmetric between the two orientations; $\ket{+}^{\otimes n}$ lies in one of them.
 
 \pp{Ladder direction.} From 20 qubits on, the Hadamard start, around which the forward ladder acts locally, stops sooner
-in all \sixCSoonerBig{} cells (\sixCSoonerSmall{} of \sixCSoonerSmallTotal{} at 8--16 qubits; the 20-qubit threshold was
-read off the data; faster can mean stopping sooner at a worse point, as on the TFIM at $h=0.5$). By statement (iii), on the six problems with a rotated partner the data imply that
-$\ket{0}^{\otimes n}$ is faster for the reversed ladder. Direct reversed-ladder runs at $n=12$ (4 problems, 5 seeds, 150
-iterations) show the swap: with the forward ladder $\ket{+}$ wins 5 of 5
-seeds and stops after a median of \revItPlusFwdMin--\revItPlusFwdMax{} iterations while $\ket{0}$ uses the whole budget, and with the
-reversed ladder the roles swap ($\ket{0}$ wins 5 of 5, \revItZeroMin--\revItZeroMax{} iterations); on two problems the margin is small, and runs at large $n$ remain to be done.
+in all \sixCSoonerBig{} cells (\sixCSoonerSmall{} of \sixCSoonerSmallTotal{} at 8--16 qubits; threshold read off the data;
+faster can mean stopping sooner at a worse point). By statement (iii) the reversed ladder makes $\ket{0}^{\otimes n}$ the
+faster start on the six problems with a rotated partner; direct runs at $n=12$ (4 problems, 5 seeds) show the swap in
+error and speed, with small margins on two problems.
 
-\pp{Controls.} Wide angles $\mathcal U(-\pi,\pi)$, with or without the Hadamard layer, are worse than the Hadamard start in all \sixBCells{}
-cells at $n\ge32$ where the Hadamard start beats the normal start, but a random first layer alone reaches the Hadamard
-answer (within $1.1\times$) in 31 of 60 seeds on the Kitaev chains with $\mu=2$ at 32--100 qubits; by the control rule fixed before the runs the Hadamard start
-is \emph{not} specific at any size. These controls used
-the fixed budget, where most wide-angle runs reached the cap.
+\pp{Controls.} Wide angles $\mathcal U(-\pi,\pi)$ are worse than the Hadamard start in all \sixBCells{} cells at
+$n\ge32$ where it beats the normal start, but a random first layer alone often reaches the Hadamard answer, so by the
+rule fixed before the runs the Hadamard start is \emph{not} specific (fixed budget; most wide-angle runs hit the cap).
+
+\pp{Molecules.} In a pre-registered test on 18 geometries of H$_4$, H$_6$, H$_2$O and N$_2$ (8, 12 qubits) the predicted
+ladder speed-up for a Hartree--Fock (HF) start failed (\chemFasterHf/18). X gates on the occupied orbitals do not prepare HF
+once the ladders act (wrong electron number in \chemHfWrongN/\chemHfCells{} cases); from the true HF state the reversed
+ladder stops sooner, but near equilibrium all \chemHfAtHFRev{} such runs stop at the HF energy, a stationary point of that
+ansatz (its first-order moves reach only determinants decoupled from HF by symmetry and Brillouin's theorem).
 
 \pp{Interacting reference.} On a 12-qubit $2\times3$ Fermi--Hubbard lattice, wrapping a Hamiltonian variational ansatz
 in the fermionic Fourier transform at a fixed reference raises the error in all \hubSandCells{} cells with $U>0$,

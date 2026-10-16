@@ -48,3 +48,12 @@ We therefore add a fourth start, **hf_comp** ("compensated HF"): the basis state
 L ladders map exactly onto |HF⟩, so the circuit at zero angles outputs the Hartree–Fock state. The pre-registered HF arm is
 kept. 4 starts × 2 ladders × 10 seeds × 18 geometries = 1,440 runs. Prediction A is also evaluated for hf_comp (a cleaner
 test, since both ladders then start exactly at HF); the result for the pre-registered HF arm is reported as planned.
+
+## Post-run notes (2026-10-16, after the 1,440 runs; everything here was decided after seeing the data)
+- Outcome of the registered rules: Prediction A failed (3/18 for the X-gate HF start; 9/18 for the compensated start).
+  B and C hold near equilibrium. Numbers: `analysis/chem_analysis_output.txt`, `shared/generated/numbers_chem*.tex`.
+- Near-equilibrium split: E_HF - E0 < 0.3 Ha (all near-equilibrium geometries <= 0.25 Ha, all stretched >= 0.32 Ha).
+- Added analyses: gradient and Hessian at |HF> for both ladders, electron number of the X-gate start at zero angles,
+  Brillouin check of the reference (`analysis/hf_stationarity.py`); mirror check of the ladder rule for |+>.
+- Found: at 7 of the 9 stretched geometries PennyLane's built-in SCF had not converged (Brillouin couplings 0.07-0.26 Ha);
+  no conclusion about the HF reference is drawn there.

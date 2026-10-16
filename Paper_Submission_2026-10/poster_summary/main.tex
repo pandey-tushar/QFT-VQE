@@ -20,6 +20,8 @@
 \gen{numbers_stage6c.tex}
 \gen{numbers_paper.tex}
 \gen{numbers_hessian.tex}
+\gen{numbers_chem.tex}
+\gen{numbers_chem_hf.tex}
 
 \begin{document}
 
@@ -78,7 +80,7 @@ chosen after the runs.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.66\textwidth]{fig_pair_paper.pdf}
+\includegraphics[width=0.62\textwidth]{fig_pair_paper.pdf}
 \caption{Same spectrum, opposite verdicts: TFIM $h=0.5$ and its Hadamard-rotated twin, Kitaev $\Delta=1$, $\mu=0.5$.
 Median error over 10 seeds, normal start (dashed), Hadamard start (solid). Top: 150 iterations (state vector for
 $n\le16$, exact MPS for $n\ge20$). Bottom: both starts run to a stationary point (exact MPS).}
@@ -100,8 +102,8 @@ qubits the outcome follows the phase (Table~\ref{tab:key}). In the field-polariz
 \sixCSpeedSameMinHundred--\sixCSpeedSameMaxHundred$\times$ fewer iterations at 100 qubits: the same answer in the median,
 not in every seed (\sixCSameWorseSeeds{} of \sixCSameSeeds{} normal-start seeds end worse at 100 qubits). In the ordered
 phase the start aligned with the order ends lower: the normal start on the $Z$-ordered TFIM at $h=0.5$
-(\sixCTfBetterHundred$\times$, for $L=2$ only), the Hadamard start on the $X$-ordered Kitaev chains with $\mu=0.5$. On the Kitaev twin the trapped normal-start energies are integer
-multiples of one domain-wall energy (within 0.05 units in \kinkClose{} of \kinkTrapped{} trapped runs), consistent with domain walls whose number grows with the chain.
+(\sixCTfBetterHundred$\times$, for $L=2$ only), the Hadamard start on the $X$-ordered Kitaev chains with $\mu=0.5$. On the Kitaev twin the trapped normal-start states contain domain walls, seen directly as
+sign changes of $\langle X_i\rangle$ in the final states; their excess energy is the sum of the wall energies, and their number grows with the chain.
 
 \begin{table}[t]
 \caption{At $n=100$: gain after 150 iterations, $r_{\rm c}$ at the stationary stop, iteration ratio $s$ (all
@@ -128,9 +130,8 @@ problems, 5 seeds, 150 iterations) the roles swap: the $\ket{0}$ start wins 5 of
 \revItZeroMin--\revItZeroMax{} iterations, while the $\ket{+}$ start uses the whole budget; with 5 seeds no paired
 test can reach $p<0.05$.
 
-\emph{Start controls} (150 iterations; most wide-angle runs reach the cap). Wide angles $\mathcal U(-\pi,\pi)$ remove the benefit with or without the Hadamard layer (worse in
-\sixBWide{} of \sixBCells{} cells, $n\ge32$), but a wide random first layer is not always beaten, so by the rule fixed
-before the runs the Hadamard start is \emph{not} specific at any size.
+\emph{Start controls} (150 iterations). Wide angles remove the benefit (worse in \sixBWide{} of \sixBCells{} cells,
+$n\ge32$), but a wide first layer alone is not always beaten: the Hadamard start is \emph{not} specific (rule fixed before).
 
 \emph{Hubbard.} On a 12-qubit $2\times3$ Fermi--Hubbard lattice with a Hamiltonian variational ansatz
 \cite{wecker2015}, wrapping the ansatz in the fermionic Fourier transform \cite{babbush2018} at a fixed reference raises
@@ -144,11 +145,13 @@ clustered and random references in all 15 (cf.\ \cite{choquette2021}).
 \item State the stopping criterion and final gradient norm: the 150-iteration budget made a speed-up look like a better
 answer on all \sixCSameHundred{} same-answer problems at 64 and 100 qubits.
 \item State the ladder direction: for Qiskit's default RealAmplitudes the faster start is $\ket{0}^{\otimes n}$ (by identity).
+\item Check the circuit at zero angles: on 18 molecular geometries (pre-registered), X gates on the occupied orbitals did
+not give Hartree--Fock (HF) once the ladders act, and from true HF Qiskit's default ladder stopped at HF near equilibrium.
 \end{enumerate}
 
-\emph{Limitations.} One ansatz family at $L=2$, one ladder direction at scale, one optimizer and initialization scale,
-10 seeds, noiseless; some summaries chosen after data were seen. The TFIM and Kitaev chains are classically solvable free-fermion
-chains; no quantum-advantage claim. AI agents (Claude, Anthropic) recomputed every number from the result files.
+\emph{Limitations.} One ansatz at $L=2$, one ladder direction at scale, one optimizer, 10 seeds, noiseless; some
+summaries chosen after data were seen; classically solvable systems, no quantum-advantage claim. AI agents (Claude,
+Anthropic) recomputed every number from the result files.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../shared/references}
