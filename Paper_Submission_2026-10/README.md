@@ -12,8 +12,8 @@ Authors: Tushar Pandey, Oussama Turki. Affiliations, acknowledgments and the rep
 | `ieee_qce_short/main.pdf` | IEEE Quantum Week QCE27, short (NIER) paper | IEEEtran conference, ≤ 6 pages + 1 page of references | derived from the journal version |
 | `tqc_extended_abstract/main.pdf` | TQC 2027 talk track | 11 pt, single column, ≤ 3 pages excluding references | derived |
 | `poster_summary/main.pdf` | QCE27 poster paper / TQC poster summary | IEEEtran, 2 pages including references | derived |
-| `abstracts/aps_global_physics_summit_2027.txt` | APS Global Physics Summit (deadline 22 Oct 2026) | plain text, ≤ 1,300 characters (current: 1,283) | ready |
-| `abstracts/dpg_samop_2027.txt` | DPG SAMOP Hannover (deadline 1 Dec 2026) | plain text; long (944) and short (585) cut | check the form limit |
+| `abstracts/aps_global_physics_summit_2027.txt` | APS Global Physics Summit (deadline 22 Oct 2026) | plain text, ≤ 1,300 characters (current: 1,281) | ready |
+| `abstracts/dpg_samop_2027.txt` | DPG SAMOP Hannover (deadline 1 Dec 2026) | plain text; long (1,188) and short (657) cut | check the form limit |
 | `abstracts/qip_2027_poster.txt` | QIP 2027 poster (deadline 4 Dec 2026) | abstract + fit-to-scope paragraph; manuscript = journal PDF | ready |
 
 Venue rules: `VENUES.md`. **Do not submit the journal version and the QCE paper at the same time** (QCE requires work
@@ -51,3 +51,19 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
 3. The AI-use sentence in the acknowledgments (wording proposed; check the journal's policy).
 4. Journal: PRA (recommended) or PRR. QCE paper track only if the journal submission waits.
 5. Whether to make the repository public or archive it (Zenodo) so that the git timestamps behind Table III can be checked.
+
+## Revision 2026-10-16 (after the final check and the co-author's comments)
+
+- Abstracts (all versions): the Hessian statement now says what was checked (238 runs at 64 and 100 qubits, no negative
+  curvature; local-minimum-type stops only for the trapped normal-start runs; some Hadamard stops on the TFIM at h=0.5 too
+  flat to decide). The ladder-direction claim now states that the 20-qubit threshold was read off the data and that the
+  reversed ladder was tested directly only at 12 qubits with 5 seeds.
+- wang2024eha checked against Crossref (Phys. Rev. Applied 21, 034059, 2024; authors and title correct) and the paper
+  itself: it compares two ansätze from |0>^12, |+>^12 and singlet-pair starts on 12-qubit Heisenberg and TFIM (h=3.5)
+  chains; the sentences citing it were reworded to say exactly that.
+- Final check (three checkers, adversarially verified) fixes: Hubbard frame test counted over the 12 interacting cells
+  (both arms are exact at U=0); delta sign convention made consistent; small-scale 1D runs used ftol=1e-7, gtol=1e-5
+  (not SciPy defaults) and stopped after a median of 7.5 iterations; QFT-after compared with QFT-before (same reference);
+  domain-wall wording limited to the Kitaev twin, band and off-pattern run stated; two-ladder qualifier on the ordered-phase
+  rule; seed-level caveat in the abstract and conclusions; two post-hoc analyses added to the provenance table; the
+  Appendix-D table uses the two-sided verdict; inverse QFT added to the identity checks.

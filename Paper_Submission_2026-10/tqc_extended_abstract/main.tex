@@ -45,10 +45,10 @@ separate the two. ``QFT before the ansatz'' is exactly a Hadamard start; which s
 locally is set by the direction of the ladder; and the ladder keeps the state an exact matrix-product state (MPS), which
 makes noiseless runs on 100-qubit chains exact. On 11 transverse-field Ising and Kitaev chains of 8 to 100 qubits we then
 decompose a large fixed-budget gain of the Hadamard start into an optimization speed-up and a change of the final answer,
-measured at stationary points without negative Hessian curvature and organized by the phase of the chain. We do not claim the Hadamard start as
+measured at stationary points (Hessians checked at 64 and 100 qubits) and organized by the phase of the chain. We do not claim the Hadamard start as
 new: it is standard for Ising circuits in QAOA and the Hamiltonian variational ansatz \cite{farhi2014,wiersema2020},
 is a Clifford point of the kind proposed as VQE warm starts \cite{ravi2023cafqa,bhattacharyya2023}, and has been
-compared with $\ket{0}^{\otimes n}$ on 12-qubit chains \cite{wang2024eha}. Both models are free-fermion
+among the starts tested in Ref.~\cite{wang2024eha}. Both models are free-fermion
 chains and classically solvable; we make no claim of quantum advantage.
 
 \section{Exact statements}
@@ -114,7 +114,8 @@ dominated by speed: the normal start uses the whole budget in \capPlain\,\% of r
 stationary (final gradient norm at most $\sixCGradMaxAll$). The full Hessian at the final angles of \hessChecked{} runs
 at 64 and 100 qubits, chosen before the computation, has no eigenvalue below the finite-difference resolution
 ($-10^{-6}$); the \hessWorseRuns{} normal-start stops on the three Kitaev problems where the Hadamard start ends lower are
-local minima up to at most \hessWorseFlat{} flat directions (the Hadamard-start stops on the TFIM at $h=0.5$ are degenerate). At 64 and 100 qubits the outcome is organized by phase (Fig.~\ref{fig:sa}).
+free of negative curvature, with at most \hessWorseFlat{} flat directions (some Hadamard stops on the TFIM at $h=0.5$ are too
+flat to decide). At 64 and 100 qubits the outcome is organized by phase (Fig.~\ref{fig:sa}).
 \emph{Field-polarized phase and critical Ising chain} (\sixCSameHundred{} of 11 problems): the median final errors agree,
 so the fixed-budget gain is speed (\sixCSpeedSameMinHundred--\sixCSpeedSameMaxHundred$\times$ fewer iterations at 100
 qubits). This is the same answer in the median, not in every seed: at 100 qubits \sixCSameWorseSeeds{} of
@@ -142,8 +143,8 @@ iterations per qubit. Their ratio grows with $n$ on \sixCGrowCount{} of 11 probl
 Kitaev chains with $\mu=2$.
 
 \pp{Domain walls.} No problem has $r_{\rm c}\ge2$ at 8--16 qubits. On the Kitaev twin the trapped normal-start energies are integer multiples of \kinkUnit{} above the
-ground state (within 5\,\% in \kinkClose{} of \kinkTrapped{} trapped runs), close to the single-quasiparticle gap
-$2(1-\mu)=1$: the energy pattern of $k$ trapped domain walls between regions ordered along $\pm X$. Their mean number grows from
+ground state (within 0.05 units in \kinkClose{} of \kinkTrapped{} trapped runs), inside the single-quasiparticle band
+(1 to 3): the energy pattern of $k$ trapped domain walls between regions ordered along $\pm X$. Their mean number grows from
 \kinkMeanSixteen{} at 16 to \kinkMeanHundred{} at 100 qubits, where \kinkZeroHundred{} of 10
 normal-start runs are free of walls. $\ket{0}^{\otimes n}$ is symmetric between the two
 orientations; $\ket{+}^{\otimes n}$ lies in one of them. We have not measured domain profiles directly; the energy
@@ -164,7 +165,7 @@ is \emph{not} specific at any size. These controls used
 the fixed budget, where most wide-angle runs reached the cap.
 
 \pp{Interacting reference.} On a 12-qubit $2\times3$ Fermi--Hubbard lattice, wrapping a Hamiltonian variational ansatz
-in the fermionic Fourier transform at a fixed reference raises the error in \hubSandWorse{} of \hubSandCells{} cells,
+in the fermionic Fourier transform at a fixed reference raises the error in all \hubSandCells{} cells with $U>0$,
 whereas using the transform only to prepare the free-fermion reference beats clustered and random references in all 15.
 
 \section{Scope}

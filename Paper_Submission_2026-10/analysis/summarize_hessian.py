@@ -38,12 +38,13 @@ def main():
         text = (f"None of the {n} Hessians has an eigenvalue below $-10^{{-6}}$, the resolution of the finite-difference "
                 f"Hessian (lowest eigenvalue ${sci(d.lambda_min.min())}$; largest eigenvalues ${sci(d.lambda_max.min())}$ to "
                 f"${sci(d.lambda_max.max())}$). All {len(worse_runs)} normal-start stops on the three Kitaev problems where the "
-                f"Hadamard start ends lower are therefore local minima, up to at most {wflat} flat directions "
-                f"(eigenvalues within $\\pm10^{{-6}}$ of zero).")
+                f"Hadamard start ends lower therefore satisfy the second-order necessary condition for a minimum, with at most "
+                f"{wflat} flat directions (eigenvalues within $\\pm10^{{-6}}$ of zero); in the {int((worse_runs.n_near_zero > 0).sum())} "
+                f"of them that have a flat direction, a degenerate saddle along it cannot be excluded.")
         if groups == [("TFIM", 0.5, "hadamard")]:
-            text += (f" The exception is the Hadamard start on the TFIM at $h=0.5$, whose stops have up to "
-                     f"{int(many.n_near_zero.max())} flat directions in {len(many)} of its runs, so there the Hessian cannot "
-                     f"distinguish a minimum from a degenerate saddle.")
+            text += (f" The Hadamard-start stops on the TFIM at $h=0.5$ are much flatter, with up to "
+                     f"{int(many.n_near_zero.max())} flat directions in {len(many)} of its {int(((d.model == 'TFIM') & (d.param == 0.5) & (d.arm == 'hadamard')).sum())} "
+                     f"runs, so there the Hessian cannot distinguish a minimum from a degenerate saddle.")
         elif len(groups):
             text += f" Some runs ({len(many)}) have more than two flat directions."
     else:

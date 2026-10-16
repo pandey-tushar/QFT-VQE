@@ -1,4 +1,4 @@
-"""Numerical checks of statements (ii), (iii) and (v) of Sec. II (the HPC repository's check_identities.py covers
+"""Numerical checks of statements (i) for the QFT and its inverse (dense), (ii), (iii) and (v) of Sec. II (the HPC repository's check_identities.py covers
 (i) and (iv)). Dense state vectors, n = 3..7, random angles; writes identities_extra.json next to this file.
 
 (ii)  U(theta) H^n |0> = U(theta + pi/2 on the first R_Y layer) |0>, for RealAmplitudes and for EfficientSU2
@@ -94,9 +94,12 @@ def main():
         lhs = real_amplitudes(th, n) @ minus
         rhs = single(Z, n - 2, n) @ single(Z, n - 1, n) @ real_amplitudes(sig * th, n) @ plus
         e_minus = np.abs(lhs - rhs).max()
+        # (i) for the dense QFT and its inverse: both map |0..0> to |+..+>
+        N = 2 ** n; F = np.exp(2j * np.pi * np.outer(np.arange(N), np.arange(N)) / N) / np.sqrt(N)
+        e_qft = max(np.abs(F @ zero - plus).max(), np.abs(F.conj().T @ zero - plus).max())
         # ladder fixes |0..0> and |+..+>
         C = ladder(n); e_fix = max(np.abs(C @ zero - zero).max(), np.abs(C @ plus - plus).max())
-        res[n] = dict(ii_realamplitudes=float(e_ra), ii_efficientsu2=float(e_su), iii_duality=float(e_dual),
+        res[n] = dict(i_qft_and_inverse=float(e_qft), ii_realamplitudes=float(e_ra), ii_efficientsu2=float(e_su), iii_duality=float(e_dual),
                       v_minus_identity=float(e_minus), ladder_fixes_references=float(e_fix))
         print(n, {k: f"{v:.1e}" for k, v in res[n].items()})
     json.dump(res, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "identities_extra.json"), "w"), indent=1)

@@ -245,14 +245,17 @@ def main():
     def cliffs(x, y):
         dd = np.asarray(x, float)[:, None] - np.asarray(y, float)[None, :]
         return float(np.mean(np.sign(dd)))
-    sd, ba = [], []
+    sd, ba, sdU = [], [], []
     for (U, L), g in hub.groupby(["U", "depth"]):
         none = g[g.arm == "none"].rel_error.values
-        sd.append(cliffs(none, g[g.arm == "FFFT-Sandwich"].rel_error.values))
-        ba += [cliffs(none, g[g.arm == a].rel_error.values) for a in ("FFFT-Before", "FFFT-After")]
-    sd = np.array(sd)
-    N["hubSandCells"] = len(sd); N["hubSandMinusOne"] = int((sd == -1).sum()); N["hubSandWorse"] = int((sd < 0).sum())
-    N["hubBeforeAfterMinusOne"] = int((np.array(ba) == -1).sum()); N["hubBeforeAfterTotal"] = len(ba)
+        dlt = cliffs(g[g.arm == "FFFT-Sandwich"].rel_error.values, none)      # delta of the sandwich against no transform
+        sd.append(dlt); sdU.append(U)
+        ba += [cliffs(g[g.arm == a].rel_error.values, none) for a in ("FFFT-Before", "FFFT-After")]
+    sd = np.array(sd); sdU = np.array(sdU)
+    zero_max = float(hub[(hub.U == 0) & hub.arm.isin(["none", "FFFT-Sandwich"])].rel_error.max())
+    N["hubSandCells"] = int((sdU > 0).sum()); N["hubSandWorse"] = int(((sd > 0) & (sdU > 0)).sum())
+    N["hubSandPlusOne"] = int(((sd == 1) & (sdU > 0)).sum()); N["hubZeroMax"] = f"{zero_max:.0e}".replace("e-", r"\times10^{-") + "}"
+    N["hubBeforeAfterPlusOne"] = int((np.array(ba) == 1).sum()); N["hubBeforeAfterTotal"] = len(ba)
     N["hubBeforeAfterRef"] = f"{hub[hub.arm.isin(['FFFT-Before', 'FFFT-After'])].rel_init.median():.2f}"
     # ---------------- trapped domain walls: Kitaev Delta=1, mu=0.5 (the TFIM twin), normal start, stationary runs
     kk = sel(d6, "KitaevChain", 1.0, 0.5); kk = kk[kk.arm == "plain"].copy()
@@ -265,7 +268,10 @@ def main():
     N["kinkUnit"] = f"{unit:.2f}"; N["kinkResid"] = f"{resid:.2f}"
     N["kinkTrapped"] = len(tr); N["kinkClose"] = int((dev <= 0.05).sum())
     print("trapped runs off the integer pattern:", tr[dev > 0.05][["n_qubits", "seed", "dE"]].values.tolist())
-    N["kinkMaxHundred"] = int(kk[kk.n_qubits == 100].k.max())
+    on = kk[(kk.k == 0) | (np.abs(kk.dE / unit - kk.k) <= 0.05)]
+    N["kinkMaxHundred"] = int(on[on.n_qubits == 100].k.max())
+    off = kk[(kk.k > 0) & (np.abs(kk.dE / unit - kk.k) > 0.05)]
+    N["kinkOffHundred"] = f"{(off[off.n_qubits == 100].dE / unit).max():.1f}" if (off.n_qubits == 100).any() else "none"
     for n_, wd in ((16, "Sixteen"), (20, "Twenty"), (32, "ThirtyTwo"), (64, "SixtyFour"), (100, "Hundred")):
         g = kk[kk.n_qubits == n_]
         N["kinkMean" + wd] = f"{g.k.mean():.1f}"; N["kinkZero" + wd] = int((g.k == 0).sum())
@@ -273,6 +279,19 @@ def main():
     # ---------------- ordered Kitaev chains (mu = 0.5): seed pairs with the normal start >= 2x worse, stationary
     ow = C[C.problem.isin(["Kitaev d=1 mu=0.5", "Kitaev d=0.5 mu=0.5"]) & C.n.isin([64, 100])]
     N["orderedWorse"] = int(ow.worse_minima.sum()); N["orderedPairs"] = 10 * len(ow)
+    # ---------------- stage-3 table (Appendix D) with the two-sided verdict of Sec. IV
+    import re
+    t3 = open(os.path.join(GEN, "table_stage3.tex")).read()
+    def relab(mt):
+        v = float(mt.group(1).replace(",", ""))
+        return mt.group(0).replace(r"\textsc{c}", r"\textsc{l}") if v < 1 / 1.1 else mt.group(0)
+    t3 = re.sub(r"([0-9][0-9,]*\.?[0-9]*)\\,\\textsc\{c\}", relab, t3)
+    open(os.path.join(GEN, "table_stage3_paper.tex"), "w").write(t3)
+    N["stageThreeLowerCells"] = t3.count(r"\textsc{l}")
+    # ---------------- growth rule restricted to 8-32 qubits: slope sign and the full rule (slope > 0 and s(32) >= 2 s(8))
+    sp = C.pivot(index="problem", columns="n", values="speed")
+    sl = {pp: np.polyfit(np.log([8, 12, 16, 20, 32]), np.log(sp.loc[pp, [8, 12, 16, 20, 32]].values), 1)[0] for pp in sp.index}
+    N["growSmallFull"] = int(sum(sl[pp] > 0 and sp.loc[pp, 32] >= 2 * sp.loc[pp, 8] for pp in sp.index))
     # ---------------- ring runs at 150 iterations
     rg = pd.read_csv(os.path.join(RES, "stage5_ring.csv"))
     N["ringRunsFixed"] = f"{int((rg.max_iter == 150).sum()):,}"
