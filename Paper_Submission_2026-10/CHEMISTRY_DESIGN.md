@@ -38,3 +38,13 @@ against PennyLane `lightning.qubit` before the runs.
 Anything decided after the runs will be labelled as such.
 
 Runner: `analysis/chem_vqe.py` → `analysis/chem_results.csv`; analysis: `analysis/analyze_chem.py`.
+
+## Amendment 1 (2026-10-16, after the validation runs and two test runs on H6 at R = 1.0 Å, before the full set)
+The validation showed that the CNOT ladders permute computational-basis states, so the "HF start" (X gates on the
+occupied spin orbitals, as in common hardware-efficient VQE practice) is **not** the Hartree–Fock state at zero angles:
+after two ladders the circuit outputs a different determinant, often with the wrong electron number (H6 at 1.0 Å: 10
+electrons with the forward ladder, 4 with the reversed ladder; energies 1–24 Ha above E0 instead of E_HF − E0 = 100 mHa).
+We therefore add a fourth start, **hf_comp** ("compensated HF"): the basis state C^{-L}|HF⟩, prepared with X gates, which the
+L ladders map exactly onto |HF⟩, so the circuit at zero angles outputs the Hartree–Fock state. The pre-registered HF arm is
+kept. 4 starts × 2 ladders × 10 seeds × 18 geometries = 1,440 runs. Prediction A is also evaluated for hf_comp (a cleaner
+test, since both ladders then start exactly at HF); the result for the pre-registered HF arm is reported as planned.
