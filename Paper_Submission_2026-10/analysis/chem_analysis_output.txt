@@ -1,22 +1,22 @@
 correlation energy recovered by the best arm (%):
 H2O 1       8.3
 H2O 1.5    84.1
-H2O 2      95.0
-H2O 2.5    99.9
+H2O 2      81.1
+H2O 2.5    98.0
 H4 0.75     6.6
 H4 1        4.6
 H4 1.5      2.3
 H4 2       82.1
-H4 2.5     99.1
+H4 2.5     97.7
 H6 0.75     6.2
 H6 1        4.0
 H6 1.5      1.6
-H6 2       95.1
-H6 2.5     99.3
+H6 2       80.9
+H6 2.5     97.6
 N2 1.1     -0.0
 N2 1.5     53.6
-N2 2       91.2
-N2 2.5     99.6
+N2 2       85.2
+N2 2.5     99.1
 faster cells (compensated HF):
          s_ladder  sooner   err_f   err_r   it_f  it_r   same  at_hf
 geo                                                                 
@@ -28,27 +28,28 @@ H6 1         8.99      10   96.48  100.53  305.5  34.0   True   True
 H6 1.5       6.85      10  241.38  245.42  291.0  42.5   True   True
 H2O 1        3.30      10    6.87    7.49   82.5  25.0   True   True
 H2O 1.5      3.61      10    6.33   39.93  106.5  29.5  False   True
-N2 2         3.82      10   62.74  353.82  235.0  61.5  False  False
+N2 2         2.01      10  370.96  370.96   86.5  43.0   True   True
+N2 2.5       3.37      10    4.73  333.91  178.5  53.0  False  False
         forward           reversed          
              hf zero plus       hf zero plus
 H2O 1        -1   -1   -1        0   -1    0
 H2O 1.5      -1   -1   -1       -1   -1   -1
-H2O 2         0    0    0        0    1    1
-H2O 2.5      -1   -1   -1        0   -1    0
+H2O 2         1    1    1        0    1    1
+H2O 2.5       1    1    1        0    1    1
 H4 0.75      -1   -1   -1        0   -1    0
 H4 1         -1   -1   -1       -1   -1   -1
 H4 1.5        0    0    0        0    0    0
 H4 2          1    1    1        0    0    0
-H4 2.5        0    0    0        0    0    0
+H4 2.5        1    1    1        0    0    1
 H6 0.75      -1   -1   -1       -1   -1    0
 H6 1         -1   -1   -1       -1   -1   -1
 H6 1.5       -1   -1    0        0   -1    0
-H6 2          0   -1    0        1    1    1
-H6 2.5       -1   -1    0        1    1    1
+H6 2          0    0    1        0    0    1
+H6 2.5        0    0    1        0    0    1
 N2 1.1       -1   -1   -1       -1   -1   -1
 N2 1.5        0    0    0        0    0    0
-N2 2         -1   -1    0        0    1    1
-N2 2.5        1    1    1        0    1    1
+N2 2          1    0    1        1    1    1
+N2 2.5       -1   -1    0        0    1    1
     geo   start  s_ladder  sooner  faster   err_f   err_r  acc_f  acc_r  it_f  it_r
 H4 0.75      hf      2.13       9    True  442.68   41.82      0      0  99.0  46.5
 H4 0.75 hf_comp      4.07      10    True   39.07   41.82      0      0 118.0  29.0
@@ -66,10 +67,10 @@ H4 0.75    plus      0.82       4   False  442.68  439.12      0      0  80.5  9
    H4 2 hf_comp      0.63       0   False  317.45  192.87      0      0 133.0 212.0
    H4 2    zero      0.96       5   False   57.70   57.70      0      0  75.5  78.5
    H4 2    plus      0.32       0   False   57.70  125.28      0      0  27.0  84.5
- H4 2.5      hf      1.87       8   False   20.68   10.48      0      0 116.0  62.0
- H4 2.5 hf_comp      1.24       3   False   10.48   10.48      0      0 164.5 133.0
- H4 2.5    zero      0.71       5   False   10.48   10.48      0      0  81.0 113.5
- H4 2.5    plus      0.46       2   False   10.48   10.48      0      0  39.0  85.5
+ H4 2.5      hf      0.29       2   False   10.48  202.29      0      0  75.5 261.0
+ H4 2.5 hf_comp      0.31       0   False  456.31  241.56      0      0  99.0 318.0
+ H4 2.5    zero      1.15       4   False   10.48   10.48      0      0  71.0  62.0
+ H4 2.5    plus      0.36       2   False   10.48   10.48      0      0  27.0  75.5
 H6 0.75      hf      5.12      10    True  586.52  378.64      0      0 389.0  76.0
 H6 0.75 hf_comp     10.70      10    True   59.65   63.61      0      0 353.0  33.0
 H6 0.75    zero      0.98       5   False 1580.63 1319.31      0      0 288.0 293.5
@@ -82,14 +83,14 @@ H6 0.75    plus      0.30       1   False  378.64  378.45      0      0  76.5 25
  H6 1.5 hf_comp      6.85      10    True  241.38  245.42      0      0 291.0  42.5
  H6 1.5    zero      0.99       6   False  701.79  540.70      0      0 138.5 140.5
  H6 1.5    plus      0.09       0   False  422.51  390.59      0      0  28.0 323.0
-   H6 2      hf      1.41       6   False   91.57   90.90      0      0 415.5 294.0
-   H6 2 hf_comp      0.64       1   False   91.57  611.82      0      0 232.5 361.5
-   H6 2    zero      1.25       4   False  406.59   99.91      0      0 247.5 197.5
-   H6 2    plus      0.13       0   False   91.57   91.29      0      0  48.5 382.5
- H6 2.5      hf      1.50       7   False   48.20   15.74      0      0 833.5 555.5
- H6 2.5 hf_comp      1.39       7   False   16.59  664.70      0      0 417.5 300.5
- H6 2.5    zero      0.42       4   False  312.37   16.39      0      0 159.0 375.5
- H6 2.5    plus      0.20       1   False   16.59   16.39      0      0  84.0 429.5
+   H6 2      hf      1.15       5   False  577.36  199.61      0      0 159.5 138.5
+   H6 2 hf_comp      1.05       7   False  475.02  428.35      0      0 283.5 269.5
+   H6 2    zero      1.20       5   False  576.63  272.98      0      0 149.0 124.0
+   H6 2    plus      0.30       0   False   91.57   91.57      0      0  26.0  87.5
+ H6 2.5      hf      0.87       6   False  391.81  413.35      0      0 161.5 186.0
+ H6 2.5 hf_comp      0.75       1   False  688.36  582.42      0      0 301.5 404.5
+ H6 2.5    zero      1.18       4   False  598.36  463.04      0      0 134.5 114.0
+ H6 2.5    plus      0.34       0   False   16.59   16.59      0      0  26.0  77.0
   H2O 1      hf      1.58       9   False  412.73    7.49      0      0  77.5  49.0
   H2O 1 hf_comp      3.30      10    True    6.87    7.49      0      0  82.5  25.0
   H2O 1    zero      0.74       5   False  548.47  748.51      0      0  81.0 110.0
@@ -98,14 +99,14 @@ H2O 1.5      hf      1.01       5   False  242.00  107.22      0      0 105.5 10
 H2O 1.5 hf_comp      3.61      10    True    6.33   39.93      0      0 106.5  29.5
 H2O 1.5    zero      1.72       4   False  243.63  243.63      0      0 112.0  65.0
 H2O 1.5    plus      0.46       2   False  243.63  198.42      0      0  52.0 114.0
-  H2O 2      hf      1.83      10   False  102.44  186.07      0      0 133.0  72.5
-  H2O 2 hf_comp      0.92       4   False   81.81  186.07      0      0  92.0 100.5
-  H2O 2    zero      1.19       6   False   65.33   65.33      0      0 111.5  93.5
-  H2O 2    plus      0.47       1   False   65.33   65.33      0      0  48.0 102.0
-H2O 2.5      hf      0.71       1   False    3.12    1.03      2     10 125.5 176.0
-H2O 2.5 hf_comp      0.51       2   False    1.04    1.03     10      7  88.0 172.0
-H2O 2.5    zero      0.70       5   False    3.12    3.12      1      3 115.5 165.0
-H2O 2.5    plus      0.50       3   False    3.12    1.03      2      6 101.5 204.5
+  H2O 2      hf      0.44       2   False  127.29  204.23      0      0 107.0 244.0
+  H2O 2 hf_comp      0.18       0   False  271.02  204.28      0      0  52.0 282.0
+  H2O 2    zero      0.96       4   False   61.16   61.16      0      0  67.5  70.5
+  H2O 2    plus      0.32       1   False   61.16   61.16      0      0  30.0  92.5
+H2O 2.5      hf      1.99      10   False    9.04  163.85      0      0  85.5  43.0
+H2O 2.5 hf_comp      1.70      10   False  392.59  163.85      0      0  65.5  38.5
+H2O 2.5    zero      1.01       6   False    9.04   55.73      0      0  84.5  84.0
+H2O 2.5    plus      0.49       2   False    9.04    9.04      0      0  38.0  77.5
  N2 1.1      hf      1.20       6   False  813.43  506.05      0      0 179.5 149.0
  N2 1.1 hf_comp      1.46      10   False  126.60  126.60      0      0  41.0  28.0
  N2 1.1    zero      0.59       3   False  983.44  695.31      0      0 119.5 201.5
@@ -114,114 +115,115 @@ H2O 2.5    plus      0.50       3   False    3.12    1.03      2      6 101.5 20
  N2 1.5 hf_comp      0.58       0   False  596.83  292.79      0      0  66.0 113.5
  N2 1.5    zero      0.68       4   False  635.71  468.22      0      0 108.5 160.0
  N2 1.5    plus      0.24       2   False  439.99  283.25      0      0  32.5 136.5
-   N2 2      hf      1.36       8   False  209.09  330.61      0      0 186.5 137.0
-   N2 2 hf_comp      3.82      10    True   62.74  353.82      0      0 235.0  61.5
-   N2 2    zero      0.54       4   False  216.47  125.82      0      0  94.0 173.0
-   N2 2    plus      0.35       1   False   62.74   62.74      0      0  40.5 114.5
- N2 2.5      hf      0.87       4   False   24.71  473.93      0      0 261.0 299.5
- N2 2.5 hf_comp      0.39       1   False  650.56  458.67      0      0 175.5 448.0
- N2 2.5    zero      0.72       4   False   26.80  103.77      0      0 410.0 566.5
- N2 2.5    plus      1.62       4   False   16.41   17.08      0      0 532.0 327.5
+   N2 2      hf      0.63       3   False  167.34  138.63      0      0 126.0 199.5
+   N2 2 hf_comp      2.01      10    True  370.96  370.96      0      0  86.5  43.0
+   N2 2    zero      1.20       7   False  302.08  171.53      0      0 194.5 161.5
+   N2 2    plus      0.24       0   False   54.98   99.63      0      0  38.0 159.0
+ N2 2.5      hf      0.78       3   False  160.45  322.95      0      0 163.0 209.0
+ N2 2.5 hf_comp      3.37      10    True    4.73  333.91      0      0 178.5  53.0
+ N2 2.5    zero      0.95       5   False  126.45   79.87      0      0 158.0 166.0
+ N2 2.5    plus      0.28       0   False    4.73    4.73      0      0  39.5 139.5
 geo
 H2O 1       (hf_comp, forward)
 H2O 1.5     (hf_comp, forward)
 H2O 2          (plus, forward)
-H2O 2.5         (hf, reversed)
+H2O 2.5        (plus, forward)
 H4 0.75     (hf_comp, forward)
 H4 1        (hf_comp, forward)
 H4 1.5      (hf_comp, forward)
 H4 2           (plus, forward)
-H4 2.5          (hf, reversed)
+H4 2.5         (plus, forward)
 H6 0.75     (hf_comp, forward)
 H6 1        (hf_comp, forward)
 H6 1.5      (hf_comp, forward)
-H6 2            (hf, reversed)
-H6 2.5          (hf, reversed)
+H6 2           (plus, forward)
+H6 2.5         (plus, forward)
 N2 1.1     (hf_comp, reversed)
 N2 1.5          (hf, reversed)
 N2 2           (plus, forward)
 N2 2.5         (plus, forward)
 start    ladder  
-hf       forward      2
-         reversed    10
-hf_comp  forward     10
-         reversed     7
-plus     forward      2
-         reversed     6
-zero     forward      1
-         reversed     3
+hf       forward     0
+         reversed    0
+hf_comp  forward     0
+         reversed    0
+plus     forward     0
+         reversed    0
+zero     forward     0
+         reversed    0
 chemRuns                     1440
-chemCapped                   3
-chemGradMax                  \ensuremath{4.9\times10^{-6}}
+chemCapped                   0
+chemGradMax                  \ensuremath{3.2\times10^{-6}}
 chemFasterHf                 3
-chemSpeedMinHf               0.6
+chemSpeedMinHf               0.3
 chemSpeedMaxHf               5
-chemSpeedMedHf               1.4
-chemLowerErrRevHf            15
-chemFasterHfComp             9
-chemSpeedMinHfComp           0.4
+chemSpeedMedHf               1.1
+chemLowerErrRevHf            13
+chemFasterHfComp             10
+chemSpeedMinHfComp           0.2
 chemSpeedMaxHfComp           11
-chemSpeedMedHfComp           2.4
-chemLowerErrRevHfComp        5
+chemSpeedMedHfComp           2.6
+chemLowerErrRevHfComp        9
 chemFasterZero               0
-chemSpeedMinZero             0.4
+chemSpeedMinZero             0.6
 chemSpeedMaxZero             2
-chemSpeedMedZero             0.8
-chemLowerErrRevZero          11
+chemSpeedMedZero             1.0
+chemLowerErrRevZero          12
 chemFasterPlus               0
 chemSpeedMinPlus             0.1
 chemSpeedMaxPlus             2
-chemSpeedMedPlus             0.4
-chemLowerErrRevPlus          13
+chemSpeedMedPlus             0.3
+chemLowerErrRevPlus          10
 chemGeoms                    18
 chemBestHfComp               9
-chemBestHf                   5
-chemBestPlus                 4
+chemBestHf                   1
+chemBestPlus                 8
 chemBestZero                 0
-chemBestReversed             6
-chemAccHfForward             2
-chemAccHfReversed            10
-chemAccHfcompForward         10
-chemAccHfcompReversed        7
-chemAccPlusForward           2
-chemAccPlusReversed          6
-chemAccZeroForward           1
-chemAccZeroReversed          3
+chemBestReversed             2
+chemAccHfForward             0
+chemAccHfReversed            0
+chemAccHfcompForward         0
+chemAccHfcompReversed        0
+chemAccPlusForward           0
+chemAccPlusReversed          0
+chemAccZeroForward           0
+chemAccZeroReversed          0
 chemAccTotalPerArm           180
-chemAccAll                   41
-chemAccGeoms                 1
-chemBestTiedHf               5
-chemBestTiedHfComp           13
-chemBestTiedZero             3
-chemBestTiedPlus             7
+chemAccAll                   0
+chemErrMin                   4.7
+chemAccGeoms                 0
+chemBestTiedHf               3
+chemBestTiedHfComp           10
+chemBestTiedZero             4
+chemBestTiedPlus             8
 chemEqGeoms                  9
 chemStretchGeoms             9
 chemBestHfCompEq             9
-chemBestHfCompStretch        4
+chemBestHfCompStretch        1
 chemBestPlusEq               0
-chemBestPlusStretch          7
+chemBestPlusStretch          8
 chemCorrRecEqMin             0
 chemCorrRecEqMax             84
 chemCorrRecStretchMin        54
-chemCorrRecStretchMax        100
+chemCorrRecStretchMax        99
 chemHfErrEqMax               245
 chemHfErrStretchMin          322
 chemCorrRecEqMedian          5
-chemFwdFasterPlus            11
-chemFwdFasterPlusSame        7
-chemFastSame                 7
-chemFastAtHF                 8
+chemFwdFasterPlus            13
+chemFwdFasterPlusSame        8
+chemFastSame                 8
+chemFastAtHF                 9
 chemFastItRevMin             25
-chemFastItRevMax             62
+chemFastItRevMax             53
 chemFastItFwdMin             82
 chemFastItFwdMax             353
-chemSuccHfBeats              4
-chemSuccHfLoses              16
+chemSuccHfBeats              6
+chemSuccHfLoses              14
 chemSuccHfBeatsEq            0
-chemSuccZeroBeats            7
-chemSuccZeroLoses            21
+chemSuccZeroBeats            8
+chemSuccZeroLoses            17
 chemSuccZeroBeatsEq          0
-chemSuccPlusBeats            7
-chemSuccPlusLoses            12
+chemSuccPlusBeats            14
+chemSuccPlusLoses            11
 chemSuccPlusBeatsEq          0
 chemSuccCells                36

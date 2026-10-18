@@ -164,18 +164,18 @@ rule fixed before the runs the Hadamard start is \emph{not} specific (fixed budg
 \pp{Molecules.} In a pre-registered test on 18 geometries of H$_4$, H$_6$, H$_2$O and N$_2$ (8, 12 qubits) the predicted
 ladder speed-up for a Hartree--Fock (HF) start failed (\chemFasterHf/18). X gates on the occupied orbitals do not prepare HF
 once the ladders act (wrong electron number in \chemHfWrongN/\chemHfCells{} cases); from the true HF state the reversed
-ladder stops sooner, but near equilibrium all \chemHfAtHFRev{} such runs stop at the HF energy, a stationary point of that
-ansatz (its first-order moves reach only determinants decoupled from HF by symmetry and Brillouin's theorem).
+ladder stops sooner, but near equilibrium all \chemHfAtHFRevEq{} such runs stop at the HF energy, a stationary point of that
+ansatz (its first-order moves reach only determinants decoupled from HF by symmetry and Brillouin's theorem). At
+stretched bonds the Hadamard start ends lowest at \chemBestPlusStretch{} of \chemStretchGeoms{} geometries.
 
 \pp{Interacting reference.} On a 12-qubit $2\times3$ Fermi--Hubbard lattice, wrapping a Hamiltonian variational ansatz
 in the fermionic Fourier transform at a fixed reference raises the error in all \hubSandCells{} cells with $U>0$,
 whereas using the transform only to prepare the free-fermion reference beats clustered and random references in all 15.
 
 \section{Scope}
-Noiseless simulation; one ansatz family at $L=2$, one ladder direction at scale, one optimizer, one small-angle
-initialization scale; a stationary point is a local statement about one optimizer path per seed. Numerical verification was assisted by AI agents (separate Claude sessions,
-Anthropic) that recomputed every reported number from the result files. A full technical manuscript, with proofs, the
-small-scale study and robustness checks, is available.
+Noiseless simulation; one ansatz family at $L=2$, one ladder direction at scale, one optimizer and initialization
+scale; a stationary point is local to one optimizer path per seed. AI agents (Claude, Anthropic) recomputed every
+reported number from the result files. A full technical manuscript is available.
 
 \bibliographystyle{unsrtnat}
 \bibliography{../shared/references}

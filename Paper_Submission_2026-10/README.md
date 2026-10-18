@@ -4,6 +4,9 @@ Combined paper of the small-scale study (`paper/`, reference versus basis, Hubba
 HPC study (`HPC_Experiment_2026-10-06/`, Hadamard start on Ising and Kitaev chains of 8–100 qubits).
 Authors: Tushar Pandey, Oussama Turki. Affiliations, acknowledgments and the repository URL are placeholders.
 
+**Status: FROZEN on 2026-10-18** (agreed with Tushar Pandey; git tag `paper-package-frozen-2026-10-18`). Only the
+placeholders listed under "Decisions the authors still need to make" should change before submission.
+
 ## Versions
 
 | Folder / file | Venue | Format and limit | Status |
@@ -50,7 +53,7 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
 ## Decisions the authors still need to make
 
 1. Author order and presenting author (APS locks the list at submission; one contributed abstract per presenter).
-2. Affiliations, corresponding author, funding, acknowledgments; the repository URL or archive DOI (Appendix F).
+2. Affiliations, corresponding author, funding, acknowledgments; the repository URL or archive DOI (Appendix G).
 3. The AI-use sentence in the acknowledgments (wording proposed; check the journal's policy).
 4. Journal: PRA (recommended) or PRR. QCE paper track only if the journal submission waits.
 5. Whether to make the repository public or archive it (Zenodo) so that the git timestamps behind Table III can be checked.
@@ -78,7 +81,7 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
   shapes: relaxed (spread over ~4 bonds, 1.18 energy units) and sharp (one site, 1.47 units). The sum of wall energies
   reproduces all 50 excess energies within 0.03 units, which also explains the three runs off the integer pattern. New
   Fig. 7 in the journal. Wall shapes and the two-energy fit were defined after the runs (provenance table).
-- **Cloud-cost illustration** (journal Sec. VI.D, IEEE short): parameter-shift gradients, one 1000-shot task per circuit
+- **Cloud-cost illustration** (since 2026-10-18: journal Appendix F only): parameter-shift gradients, one 1000-shot task per circuit
   and measurement setting, Amazon Braket public prices accessed 2026-10-16. At 100 qubits the median problem needs 0.33 M
   tasks from the Hadamard start against 7.3 M from the normal start. Illustration only.
 - **Materials framing** (journal introduction): TFIM = quasi-1D Ising magnets (CoNb2O6), Kitaev chain = minimal model of
@@ -95,8 +98,29 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
   - B and C hold near equilibrium (compensated HF best; Hadamard never best). The two-ladder ansatz is far too shallow
     for chemical accuracy (only stretched H2O reaches it).
   - Caveat: at 7 of 9 stretched geometries PennyLane's built-in SCF had not converged (Brillouin couplings 0.07-0.26 Ha);
-    no HF conclusion is drawn there. Rerunning those 7 geometries with a converged SCF (e.g. PySCF) is the obvious next
-    step if stretched-geometry claims are wanted.
+    resolved on 2026-10-18 by the PySCF rerun (see the last section).
 - **Versions updated:** journal (now 20 pages), IEEE short (text ends on page 6, references on page 7), TQC (text ends on
   page 3), poster summary (2 pages), QIP abstract. **APS and DPG abstracts unchanged** (APS is at its character limit and
   was approved by the co-author for the 21 October deadline).
+
+## Final changes before the freeze (2026-10-18, after the co-author's review)
+
+- **PySCF rerun (Amendment 2 in `CHEMISTRY_DESIGN.md`, committed and pushed before the runs, commit 7e7f0a15).** The 7
+  stretched geometries where PennyLane's built-in SCF had not converged were rebuilt from converged, stable PySCF 2.14.0
+  RHF solutions (`analysis/chem_pyscf.py`) and their 560 runs repeated on the laptop. All acceptance checks passed before
+  any run (Brillouin <= 4e-8 Ha, aufbau, E0 = PySCF CASCI/FCI to 3e-13 Ha, H4/H6 E0 unchanged to 5e-9 Ha, E_HF and E0 of
+  two converged geometries reproduced to 3e-8 Ha). Superseded runs: `analysis/chem_results_pennylane_scf.csv`; superseded
+  Hamiltonians: `analysis/chem_hamiltonians/pennylane_scf_superseded/`.
+- **What changed in the results:** near equilibrium nothing (those geometries were not rerun). At stretched bonds the
+  Hadamard start now ends lowest (best or tied) at 8 of 9 geometries and the compensated HF start at 1; no run reaches
+  chemical accuracy any more (the earlier 1.0 mHa on stretched H2O came from the unconverged orbitals; lowest error now
+  4.7 mHa). New, clean mechanism result: in all 36 geometry-ladder cells the gradient and Hessian at |HF> predict whether
+  the runs leave it (0 of 210 runs stay where HF has a slope or negative curvature; 137 of 150 stay where it has neither).
+  Prediction A still fails (3/18; 10/18 with the compensated start); B holds; C holds near equilibrium only.
+- **Cloud-cost estimate** moved to journal Appendix F (removed from the abstract and the contributions list) and dropped
+  from the IEEE short paper.
+- **Materials framing** reduced to one sentence in the journal introduction.
+- Pages: journal 20; IEEE text ends on page 6 with references on page 7; TQC text ends on page 3; poster 2 pages.
+- Rebuilding the molecule Hamiltonians is a one-time step (`chem_vqe.py build` for the PennyLane ones, then
+  `chem_pyscf.py build analysis/chem_hamiltonians` for the 7 stretched geometries); `sync_inputs.sh` regenerates all
+  numbers, tables and figures from the stored results.

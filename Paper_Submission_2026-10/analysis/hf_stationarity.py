@@ -88,7 +88,18 @@ def main():
     N["chemScfBadStretch"] = int((bad.E_hf_minus_E0_mHa >= 300).sum())
     # reversed ladder: zero gradient at |HF> wherever the reference is a converged HF solution (first-order argument)
     good = tr[tr.brillouin_max <= 1e-4]
-    N["chemRevGradZeroGood"] = int((good.grad_norm_at_HF < 1e-8).sum()); N["chemScfGood"] = len(good)
+    N["chemRevGradZeroGood"] = int((good.grad_norm_at_HF < 1e-6).sum()); N["chemScfGood"] = len(good)
+    N["chemBrillouinAllMax"] = tex_sci(T.brillouin_max.max())
+    N["chemHfAtHFRevEq"] = int(eq[eq.ladder == "reversed"].runs_ending_at_HF.sum())
+    # does the curvature at |HF> decide whether the runs leave it? (all 36 geometry-ladder cells)
+    statc = (T.grad_norm_at_HF < 1e-6) & (T.hess_n_neg == 0)
+    N["chemStatCells"] = int(statc.sum()); N["chemStatRuns"] = 10 * int(statc.sum())
+    N["chemStatAtHF"] = int(T[statc].runs_ending_at_HF.sum())
+    N["chemOtherCells"] = int((~statc).sum()); N["chemOtherRuns"] = 10 * int((~statc).sum())
+    N["chemOtherAtHF"] = int(T[~statc].runs_ending_at_HF.sum())
+    rv = T[T.ladder == "reversed"]; rs = (rv.grad_norm_at_HF < 1e-6) & (rv.hess_n_neg == 0)
+    N["chemRevStayCells"] = int(rs.sum()); N["chemRevStayAll"] = int((rv[rs].runs_ending_at_HF == 10).sum())
+    N["chemRevSaddleCells"] = int((~rs).sum()); N["chemRevSaddleAtHF"] = int(rv[~rs].runs_ending_at_HF.sum())
     hs = T[(T.ladder == "forward") & (T.molecule == "H6") & (T.E_hf_minus_E0_mHa < 300)]
     N["chemHsixSaddleNeg"] = tex_sci(hs.hess_min.min())
     with open(os.path.join(HERE, "..", "shared", "generated", "numbers_chem_hf.tex"), "w") as fh:

@@ -19,7 +19,6 @@
 \gen{numbers_paper.tex}
 \gen{numbers_hessian.tex}
 \gen{numbers_walls.tex}
-\gen{numbers_cost.tex}
 \gen{numbers_chem.tex}
 \gen{numbers_chem_hf.tex}
 
@@ -53,7 +52,7 @@ read off the data) the start that stops sooner is the one around which the CNOT 
 qubits (5 seeds) and an exact identity indicate that reversing the ladder swaps the roles. In a pre-registered test on 18
 molecular geometries (8 and 12 qubits) the predicted ladder speed-up was not confirmed; instead, X gates on the occupied
 orbitals did not prepare the Hartree--Fock state, and with the true one Qiskit's default ladder stopped at the
-Hartree--Fock energy in every run near equilibrium. All systems are classically solvable at these sizes; we claim no
+Hartree--Fock energy in every run near equilibrium; at stretched bonds the Hadamard start ended lowest. All systems are classically solvable at these sizes; we claim no
 quantum advantage.
 \end{abstract}
 
@@ -315,9 +314,6 @@ chains with $\mu=2$. Counting function evaluations (\sixCFevMin--\sixCFevMax$\ti
 time (\wallRatioMin--\wallRatioMax$\times$ at 100 qubits) gives the same picture. Most of the Hadamard start's iterations
 are polishing: after 150 iterations every Hadamard run at $n\ge12$ is within $1.1\times$ of its final error, whereas on the
 same-answer problems no normal-start run at 64 or 100 qubits is within $1.1\times$ after 1000 iterations.
-In an illustrative cost model (parameter-shift gradients, one 1000-shot task per circuit and measurement setting, public
-cloud prices \cite{braketpricing}) this is a median of \costHundredHadTasks{} against \costHundredNormalTasks{} tasks at
-100 qubits (\$\costHundredHadLo--\costHundredHadHi{} against \$\costHundredNormalLo--\costHundredNormalHi{} million).
 
 \subsection{The trap appears with size: domain walls}\label{sec:kinks}
 At 8--16 qubits no problem has $r_{\rm c}\ge2$ (largest \sixCSmallRatioMax); ``does not catch up'' verdicts appear on
@@ -386,12 +382,16 @@ same circuit, a particle-number penalty \cite{ryabinkin2019} and runs to the sta
 Hartree--Fock (HF) start the reversed ladder is faster in at least 12 of 18 geometries failed (\chemFasterHf/18). Two
 pitfalls appeared instead. X gates on the occupied orbitals do not output $\ket{\rm HF}$ once the ladders act (wrong
 electron number in \chemHfWrongN{} of \chemHfCells{} cases), so we added a compensated start $C^{-L}\ket{\rm HF}$. With it
-the reversed ladder is faster in \chemFasterHfComp/18 geometries, but near equilibrium all \chemHfAtHFRev{} of its runs end
+the reversed ladder is faster in \chemFasterHfComp/18 geometries, but near equilibrium all \chemHfAtHFRevEq{} of its runs end
 at the HF energy, a stationary point of that ansatz: to first order a small rotation flips only bits $\{j\}$, $\{j,j+1\}$ or
 $\{j,j+2\}$ of $\ket{\rm HF}$, which changes the electron number or spin or makes a single excitation, all decoupled from a
 converged HF state (Brillouin's theorem). The forward ladder reaches double excitations and leaves HF, but recovers a
-median of only \chemCorrRecEqMedian\,\% of the correlation energy. In chemistry the faster stop is mostly a stop at the
-reference.
+median of only \chemCorrRecEqMedian\,\% of the correlation energy. In all \chemHfCells{} geometry--ladder cells the
+gradient and Hessian at $\ket{\rm HF}$ predicted whether the runs leave it (none of \chemOtherRuns{} runs stayed where HF
+has a slope or negative curvature; \chemStatAtHF{} of \chemStatRuns{} stayed where it has neither). At stretched bonds,
+with converged HF references from PySCF \cite{pyscf2020}, the Hadamard start ended lowest at \chemBestPlusStretch{} of
+\chemStretchGeoms{} geometries, the HF start at all \chemBestHfCompEq{} near equilibrium. In chemistry the faster stop is
+mostly a stop at the reference.
 
 %=====================================================================
 \section{Benchmarking practices and limitations}\label{sec:discussion}

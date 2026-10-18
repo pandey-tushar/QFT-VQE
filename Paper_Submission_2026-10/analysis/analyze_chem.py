@@ -69,7 +69,7 @@ def main():
     for (st, lad), v in acc.items():
         N[f"chemAcc{st.replace('_', '').title()}{lad.title()}"] = int(v)
     N["chemAccTotalPerArm"] = int(len(d) / 8)
-    N["chemAccAll"] = int((d.err_mHa <= CHEM_ACC).sum())
+    N["chemAccAll"] = int((d.err_mHa <= CHEM_ACC).sum()); N["chemErrMin"] = f"{d.err_mHa.min():.1f}"
     N["chemAccGeoms"] = int(d[d.err_mHa <= CHEM_ACC].geo.nunique())
     # ties: arms within 1% of the best median error count as best
     bmin = med.min(axis=1)
@@ -130,6 +130,8 @@ def main():
              r" & & \multicolumn{2}{c}{X-gate HF} & \multicolumn{2}{c}{comp.\ HF} & \multicolumn{2}{c}{$\ket{0}^{\otimes n}$} & \multicolumn{2}{c}{$\ket{+}^{\otimes n}$}\\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}",
              r"Geometry & $E_{\rm HF}-E_0$ & fwd & rev & fwd & rev & fwd & rev & fwd & rev\\", r"\midrule"]
     f3 = lambda x: f"{x:.1f}" if x < 100 else f"{x:,.0f}"
+    from chem_pyscf import STRETCHED
+    rebuilt = {f"{m} {g:g}" for m, g in STRETCHED}
     for geo in geos:
         cells = []
         for st in ("hf", "hf_comp", "zero", "plus"):
@@ -137,7 +139,7 @@ def main():
                 v = med.loc[geo, (st, lad)]; s = f3(v)
                 cells.append(r"\textbf{" + s + "}" if tied.loc[geo, (st, lad)] else s)
         lines.append(geo.replace("H2O", r"H$_2$O").replace("N2", r"N$_2$").replace("H4", r"H$_4$").replace("H6", r"H$_6$")
-                     + f" & {f3(hfe[geo])} & " + " & ".join(cells) + r"\\")
+                     + (r"$^\dagger$" if geo in rebuilt else "") + f" & {f3(hfe[geo])} & " + " & ".join(cells) + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(SH, "generated", "table_chem.tex"), "w").write("\n".join(lines) + "\n")
     # ---------------- figure: (a) ladder speed ratio per geometry and start; (b) final errors against the HF energy

@@ -48,7 +48,7 @@ seed on 10 of 11 problems at 32--100 qubits (median gains \gainMinBig$\times$ to
 points (none of the \hessChecked{} Hessians we computed, at 64 and 100 qubits, shows negative curvature), it is mainly a
 speed-up: its pooled median iteration count
 stays between \sixCItHadLo{} and \sixCItHadHi, whereas the normal start needs about \sixCItNormalPerQubit{} iterations per
-qubit (in an illustrative cloud-hardware cost model, a median of \costHundredHadTasks{} against \costHundredNormalTasks{} tasks at 100 qubits). At 64 and 100 qubits the median final errors of the two starts agree in the field-polarized phase and on the
+qubit. At 64 and 100 qubits the median final errors of the two starts agree in the field-polarized phase and on the
 critical Ising chain, although at 100 qubits a minority of normal-start seeds still end much higher. In the ordered
 phase the better final answer of this two-ladder ansatz belongs to the start aligned with the order: the normal start
 on the Ising chain at $h=0.5$ (\sixCTfBetterHundred$\times$ lower at 100 qubits) and the Hadamard start on its
@@ -61,7 +61,8 @@ In a pre-registered test on 18 geometries of H$_4$, H$_6$, H$_2$O and N$_2$ (8 a
 speed-up was not confirmed. Two pitfalls appeared instead: X gates on the occupied orbitals do not prepare the
 Hartree--Fock state once the ladders act (wrong electron number in \chemHfWrongN{} of \chemHfCells{} cases), and with the
 true Hartree--Fock state and Qiskit's default ladder every run near equilibrium stopped at the Hartree--Fock energy,
-which is a stationary point of that ansatz. All systems studied are classically solvable at these sizes; we make no
+which is a stationary point of that ansatz; at stretched bonds the Hadamard start ended lowest at \chemBestPlusStretch{}
+of \chemStretchGeoms{} geometries. All systems studied are classically solvable at these sizes; we make no
 claim of quantum advantage.
 \end{abstract}
 
@@ -108,8 +109,7 @@ favored is set by the direction of the ansatz's CNOT ladder;
 matched-reference comparison of Ref.~\cite{choquette2021};
 (iii) a decomposition, from 8 to 100 qubits and at stationary points (with Hessians checked at 64 and 100 qubits), of a
 large fixed-budget gain into an
-optimization speed-up and a change of the final answer, which is organized by the phase of the chain, with an estimate
-of what the speed-up would save on cloud hardware;
+optimization speed-up and a change of the final answer, which is organized by the phase of the chain;
 (iv) a same-spectrum pair on which the two components point in opposite directions, with trapped domain walls, seen
 directly in the final states, as the mechanism of the worse answers on the Kitaev twin;
 (v) benchmarking pitfalls that can make a speed-up look like a better answer; and
@@ -119,10 +119,8 @@ Hartree--Fock references in hardware-efficient circuits.
 Both families of models studied at scale are free-fermion chains and are classically solvable. This is what makes exact
 ground energies and exact gradients available at 100 qubits, and it is also why we claim nothing about quantum
 advantage: the subject is the behavior of the VQE optimization. The two chains are nevertheless the standard models of
-two classes of materials: the transverse-field Ising chain describes quasi-one-dimensional Ising magnets such as
-CoNb$_2$O$_6$ \cite{coldea2010}, and the Kitaev chain is the minimal model of the superconducting nanowires proposed to
-host Majorana zero modes \cite{kitaev2001,lutchyn2010,oreg2010}. Their ordered phases, where we find that the outcome
-depends on the start, are the ferromagnetic and the topological phase, respectively. Because molecules are the main
+quasi-one-dimensional Ising magnets such as CoNb$_2$O$_6$ \cite{coldea2010} and of the nanowires proposed to host Majorana
+zero modes \cite{kitaev2001,lutchyn2010,oreg2010}. Because molecules are the main
 application of VQE in chemistry and materials science \cite{mcardle2020}, we also tested the ladder rule on molecules,
 with a design fixed before the runs (Sec.~\ref{sec:chem}).
 
@@ -456,10 +454,11 @@ statistical test family & before the tests, with win counts known & Sec.~\ref{se
 start-control specificity (Sec.~\ref{sec:controls}) & before the runs & not met at any size \\
 per-cell control summary & after the runs & as reported \\
 wall shapes and two-energy fit (Sec.~\ref{sec:kinks}) & after the runs & \wallRuns/\wallRuns{} within \wallResidMax \\
-hardware-cost model (Sec.~\ref{sec:iters}) & after the runs & illustration only \\
-molecule design, predictions A--C (Sec.~\ref{sec:chem}) & before the runs & A not met (\chemFasterHf/18); B, C met near equilibrium \\
+hardware-cost model (Appendix~\ref{app:cost}) & after the runs & illustration only \\
+molecule design, predictions A--C (Sec.~\ref{sec:chem}) & before the runs & A not met (\chemFasterHf/18); B met; C met near equilibrium only \\
 compensated HF start (amendment 1) & after validation, before the full set & A: \chemFasterHfComp/18 \\
-near-equilibrium split, $\ket{+}$ ladder check, HF stationarity (Sec.~\ref{sec:chem}) & after the runs & as reported \\
+PySCF orbitals at 7 stretched geometries (amendment 2) & after the first full set, before the reruns & all checks passed \\
+near-equilibrium split, $\ket{+}$ ladder check, HF gradient and Hessian (Sec.~\ref{sec:chem}) & after the runs & as reported \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -637,21 +636,8 @@ or wall-clock time (\wallRatioMin--\wallRatioMax$\times$ at 100 qubits) instead 
 counts iterations to a machine-precision stop, and most of the Hadamard start's iterations are polishing: after 150
 iterations every Hadamard run at $n\ge12$ is within $1.1\times$ of its final error, whereas on the same-answer problems
 no normal-start run at 64 or 100 qubits is within $1.1\times$ after 1000 iterations. Where the answers agree, $s$
-therefore understates the ratio of the times needed to reach the answer.
-
-\emph{What the iteration counts would cost on hardware.} As an illustration, not a measurement, suppose that every
-function evaluation of these runs were made on a cloud device with a parameter-shift gradient: $2P+1$ circuits with
-$P=3n$ angles, each measured in $G$ qubit-wise commuting settings ($G=2$ for the TFIM and the Kitaev chains with $\Delta=1$,
-$G=3$ for $\Delta=0.5$) as one task of 1000 shots, without batching. With the recorded numbers of function evaluations,
-the median problem at 100 qubits then needs \costHundredHadTasks{} tasks from the Hadamard start and
-\costHundredNormalTasks{} from the normal start (per-problem ratio \costHundredRatioMin--\costHundredRatioMax, median
-\costHundredRatioMedian), and at 32 qubits \costThirtyTwoHadTasks{} and \costThirtyTwoNormalTasks{} (ratio
-\costThirtyTwoRatioMin--\costThirtyTwoRatioMax, median \costThirtyTwoRatioMedian). At public cloud prices of \$0.30 per
-task plus \$0.000425 to \$0.08 per shot, depending on the device (Amazon Braket, accessed 16 October
-2026 \cite{braketpricing}), this is \$\costHundredHadLo--\costHundredHadHi{} million against
-\$\costHundredNormalLo--\costHundredNormalHi{} million at 100 qubits. The absolute numbers reflect exact gradients and a
-machine-precision stop and would fall with batching, cheaper gradient estimators or a looser stop; the point is the ratio,
-which a start that costs no gates sets. The number of measurements is a known bottleneck of VQE \cite{gonthier2022}.
+therefore understates the ratio of the times needed to reach the answer. An illustrative estimate of what this would cost on cloud hardware is
+given in Appendix~\ref{app:cost}.
 
 \subsection{The trap appears with size: domain walls}\label{sec:kinks}
 The answers themselves change with size. At 8--16 qubits no problem has $r_{\rm c}\ge2$ (largest \sixCSmallRatioMax,
@@ -814,7 +800,8 @@ than without (Appendix~\ref{app:rings}).
 
 \emph{Design.} Molecules are the main application of VQE \cite{mcardle2020,kandala2017}. To see which of the lessons
 above carry over, we fixed a design before any run (\texttt{CHEMISTRY\_DESIGN.md} in the repository): STO-3G
-\cite{hehre1969} Hamiltonians in the Jordan--Wigner encoding, from PennyLane's built-in Hartree--Fock (HF) solver, of
+\cite{hehre1969} Hamiltonians in the Jordan--Wigner encoding, with Hartree--Fock (HF) orbitals from PennyLane's built-in
+solver, of
 linear H$_4$ and H$_6$ chains at spacings of 0.75--2.5\,\AA{} (8 and 12 qubits; hydrogen chains are a standard benchmark
 of strong correlation \cite{motta2017}), of H$_2$O with a 4-electron, 4-orbital active space at 1--2.5 times its
 equilibrium bond length (8 qubits) and of N$_2$ with a 6-electron, 6-orbital active space at 1.1--2.5\,\AA{} (12 qubits):
@@ -826,15 +813,19 @@ exact gradients down to the stationary stop of Sec.~\ref{sec:stationary}, in a s
 that agrees with PennyLane to $2\times10^{-13}$\,Ha. The predictions were: (A) with an HF start the reversed ladder,
 which acts locally around basis states, is faster ($s\ge2$ and sooner in at least 8 of 10 seed pairs) in at least 12 of
 the 18 geometries; (B) near equilibrium the HF start ends lowest, while at stretched geometries it may end at worse
-stationary points; (C) the Hadamard start is not favored.
+stationary points; (C) the Hadamard start is not favored. After the first full set, a check of Brillouin's theorem showed
+that the built-in solver had not converged at seven stretched geometries; as a second dated amendment we rebuilt those
+Hamiltonians from converged and stable restricted HF solutions computed with PySCF \cite{pyscf2020} (same geometries,
+basis and active spaces; all acceptance checks, including agreement of the exact energies with PySCF's to
+$10^{-12}$\,Ha, passed before any rerun) and repeated their 560 runs. All results below use the converged references
+(Brillouin couplings at most \chemBrillouinAllMax\,Ha); the superseded runs are kept in the repository.
 
 \begin{table}[t]
 \caption{\label{tab:chem}Molecules: median final error (mHa; 10 seeds, run to the stationary stop) for each start and
 ladder, and the error $E_{\rm HF}-E_0$ of the HF determinant. X-gate HF: X gates on the occupied orbitals; comp.\ HF:
 the compensated start. Bold: best or within 1\,\% of the best. Near equilibrium
-($E_{\rm HF}-E_0<0.3$\,Ha): H$_4$ and H$_6$ up to 1.5\,\AA, H$_2$O up to 1.5, N$_2$ at 1.1\,\AA; at \chemScfBad{} of the
-stretched geometries the built-in solver had not converged and $E_{\rm HF}$ is the energy of its output determinant.
-Spacings in \AA; for H$_2$O, the O--H length in units of its equilibrium value.}
+($E_{\rm HF}-E_0<0.3$\,Ha): H$_4$ and H$_6$ up to 1.5\,\AA, H$_2$O up to 1.5, N$_2$ at 1.1\,\AA. $^\dagger$: HF
+orbitals from PySCF (second amendment). Spacings in \AA; for H$_2$O, the O--H length in units of its equilibrium value.}
 \footnotesize\setlength{\tabcolsep}{1.5pt}
 \resizebox{\columnwidth}{!}{\input{../shared/generated/table_chem.tex}}
 \end{table}
@@ -855,15 +846,15 @@ because each ladder permutes the basis states: in all \chemHfCells{} geometry--l
 determinant, and in \chemHfWrongN{} of them it has the wrong electron number (all \chemHfWrongNFwd{} forward cells and
 \chemHfWrongNRev{} reversed ones). The validation runs showed this before the full set, so we added, as a dated amendment,
 a \emph{compensated} start $C^{-L}\ket{\rm HF}$: X gates on other qubits, which the $L$ ladders map exactly onto
-$\ket{\rm HF}$, at no extra cost. With four starts the test has 1440 runs; all stop at the tolerance except \chemCapped{}
-at the 5000-iteration cap, with final gradient norms of at most \chemGradMax.
+$\ket{\rm HF}$, at no extra cost. With four starts the test has 1440 runs; all stop at the tolerance before the
+5000-iteration cap, with final gradient norms of at most \chemGradMax.
 
 \emph{Speed: the reversed ladder is faster because it stops at HF.} Prediction A fails as registered: with the X-gate HF
 start the reversed ladder is faster in only \chemFasterHf{} of 18 geometries. With the compensated start it is faster in
 \chemFasterHfComp{} (median \chemFastItRevMin--\chemFastItRevMax{} iterations against
 \chemFastItFwdMin--\chemFastItFwdMax), still fewer than the 12 required, and in \chemFastAtHF{} of these
 \chemFasterHfComp{} cells the faster runs simply end at their starting state: at all \chemEqGeoms{} near-equilibrium
-geometries every one of the \chemHfAtHFRev{} reversed-ladder runs from the compensated start ends within 0.1\,mHa of
+geometries every one of the \chemHfAtHFRevEq{} reversed-ladder runs from the compensated start ends within 0.1\,mHa of
 $E_{\rm HF}$ (Table~\ref{tab:chem}). There, $\ket{\rm HF}$ at zero angles is a stationary point of the reversed-ladder
 ansatz with no negative curvature (gradient norm at most \chemHfGradEqRevMax; no Hessian eigenvalue below $-10^{-6}$,
 by central differences of the exact gradient). The reason is the locality of statement (iv). On basis states the
@@ -871,34 +862,39 @@ reversed ladder acts as $x_{k+1}\to x_{k+1}\oplus x_k$, so a small rotation of q
 rotation layer adds, to first order, the determinant in which bits $\{j,j+2\}$, $\{j,j+1\}$ or $\{j\}$ of $\ket{\rm HF}$
 are flipped. With interleaved spin orbitals these determinants have a different electron number or spin projection,
 or are single excitations, and their couplings to a converged HF determinant vanish by particle-number and spin
-conservation and by Brillouin's theorem. Accordingly, the gradient at $\ket{\rm HF}$ is below $10^{-8}$ at all
-\chemScfGood{} geometries at which the reference is a converged HF solution. The forward ladder is a running parity, so
-its flipped strings are long and can be double excitations, which do couple to HF: on H$_4$ the gradient at $\ket{\rm
-HF}$ is nonzero, and on H$_6$ $\ket{\rm HF}$ is a saddle point (two Hessian eigenvalues of about \chemHsixSaddleNeg). The
-forward-ladder runs therefore leave HF where they can, slowly, but gain little: near equilibrium the best arm recovers a
-median of \chemCorrRecEqMedian\,\% (at most \chemCorrRecEqMax\,\%) of the correlation energy $E_{\rm HF}-E_0$. The
-two-ladder hardware-efficient circuit is far too shallow for chemical accuracy, which only H$_2$O at 2.5 times its bond
-length reaches. The ladder rule thus holds in the predicted direction where it can be read cleanly, including for
+conservation and by Brillouin's theorem. Accordingly, the gradient at $\ket{\rm HF}$ of the reversed-ladder ansatz is
+at most \chemHfGradMaxRev{} at all 18 geometries. The forward ladder is a running parity, so its flipped strings are long
+and can be double excitations, which do couple to HF: on H$_4$ the gradient at $\ket{\rm HF}$ is nonzero, and on H$_6$
+$\ket{\rm HF}$ is a saddle point (two Hessian eigenvalues of about \chemHsixSaddleNeg). Whether the runs leave HF is
+decided by the local shape there, in all \chemHfCells{} geometry--ladder cells: where $\ket{\rm HF}$ has a nonzero
+gradient or a negative Hessian eigenvalue (\chemOtherCells{} cells) none of the \chemOtherRuns{} runs ends at the HF
+energy, and where it is a stationary point without negative curvature (\chemStatCells{} cells) \chemStatAtHF{} of the
+\chemStatRuns{} runs do. For the reversed ladder the second case holds at all near-equilibrium geometries and at N$_2$
+2.0\,\AA, and all 10 seeds stay at HF in each of these \chemRevStayCells{} cells. The forward-ladder runs leave HF where
+they can, slowly, but near equilibrium gain little: the best arm recovers a median of \chemCorrRecEqMedian\,\% (at most
+\chemCorrRecEqMax\,\%) of the correlation energy $E_{\rm HF}-E_0$. No run reaches chemical accuracy (the lowest error is
+\chemErrMin\,mHa); the two-ladder hardware-efficient circuit is far too shallow for it. The ladder rule thus holds in the predicted direction where it can be read cleanly, including for
 $\ket{+}^{\otimes n}$, around which the forward ladder is local and is faster in \chemFwdFasterPlus{} of 18 geometries (a
 check made after the runs); with $\ket{0}^{\otimes n}$, which has no electrons, the reversed ladder is faster in none.
 But in chemistry the faster stop is mostly a stop at the reference.
 
 \emph{Answer.} Near equilibrium the compensated HF start ends lowest, best or within 1\,\% of the best at all
 \chemBestHfCompEq{} near-equilibrium geometries, as Prediction B expected; neither the X-gate HF start nor the Hadamard
-start is best at any of them (Prediction C). At stretched geometries other starts often end lower: the Hadamard start is
-best or tied in \chemBestPlusStretch{} of the \chemStretchGeoms{} (all four active spaces are at half filling, so
-$\ket{+}^{\otimes n}$ has the right mean electron number; we have not tested whether this matters). At
-\chemScfBadStretch{} of these \chemStretchGeoms{} geometries, however, the built-in self-consistent-field solver had not
-converged (largest Brillouin coupling \chemScfBadMin--\chemScfBadMax\,Ha, against at most \chemBrillouinEqMax\,Ha near
-equilibrium), so ``HF'' there is the solver's output determinant and, for H$_2$O and N$_2$, the active orbitals come from
-it. Each qubit Hamiltonian and its exact ground energy are well defined, so the comparisons between arms stand, but we
-draw no conclusion about the HF reference at stretched geometries.
+start is best at any of them, as Prediction C expected. At the \chemStretchGeoms{} stretched geometries ($E_{\rm
+HF}-E_0>0.3$\,Ha) the picture reverses: the compensated HF start is best at only \chemBestHfCompStretch, whereas the
+Hadamard start is best or tied at \chemBestPlusStretch{} and beats the compensated HF start by the success rule in
+\chemSuccPlusBeats{} of the 18 stretched geometry--ladder cells (and in none near equilibrium); there the best arm recovers
+\chemCorrRecStretchMin--\chemCorrRecStretchMax\,\% of the correlation energy. Prediction C therefore holds only near
+equilibrium. All four active spaces are at half filling, so $\ket{+}^{\otimes n}$ has the right mean electron number; we
+have not tested whether this matters. As with the phases of the spin chains, which start gives the better answer
+depends on the regime.
 
 \emph{What carries over.} Two checks follow for hardware-efficient chemistry circuits: evaluate the circuit at zero
 angles to confirm that it outputs the intended reference (energy and electron number), and report the final energy
-relative to $E_{\rm HF}$ together with the gradient at the reference. A fast stop at $E_{\rm HF}$ means that the ansatz
-never left the reference; with the two-ladder reversed circuit this happened in every run near equilibrium. The
-distinction between speed and answer of the spin chains thus reappears in chemistry in its starkest form.
+relative to $E_{\rm HF}$ together with the gradient and Hessian at the reference, which are cheap to compute and here
+predicted in every cell whether the runs would leave it. A fast stop at $E_{\rm HF}$ means that the ansatz never left the
+reference; with the two-ladder reversed circuit this happened in every run near equilibrium. The distinction between
+speed and answer of the spin chains thus reappears in chemistry in its starkest form.
 
 %=====================================================================
 \section{Discussion}\label{sec:discussion}
@@ -967,7 +963,8 @@ qubits.
 \item On 18 molecular geometries the predicted ladder speed-up was not confirmed as registered. X gates on the occupied
 orbitals do not prepare the HF state once the ladders act (wrong electron number in \chemHfWrongN{} of \chemHfCells{}
 cases); with the true HF state, Qiskit's default two-ladder circuit stops at the HF energy in every run near equilibrium,
-because HF is a stationary point of that ansatz there.
+because HF is a stationary point of that ansatz there. At stretched bonds the Hadamard start gives the lowest final
+energy at \chemBestPlusStretch{} of \chemStretchGeoms{} geometries.
 \end{enumerate}
 
 \begin{acknowledgments}
@@ -1116,6 +1113,22 @@ $10^{-7}$ are drawn at $10^{-7}$; the dashed line is $\epsilon=\epsilon_{\rm ref
 \end{figure*}
 
 %=====================================================================
+\section{Illustrative hardware cost}\label{app:cost}
+As an illustration, not a measurement, suppose that every function evaluation of the stationary runs of
+Sec.~\ref{sec:iters} were made on a cloud device with a parameter-shift gradient: $2P+1$ circuits with $P=3n$ angles, each
+measured in $G$ qubit-wise commuting settings ($G=2$ for the TFIM and the Kitaev chains with $\Delta=1$, $G=3$ for
+$\Delta=0.5$) as one task of 1000 shots, without batching. With the recorded numbers of function evaluations, the median
+problem at 100 qubits then needs \costHundredHadTasks{} tasks from the Hadamard start and \costHundredNormalTasks{} from the
+normal start (per-problem ratio \costHundredRatioMin--\costHundredRatioMax, median \costHundredRatioMedian), and at 32
+qubits \costThirtyTwoHadTasks{} and \costThirtyTwoNormalTasks{} (ratio \costThirtyTwoRatioMin--\costThirtyTwoRatioMax,
+median \costThirtyTwoRatioMedian). At public cloud prices of \$0.30 per task plus \$0.000425 to \$0.08 per shot, depending
+on the device (Amazon Braket, accessed 16 October 2026 \cite{braketpricing}), this is
+\$\costHundredHadLo--\costHundredHadHi{} million against \$\costHundredNormalLo--\costHundredNormalHi{} million at 100
+qubits. The absolute numbers reflect exact gradients and a machine-precision stop and would fall with batching, cheaper
+gradient estimators or a looser stop; the point is the ratio, which a start that costs no gates sets. The number of
+measurements is a known bottleneck of VQE \cite{gonthier2022}.
+
+%=====================================================================
 \section{Data, code and provenance}\label{app:data}
 
 All per-run results (every seed, size, start and optimizer setting, with final gradient norms and final angles for the
@@ -1124,7 +1137,7 @@ that generate every number, table and figure of this paper from the result files
 [repository URL or archive DOI]. The designs and decision rules were committed before the corresponding runs, with the
 exceptions of Table~\ref{tab:provenance}. Software: PennyLane 0.38.0 and PennyLane-Lightning (large scale), SciPy 1.13.1,
 NumPy 1.26.4, autograd 1.8.0; PennyLane 0.44.1 for the near-zero-initialization 1D sweep; PennyLane 0.38.0 \texttt{qchem}
-for the molecular Hamiltonians.
+and PySCF 2.14.0 for the molecular Hamiltonians.
 
 \bibliography{../shared/references}
 
