@@ -8,6 +8,9 @@ states, energy and gradient through autograd with a custom vector-Jacobian produ
 Hamiltonian convention: PennyLane sparse_matrix with wire 0 as the most significant bit; a particle-number penalty
 beta (N - N_e)^2 with beta = 1 Ha is added (the circuit does not conserve N).
 
+Amendment 2 (2026-10-18): the Hamiltonians of the 7 stretched geometries in chem_hamiltonians/ come from chem_pyscf.py
+(converged PySCF RHF); the superseded PennyLane-SCF ones are in chem_hamiltonians/pennylane_scf_superseded/.
+
 Usage:  python chem_vqe.py build              -> chem_hamiltonians/*.npz (+ exact energies)
         python chem_vqe.py validate           -> compares with PennyLane lightning.qubit
         python chem_vqe.py run --workers 7    -> chem_results.csv

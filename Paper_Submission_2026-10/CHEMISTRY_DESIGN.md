@@ -57,3 +57,21 @@ test, since both ladders then start exactly at HF); the result for the pre-regis
   Brillouin check of the reference (`analysis/hf_stationarity.py`); mirror check of the ladder rule for |+>.
 - Found: at 7 of the 9 stretched geometries PennyLane's built-in SCF had not converged (Brillouin couplings 0.07-0.26 Ha);
   no conclusion about the HF reference is drawn there.
+
+## Amendment 2 (2026-10-18, after the full set and the co-author's review, before any new run)
+**Why.** The post-run Brillouin check found that PennyLane 0.38's built-in self-consistent-field (SCF) solver had not
+converged at 7 stretched geometries: H4 2.5; H6 2.0, 2.5; H2O 2.0, 2.5; N2 2.0, 2.5 (largest |<HF|H|single>| 0.07-0.26 Ha).
+**What changes, for these 7 geometries only.** The Hamiltonians are rebuilt from a converged restricted HF (RHF) solution
+computed with PySCF 2.14.0: the same coordinates (in Bohr), STO-3G, RHF with DIIS (conv_tol 1e-12), then internal
+stability analysis, following any instability to the lower RHF solution until it is stable. For H2O and N2 the same active
+spaces (4e,4o) and (6e,6o) with the lowest orbitals frozen, via PySCF CASCI effective integrals. The qubit Hamiltonian is
+built from the MO integrals with PennyLane's `fermionic_observable` and Jordan-Wigner (interleaved spin orbitals, as
+before), with the same penalty (beta = 1 Ha); E0 by sparse diagonalization. Builder: `analysis/chem_pyscf.py`.
+**Acceptance checks, before any run:** (a) the RHF reference satisfies Brillouin's theorem, max |<HF|H|single>| <= 1e-6 Ha,
+with aufbau occupation; (b) E0 equals PySCF's CASCI (full space: FCI) energy within 1e-8 Ha; (c) for H4 and H6 (full space,
+so E0 does not depend on the orbitals) E0 equals the existing E0 within 1e-6 Ha; (d) applied to two converged geometries
+(H4 1.0, H2O 1.0) the procedure reproduces the existing E_HF and E0 within 1e-6 Ha.
+**Runs.** 4 starts x 2 ladders x 10 seeds x 7 geometries = 560 runs, same runner (`chem_vqe.py`) and settings. They replace
+the old runs of these 7 geometries in every analysis; the 560 old runs are kept in `analysis/chem_results_pennylane_scf.csv`
+and the old Hamiltonians in `analysis/chem_hamiltonians/pennylane_scf_superseded/`. Analysis rules unchanged; the
+near-equilibrium split (E_HF - E0 < 0.3 Ha) is re-evaluated with the new E_HF.
