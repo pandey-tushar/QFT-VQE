@@ -2,7 +2,8 @@
 
 Combined paper of the small-scale study (`paper/`, reference versus basis, Hubbard 2x3, 1D chains) and the large-scale
 HPC study (`HPC_Experiment_2026-10-06/`, Hadamard start on Ising and Kitaev chains of 8–100 qubits).
-Authors: Tushar Pandey, Oussama Turki. Affiliations, acknowledgments and the repository URL are placeholders.
+Authors: Oussama Turki, Tushar Pandey (order agreed by both authors on 2026-10-18). Affiliations, the corresponding
+author, Valentine's full name in the acknowledgments and the repository URL are placeholders.
 
 **Status: FROZEN on 2026-10-18** (agreed with Tushar Pandey; git tag `paper-package-frozen-2026-10-18`). Only the
 placeholders listed under "Decisions the authors still need to make" should change before submission.
@@ -52,7 +53,9 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
 
 ## Decisions the authors still need to make
 
-1. Author order and presenting author (APS locks the list at submission; one contributed abstract per presenter).
+1. ~~Author order~~ agreed 2026-10-18: Oussama Turki, Tushar Pandey, with a contribution statement (journal and IEEE
+   acknowledgments) and Valentine (benchmark-code contributor) thanked. Still open: presenting author (APS locks the list
+   at submission; one contributed abstract per presenter).
 2. Affiliations, corresponding author, funding, acknowledgments; the repository URL or archive DOI (Appendix G).
 3. The AI-use sentence in the acknowledgments (wording proposed; check the journal's policy).
 4. Journal: PRA (recommended) or PRR. QCE paper track only if the journal submission waits.

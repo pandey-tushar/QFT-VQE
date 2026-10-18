@@ -1,6 +1,6 @@
 Title: Fourier transforms in variational quantum eigensolvers act mainly through the reference state: speed and ordering up to 100 qubits
 
-Authors: Tushar Pandey, Oussama Turki
+Authors: Oussama Turki, Tushar Pandey
 
 Sorting category: Quantum Information
 
