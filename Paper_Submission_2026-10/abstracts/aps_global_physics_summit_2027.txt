@@ -2,6 +2,7 @@ Title: Fourier transforms in variational quantum eigensolvers act mainly through
 
 Authors: Oussama Turki, Tushar Pandey
 Affiliations: Oussama Turki - Leibniz University Hannover, Hannover, Germany; Tushar Pandey - [Affiliation]
+Presenting author: Oussama Turki (in person), oussama.turki@stud.uni-hannover.de
 
 Sorting category: Quantum Information
 

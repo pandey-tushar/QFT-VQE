@@ -57,7 +57,9 @@ not under review elsewhere). Abstract-only meetings (APS, DPG) do not block a la
    acknowledgments). No acknowledgment for Valentine: their commits exist only on the side branches val/valentine/integration,
    none in the paper's code (decided by Oussama Turki, 2026-10-18). Still open: presenting author (APS locks the list
    at submission; one contributed abstract per presenter).
-2. Affiliations, corresponding author, funding, acknowledgments; the repository URL or archive DOI (Appendix G).
+2. ~~Corresponding author~~ Oussama Turki (oussama.turki@stud.uni-hannover.de); ~~funding~~ none, cloud costs paid by the authors;
+   O. Turki's affiliation added. Still open: T. Pandey's affiliation (Texas A&M or independent researcher), the AI-use
+   wording (item 3), the repository URL or archive DOI (Appendix G). APS presenter: Oussama Turki, in person.
 3. The AI-use sentence in the acknowledgments (wording proposed; check the journal's policy).
 4. Journal: PRA (recommended) or PRR. QCE paper track only if the journal submission waits.
 5. Whether to make the repository public or archive it (Zenodo) so that the git timestamps behind Table III can be checked.
