@@ -1,0 +1,18 @@
+# Exact environment used for every number, table and figure of this paper package.
+# Python 3.9.6 (macOS arm64 laptop; the same versions on the Linux x86_64 cloud servers).
+# Install:  python3.9 -m venv venv && venv/bin/pip install -r requirements-paper.txt
+# Note: the repository-wide ../requirements.txt lists newer versions for the original benchmark framework;
+# use THIS file to reproduce the paper.
+numpy==1.26.4
+scipy==1.13.1
+autograd==1.8.0
+PennyLane==0.38.0
+PennyLane_Lightning==0.38.0
+pyscf==2.14.0
+h5py==3.14.0
+pandas==2.3.3
+matplotlib==3.9.4
+networkx==3.2.1
+rustworkx==0.17.1
+# Exception: the near-zero-initialization 1D sweep of the small-scale study used PennyLane 0.44.1 (separate environment).
+# PDFs are compiled with tectonic (https://tectonic-typesetting.github.io); PyMuPDF is only used for optional page checks.
