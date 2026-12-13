@@ -98,7 +98,8 @@ $\ket{+}^{\otimes n}$, have been proposed as VQE warm starts \cite{ravi2023cafqa
 start studied here is such a Clifford point. Warm starts from classical relaxations \cite{egger2021} and from
 matrix-product-state or tensor-network pre-training \cite{dborin2022,rudolph2023,khan2023} likewise move the starting
 point classically. Initial-parameter choices that control trainability \cite{grant2019,zhang2022,kulshrestha2026} and the
-dependence of hardware-efficient ansätze on their input state \cite{leone2022,wu2025,wang2024eha} are well studied; for
+dependence of hardware-efficient ansätze on their input state \cite{leone2022,wang2024eha}, together with input-state
+design for variational ansätze \cite{wu2025}, are well studied; for
 example, Ref.~\cite{wang2024eha} reports how a hardware-efficient ansatz and an entanglement-variational one perform from
 $\ket{0}^{\otimes 12}$, $\ket{+}^{\otimes 12}$ and singlet-pair starts on 12-qubit Heisenberg and transverse-field Ising
 chains. A recent benchmark of TFIM VQE in one to three dimensions with EfficientSU2 and Hamiltonian
@@ -968,17 +969,26 @@ because HF is a stationary point of that ansatz there. At stretched bonds the Ha
 energy at \chemBestPlusStretch{} of \chemStretchGeoms{} geometries.
 \end{enumerate}
 
+\section*{Data availability}
+The data that support the findings of this article are openly available~\cite{qftvqe_repo}. The code used to generate
+and analyze the data is available from the same reference (Appendix~\ref{app:data}).
+
 \begin{acknowledgments}
 This work received no specific funding; cloud-computing costs were covered by the authors.
-AI tools (Claude, Anthropic) assisted with writing code, data analysis, drafting and editing the text, and
-independent numerical verification. The authors designed the study, reviewed and edited all AI-assisted content,
-checked every result and take full responsibility for the paper.
 
 \emph{Author contributions.} O.T. conceived the study, carried out the two-dimensional Hubbard experiments, designed and
 ran the large-scale study (8--100 qubits) and the molecular test, wrote the analysis code and wrote the manuscript. T.P.
 developed the original QFT-VQE benchmark framework, contributed to the small-scale benchmarks and reviewed the results and
 the claims. Both authors discussed the results and approved the final manuscript.
 \end{acknowledgments}
+
+\section*{Conflicts of interest}
+The authors declare no conflicts of interest.
+
+\section*{AI use disclosure}
+AI tools (Claude models by Anthropic, used through Claude Code, September--December 2026) assisted with writing code,
+data analysis, drafting and editing the text, and independent numerical verification. The authors designed the study,
+reviewed and edited all AI-assisted content, checked every result and take full responsibility for the paper.
 
 \appendix
 
@@ -1141,7 +1151,7 @@ measurements is a known bottleneck of VQE \cite{gonthier2022}.
 All per-run results (every seed, size, start and optimizer setting, with final gradient norms and final angles for the
 stationary runs), the simulators, runners and analysis scripts, the design notes with dated amendments, and the scripts
 that generate every number, table and figure of this paper from the result files are in the repository
-[repository URL or archive DOI]. The designs and decision rules were committed before the corresponding runs, with the
+\url{https://github.com/pandey-tushar/QFT-VQE}. The designs and decision rules were committed before the corresponding runs, with the
 exceptions of Table~\ref{tab:provenance}. Software: PennyLane 0.38.0 and PennyLane-Lightning (large scale), SciPy 1.13.1,
 NumPy 1.26.4, autograd 1.8.0; PennyLane 0.44.1 for the near-zero-initialization 1D sweep; PennyLane 0.38.0 \texttt{qchem}
 and PySCF 2.14.0 for the molecular Hamiltonians.
