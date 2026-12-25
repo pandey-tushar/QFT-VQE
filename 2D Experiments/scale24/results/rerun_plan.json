@@ -1,0 +1,123 @@
+{
+ "maxiter": 1000,
+ "n_capped": 64,
+ "kernels": {
+  "qftvqe-h24-rerun-g1": {
+   "device": "gpu",
+   "shards": [
+    [
+     "3x4|U8|hf|L6|s1",
+     "3x4|U8|sandwich|L6|s2",
+     "3x4|U4|sandwich|L6|s1",
+     "3x4|U2|hf|L6|s2",
+     "3x4|U2|sandwich|L6|s3",
+     "3x4|U1|hf|L6|s3",
+     "3x4|U1|sandwich|L6|s3",
+     "3x4|U0|sandwich|L6|s4",
+     "3x4|U8|neel|L6|s3"
+    ],
+    [
+     "3x4|U8|hf|L6|s2",
+     "3x4|U8|sandwich|L6|s3",
+     "3x4|U4|sandwich|L6|s2",
+     "3x4|U2|sandwich|L6|s0",
+     "3x4|U2|sandwich|L6|s4",
+     "3x4|U1|sandwich|L6|s0",
+     "3x4|U1|sandwich|L6|s4",
+     "3x4|U8|neel|L6|s0",
+     "3x4|U8|neel|L6|s4"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-g2": {
+   "device": "gpu",
+   "shards": [
+    [
+     "3x4|U8|sandwich|L6|s0",
+     "3x4|U8|sandwich|L6|s4",
+     "3x4|U4|sandwich|L6|s3",
+     "3x4|U2|sandwich|L6|s1",
+     "3x4|U2|sandwich|L4|s0",
+     "3x4|U1|sandwich|L6|s1",
+     "3x4|U1|sandwich|L4|s0",
+     "3x4|U8|neel|L6|s1"
+    ],
+    [
+     "3x4|U8|sandwich|L6|s1",
+     "3x4|U4|sandwich|L6|s0",
+     "3x4|U4|sandwich|L6|s4",
+     "3x4|U2|sandwich|L6|s2",
+     "3x4|U1|hf|L6|s1",
+     "3x4|U1|sandwich|L6|s2",
+     "3x4|U1|sandwich|L4|s1",
+     "3x4|U8|neel|L6|s2"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-c1": {
+   "device": "cpu",
+   "shards": [
+    [
+     "3x4|U4|neel|L6|s0",
+     "3x4|U2|neel|L6|s1",
+     "3x4|U1|neel|L6|s2",
+     "3x4|U0|neel|L6|s2",
+     "3x4|U8|random|L6|s0",
+     "3x4|U1|random|L6|s1"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-c2": {
+   "device": "cpu",
+   "shards": [
+    [
+     "3x4|U4|neel|L6|s1",
+     "3x4|U2|neel|L6|s2",
+     "3x4|U1|neel|L6|s3",
+     "3x4|U0|neel|L6|s3",
+     "3x4|U8|random|L6|s2",
+     "3x4|U1|random|L6|s4"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-c3": {
+   "device": "cpu",
+   "shards": [
+    [
+     "3x4|U4|neel|L6|s2",
+     "3x4|U2|neel|L6|s3",
+     "3x4|U1|neel|L6|s4",
+     "3x4|U0|neel|L6|s4",
+     "3x4|U4|random|L6|s1",
+     "3x4|U0|product|L6|s2"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-c4": {
+   "device": "cpu",
+   "shards": [
+    [
+     "3x4|U4|neel|L6|s3",
+     "3x4|U1|neel|L6|s0",
+     "3x4|U0|neel|L6|s0",
+     "3x4|U8|product|L6|s3",
+     "3x4|U4|random|L6|s4",
+     "3x4|U0|product|L6|s3"
+    ]
+   ]
+  },
+  "qftvqe-h24-rerun-c5": {
+   "device": "cpu",
+   "shards": [
+    [
+     "3x4|U2|neel|L6|s0",
+     "3x4|U1|neel|L6|s1",
+     "3x4|U0|neel|L6|s1",
+     "3x4|U8|product|L6|s4",
+     "3x4|U2|random|L6|s1",
+     "3x4|U0|random|L6|s4"
+    ]
+   ]
+  }
+ }
+}

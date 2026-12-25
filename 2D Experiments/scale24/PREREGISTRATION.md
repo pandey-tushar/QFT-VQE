@@ -72,4 +72,22 @@ whatever they are.
 
 ## Amendments
 
-(none yet)
+### Note on dating (25 Dec 2026)
+
+This file was written on 21 Dec 2026 before any 3x4 run (local file time 21:10 UTC; the Kaggle jobs were pushed from
+21:13 UTC), but it was first committed to the repository on 25 Dec 2026, after all 375 runs had finished. It is
+therefore not a public pre-registration, and the paper does not call the 3x4 test pre-registered.
+
+### Amendment 1 (25 Dec 2026, after the 375 runs, before any rerun)
+
+Reason: 64 of the 375 runs stopped at the 200-iteration cap, among them all 20 sandwich runs at L = 6 with U > 0, so at
+L = 6 P3 compared a fixed budget. At the co-author's request every capped run is rerun with maxiter = 1000.
+
+- Nothing else changes: same engine, arms, initial angles, ftol, gtol and E0 (`rerun_capped.py` imports them from
+  `run_scale24.py`, which stays byte-identical). Shards: `results/rerun_plan.json`; jobs: `kaggle/make_rerun_kernel.py`
+  (sandwich, FF and Neel U = 8 runs on GPU with PyTorch; the other capped runs on CPU with NumPy).
+- Each rerun records its energy after 200 iterations. Where the rerun uses the backend of the original run, this must
+  equal the stored capped result; any difference is reported.
+- The 200-iteration results stay the analysis fixed before the runs. The paper reports both.
+- Expected now, before any rerun result: P1, P2 and P3 still hold in every cell when each capped run is replaced by its
+  rerun. Reruns that reach 1000 iterations are reported as such.
