@@ -13,12 +13,13 @@ first committed after the runs, so it is not a public pre-registration; see its 
 | `analyze_scale24.py` | merges the Kaggle shards, evaluates the predictions -> `results/scale24_verdict.txt`, `scale24_summary.csv` |
 | `paper_numbers_scale24.py OUTDIR` | writes the paper macros and table (`numbers_hub24.tex`, `table_hub24.tex`) |
 | `rerun_capped.py` | reruns the runs that stopped at the 200-iteration cap with a higher limit (amendment 1) |
+| `analyze_reruns.py` | checks the reruns (200-iteration reproduction) and re-evaluates the predictions with them -> `results/rerun_verdict.txt`, `rerun_summary.csv` |
 | `kaggle/make_kernel.py`, `kaggle/make_rerun_kernel.py` | build the private Kaggle jobs; the code travels inside `job.py` as a tarball |
-| `kaggle/<kernel>/job.py` | the exact job scripts that ran (probe, gpuA: U=1,2; gpuB: U=4,8; u0: U=0) |
+| `kaggle/<kernel>/job.py` | the exact job scripts that ran (probe, gpuA: U=1,2; gpuB: U=4,8; u0: U=0; rerun-g1,g2 on GPU and rerun-c1..c5 on CPU: amendment 1) |
 | `results/kaggle/<kernel>/` | downloaded outputs: `runs.csv` (one row per run), `e0.json`, logs |
 
 The engine files on disk are byte-identical to the copies bundled in the gpuA, gpuB and u0 jobs (the probe, a
 single timing run outside the 375, used an earlier `run_scale24.py`).
 
-Reproduce the analysis: `python analyze_scale24.py`; the paper numbers:
+Reproduce the analysis: `python analyze_scale24.py` and `python analyze_reruns.py`; the paper numbers:
 `python paper_numbers_scale24.py ../../Paper_Submission_2026-10/shared/generated`.

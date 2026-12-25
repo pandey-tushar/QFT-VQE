@@ -91,3 +91,14 @@ L = 6 P3 compared a fixed budget. At the co-author's request every capped run is
 - The 200-iteration results stay the analysis fixed before the runs. The paper reports both.
 - Expected now, before any rerun result: P1, P2 and P3 still hold in every cell when each capped run is replaced by its
   rerun. Reruns that reach 1000 iterations are reported as such.
+
+Outcome of amendment 1 (25 Dec 2026; `analyze_reruns.py` -> `results/rerun_verdict.txt`):
+
+- All 64 capped runs were rerun (7 Kaggle jobs, every gate passed). 59 stopped on the tolerance after a median of
+  318 iterations; 5 reached 1000 (2 Neel at U = 8, 3 sandwich at U = 1, 2).
+- Energy after 200 iterations: the 41 reruns on the same backend as the original equal the stored result exactly.
+  23 reruns ran on the other backend (22 GPU -> CPU, 1 CPU -> GPU); 9 of them agree to better than 1e-6, the other 14
+  left the original optimizer path within the first 200 iterations (round-off differences between backends).
+- With every capped run replaced by its rerun: P1, P2 and P3 hold in every cell, with Cliff's delta -1 (P1, P2) and +1
+  (P3) in all 15 and 12 cells. No cell median moves by more than 4.7 % (sandwich 1.3 %, FF 0.3 %). The expectation
+  above is met.

@@ -1,0 +1,72 @@
+reruns: 64; capped runs in the 375: 64; same set: True
+maxiter [1000], check_iter [200]
+
+reproduction: |E after 200 iterations (rerun) - stored E| / |E0|  (tolerance 1e-06)
+   same backend: 41 of 41 reproduce; max 0.0e+00, median 0.0e+00
+   other backend: 9 of 23 reproduce; max 4.3e-02, median 1.2e-05
+      differs: 3x4|U4|neel|L6|s0  4.8e-03
+      differs: 3x4|U1|neel|L6|s2  1.7e-04
+      differs: 3x4|U8|random|L6|s0  nan
+      differs: 3x4|U1|random|L6|s1  7.1e-06
+      differs: 3x4|U4|neel|L6|s1  4.1e-04
+      differs: 3x4|U1|neel|L6|s3  4.6e-05
+      differs: 3x4|U4|neel|L6|s2  1.7e-03
+      differs: 3x4|U2|neel|L6|s3  7.3e-03
+      differs: 3x4|U4|random|L6|s1  2.4e-05
+      differs: 3x4|U2|neel|L6|s0  1.1e-02
+      differs: 3x4|U1|neel|L6|s1  2.4e-06
+      differs: 3x4|U8|product|L6|s4  4.3e-02
+      differs: 3x4|U2|random|L6|s1  1.7e-05
+      differs: 3x4|U0|sandwich|L6|s4  3.1e-02
+   E after 200 iterations missing (run stopped before 200): 1
+
+1000-iteration reruns: 5 of 64 reached 1000 iterations; E lower than at 200 in 61; E higher in 3
+   iterations used: median 318, max 1000
+   hf        n= 5  at 1000:  0  rel_error 200 -> 1000, median ratio 1.00x (min 1.00x, max 1.75x)
+   neel      n=23  at 1000:  2  rel_error 200 -> 1000, median ratio 1.00x (min 0.98x, max 1.06x)
+   product   n= 4  at 1000:  0  rel_error 200 -> 1000, median ratio 1.00x (min 0.96x, max 1.00x)
+   random    n= 8  at 1000:  0  rel_error 200 -> 1000, median ratio 1.00x (min 1.00x, max 1.00x)
+   sandwich  n=24  at 1000:  3  rel_error 200 -> 1000, median ratio 1.00x (min 0.31x, max 1.03x)
+
+=== merged: 311 uncapped runs as stored + 64 capped runs at maxiter 1000 ===
+
+P1 hf < product: HOLDS (15 of 15 cells)
+
+P2 hf < random: HOLDS (15 of 15 cells)
+
+P3 sandwich > hf (U > 0): HOLDS (12 of 12 cells)
+   Cliff delta = -1 for hf vs product and vs random: 15 of 15; delta = +1 for sandwich vs hf: 12 of 12
+
+P4 ratio product / hf of the medians (merged):
+   U=0: L=2: 3.14e+12x  L=4: 2.7e+12x  L=6: 2.49e+12x
+   U=1: L=2: 93.2x  L=4: 107x  L=6: 546x
+   U=2: L=2: 25.9x  L=4: 24.6x  L=6: 175x
+   U=4: L=2: 7.62x  L=4: 8.86x  L=6: 27.2x
+   U=8: L=2: 2.66x  L=4: 2.7x  L=6: 9.01x
+
+Neel vs hf (merged): U=8 L=2: neel 0.0501 vs hf 0.3 (delta -0.60)  U=8 L=4: neel 0.0418 vs hf 0.253 (delta -0.60)  U=8 L=6: neel 0.0404 vs hf 0.0759 (delta -1.00)
+   hf better than neel with delta = -1... neel worse with delta = +1 in 12 of 12 cells with U <= 4
+
+median rel_error per cell: 200 iterations -> merged (only cells with a rerun); [k] = runs at 1000
+   hf        U=1 L=6: 9.407e-04 -> 9.381e-04  (2 rerun, [0])
+   hf        U=2 L=6: 3.020e-03 -> 3.020e-03  (1 rerun, [0])
+   hf        U=8 L=6: 7.589e-02 -> 7.587e-02  (2 rerun, [0])
+   product   U=0 L=6: 4.992e-01 -> 4.992e-01  (2 rerun, [0])
+   product   U=8 L=6: 6.832e-01 -> 6.832e-01  (2 rerun, [0])
+   random    U=0 L=6: 9.986e-01 -> 9.986e-01  (1 rerun, [0])
+   random    U=1 L=6: 9.986e-01 -> 9.986e-01  (2 rerun, [0])
+   random    U=2 L=6: 9.985e-01 -> 9.984e-01  (1 rerun, [0])
+   random    U=4 L=6: 9.984e-01 -> 9.984e-01  (2 rerun, [0])
+   random    U=8 L=6: 9.985e-01 -> 9.985e-01  (2 rerun, [0])
+   neel      U=0 L=6: 2.791e-01 -> 2.661e-01  (5 rerun, [0])
+   neel      U=1 L=6: 2.451e-01 -> 2.450e-01  (5 rerun, [0])
+   neel      U=2 L=6: 2.014e-01 -> 2.048e-01  (4 rerun, [0])
+   neel      U=4 L=6: 1.197e-01 -> 1.164e-01  (4 rerun, [0])
+   neel      U=8 L=6: 4.055e-02 -> 4.042e-02  (5 rerun, [2])
+   sandwich  U=0 L=6: 1.420e-10 -> 1.420e-10  (1 rerun, [0])
+   sandwich  U=1 L=4: 7.069e-03 -> 7.069e-03  (2 rerun, [0])
+   sandwich  U=1 L=6: 6.970e-03 -> 6.881e-03  (5 rerun, [1])
+   sandwich  U=2 L=4: 2.677e-02 -> 2.677e-02  (1 rerun, [0])
+   sandwich  U=2 L=6: 2.660e-02 -> 2.657e-02  (5 rerun, [2])
+   sandwich  U=4 L=6: 9.753e-02 -> 9.742e-02  (5 rerun, [0])
+   sandwich  U=8 L=6: 3.124e-01 -> 3.124e-01  (5 rerun, [0])

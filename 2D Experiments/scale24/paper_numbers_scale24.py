@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from analyze_reruns import REPRO_TOL as RERUN_TOL, load_merged, load_reruns
 from analyze_scale24 import HERE, LS, US, load_runs
 
 REPRO_TOL = 1e-6          # a stored 2x3 run "reproduces" if |rel_old - rel_new| < REPRO_TOL
@@ -39,6 +40,46 @@ def sig2(x):
     x2 = float(f"{x:.2g}")                       # round first, so 0.0996 prints as 0.10, not 0.100
     d = max(0, -math.floor(math.log10(x2)) + 1)
     return f"{x2:.{d}f}"
+
+
+def pct_up(x):
+    """A relative change as a percentage, rounded UP to one decimal (so the printed value is an upper bound)."""
+    return f"{math.ceil(abs(x) * 1000 - 1e-9) / 10:.1f}"
+
+
+def rerun_macros(df):
+    """Amendment 1: the capped runs rerun with maxiter 1000 (see analyze_reruns.py)."""
+    rr = load_reruns()
+    o = df.set_index("run_key").loc[rr.run_key]
+    same = (o.host.str.contains("cuda").values == rr.host.str.contains("cuda").values)
+    repro = ((rr.E_at_check - o.E_vqe.values).abs() / rr.E0.abs()).values
+    mg = load_merged()
+    m0 = df.groupby(["arm", "U", "depth"]).rel_error.median()
+    m1 = mg.groupby(["arm", "U", "depth"]).rel_error.median()
+    chg = (m1 / m0 - 1).abs()
+    runs = {k: v.sort_values("seed").rel_error.values for k, v in mg.groupby(["arm", "U", "depth"])}
+    d = lambda a, b, u, l: cliff(runs[(a, u, l)], runs[(b, u, l)])
+    cells = [(u, l) for u in US for l in LS]; cells_u = [c for c in cells if c[0] > 0]
+    return {
+        "hubRerunPrepDeltaCells": sum(m1["hf", u, l] < m1["product", u, l] and m1["hf", u, l] < m1["random", u, l]
+                                      and d("hf", "product", u, l) == -1 and d("hf", "random", u, l) == -1
+                                      for u, l in cells),
+        "hubRerunSandDeltaCells": sum(m1["sandwich", u, l] > m1["hf", u, l] and d("sandwich", "hf", u, l) == 1
+                                      for u, l in cells_u),
+        "hubRerunNeelDeltaEight": ", ".join(fdelta(d("neel", "hf", 8.0, l)) for l in LS),
+        "hubRerunNeelEightSix": sig2(m1["neel", 8.0, 6]), "hubRerunHfEightSix": sig2(m1["hf", 8.0, 6]),
+        "hubRerunMaxIter": int(rr.maxiter.iloc[0]),
+        "hubRerunConv": int((~rr.hit_cap.astype(bool)).sum()),
+        "hubRerunNitMed": f"{rr.nit.median():.0f}",
+        "hubRerunMaxChange": pct_up(chg.max()),
+        "hubRerunSandChange": pct_up(chg["sandwich"].max()),
+        "hubRerunHfChange": pct_up(chg["hf"].max()),
+        "hubRerunSameN": int(same.sum()),
+        "hubRerunSameExact": int((repro[same] == 0).sum()),
+        "hubRerunOtherN": int((~same).sum()),
+        "hubRerunOtherSame": int((repro[~same] < RERUN_TOL).sum()),
+        "hubRerunHours": f"{rr.wall_s.sum() / 3600:.0f}",
+    }
 
 
 def main(outdir):
@@ -91,6 +132,7 @@ def main(outdir):
         "hubGateSame": int(same.sum()), "hubGateTotal": len(gate),
         "hubGateSameMedian": f"{gate.abs_diff[same].median():.0e}".replace("e-", r"\times10^{-") + "}",
     }
+    m.update(rerun_macros(df))
     for u in US:
         tag = {0: "Zero", 1: "One", 2: "Two", 4: "Four", 8: "Eight"}[int(u)]
         m[f"hubBigEzero{tag}"] = f"{df[df.U == u].E0.iloc[0]:.4f}"

@@ -313,7 +313,8 @@ ansatz whose interaction is simplest in real space.
 \caption{\label{tab:hub24}Hubbard $3\times4$ (24 qubits): median final error $\epsilon$ over 5 seeds. FF, clustered,
 random and N\'eel: the real-space HVA without transform, started from these references; sandwich: the FFFT wrapped
 around the HVA on the Fermi sea, as in Fig.~\ref{fig:hubbard}(a). Rows $\epsilon_{\rm ref}$: reference errors (median
-over seeds for the random state). $^{c}$: at least 3 of the 5 runs stopped at the 200-iteration limit.}
+over seeds for the random state). $^{c}$: at least 3 of the 5 runs stopped at the 200-iteration limit; rerun with up
+to \hubRerunMaxIter{} iterations, no median in the table changes by more than \hubRerunMaxChange\,\% (see text).}
 \resizebox{\columnwidth}{!}{\input{../shared/generated/table_hub24.tex}}
 \end{table}
 
@@ -337,9 +338,15 @@ sandwich stays near \hubBigSandFour{} at every depth; at $U/t=8$, $L=6$ the sand
 against \hubBigHfEightSix. P4 holds only in $U$: the ratio of the clustered to the FF median error falls from
 \hubBigRatioOneSix{} at $U/t=1$ to \hubBigRatioEightSix{} at $U/t=8$ ($L=6$), but it grows with depth, from
 \hubBigRatioEightTwo{} at $L=2$ to \hubBigRatioEightSix{} at $L=6$ for $U/t=8$. At $L=6$ all \hubBigSandCapSix{} sandwich
-runs with $U>0$ stopped at the 200-iteration limit (\hubBigHfCapSix{} of \hubBigSixTotal{} FF runs), so at that depth P3
-compares a fixed budget; at $L=2$ and 4, where \hubBigSandCapShallow{} of its \hubBigShallowTotal{} runs reached the
-limit, the sandwich is also worse in every pair. At $U=0$ both Fermi-sea arms start exact (reference error below
+runs with $U>0$ stopped at the 200-iteration limit (\hubBigHfCapSix{} of \hubBigSixTotal{} FF runs; at $L=2$ and 4,
+\hubBigSandCapShallow{} of \hubBigShallowTotal{} sandwich runs), \hubBigCapRuns{} of the \hubBigRuns{} runs in all. We
+therefore reran every capped run, of every arm, from the same initial angles with up to \hubRerunMaxIter{} iterations
+and nothing else changed, a rule committed before the reruns. \hubRerunConv{} of the \hubBigCapRuns{} then stopped on
+the tolerance, after a median of \hubRerunNitMed{} iterations; no cell median moved by more than \hubRerunMaxChange\,\%
+(\hubRerunSandChange\,\% for the sandwich, \hubRerunHfChange\,\% for FF), and P1--P3 again hold in all
+\hubRerunPrepDeltaCells{} and \hubRerunSandDeltaCells{} cells with $\delta=\mp1$ in every one. The capped sandwich runs
+were thus close to where they stop, not on their way to the FF error; Table~\ref{tab:hub24} gives the 200-iteration
+values, the analysis fixed before the runs. At $U=0$ both Fermi-sea arms start exact (reference error below
 $\hubBigUzeroRefMax$); from the initial angles, \hubBigUzeroOff{} of their \hubBigUzeroTotal{} runs (both sandwich) did
 not return to the exact state.
 
@@ -348,7 +355,8 @@ reference error falls from 1.0 at $U=0$ to \hubBigRefNeelEight{} at $U/t=8$, bel
 reference, and at $U/t=8$ it ends lower than the FF start at every depth (\hubBigNeelEightSix{} against
 \hubBigHfEightSix{} at $L=6$ with $\delta=\hubBigNeelDeltaEightSix$; $\delta=\hubBigNeelDeltaEightTwo$ at $L=2$ and
 $\hubBigNeelDeltaEightFour$ at $L=4$), while for $U/t\le4$ the FF start is better in every pair
-(\hubBigNeelWorseCells{} of \hubBigNeelWorseTotal{} cells). On the $2\times3$ lattice the two reference errors were
+(\hubBigNeelWorseCells{} of \hubBigNeelWorseTotal{} cells). With the capped runs rerun, the N\'eel and FF medians at
+$U/t=8$, $L=6$ are \hubRerunNeelEightSix{} and \hubRerunHfEightSix{}, with the same $\delta$. On the $2\times3$ lattice the two reference errors were
 equal at $U/t=8$ and the outcome was mixed. At 24 qubits the free-fermion reference is thus the better start up to
 $U/t=4$ in this grid; at $U/t=8$ the N\'eel-like start, whose reference energy is lower, also ends lower, and it is not
 the state the FFFT prepares.
@@ -501,6 +509,7 @@ PySCF orbitals at 7 stretched geometries (amendment 2) & after the first full se
 near-equilibrium split, $\ket{+}$ ladder check, HF gradient and Hessian (Sec.~\ref{sec:chem}) & after the runs & as reported \\
 $3\times4$ Hubbard predictions P1--P4 (Sec.~\ref{sec:hub24}) & written before the runs, committed after them & P1--P3 met in every cell; P4 only in $U$ \\
 N\'eel comparison at $3\times4$ (Sec.~\ref{sec:hub24}) & after the runs & as reported \\
+rerun of the \hubBigCapRuns{} capped $3\times4$ runs with \hubRerunMaxIter{} iterations (amendment 1) & after the runs, committed before the reruns & P1--P3 met in every cell; medians within \hubRerunMaxChange\,\% \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -975,7 +984,7 @@ critical cells in particular may change at larger $L$. A stationary point is a l
 per seed. The simulations are noiseless with exact expectation values; shot noise can help gradient-based optimizers
 escape saddle points \cite{liu2022}, so the gap may shrink under finite sampling. Both large-scale models are
 free-fermion chains; the interacting evidence is the 12- and 24-qubit Hubbard results (one ansatz, depth at most 6,
-with the deepest sandwich runs at the iteration limit) and the molecules (8 and 12 qubits, one
+where raising the iteration limit from 200 to \hubRerunMaxIter{} changed no conclusion) and the molecules (8 and 12 qubits, one
 shallow ansatz with a particle-number penalty, minimal basis), and on the Heisenberg and XXZ chains a
 transform before the ansatz gave no reliable gain at 6--8 qubits. The free-fermion reference is not always the best
 start: at $U/t=8$ on 24 qubits a N\'eel-like product state ends lower. Some summaries were chosen after data had been seen
@@ -1176,7 +1185,13 @@ $10^{-6}$ (median difference $\hubGateSameMedian$). The others differ where roun
 them at the iteration limit; the two original scripts already differ from each other on 9 of 75 identical runs. The
 result of Sec.~\ref{sec:small} that the sandwich is worse in all 12 cells with $U>0$ is reproduced. The $U>0$ runs used
 PyTorch on Kaggle T4 GPUs, checked against the NumPy code to $2\times10^{-13}$ in each job, and the $U=0$ runs NumPy on a
-CPU, about 19 hours of run time in total.
+CPU, about 19 hours of run time in total. For the rerun of the \hubBigCapRuns{} capped runs with up to
+\hubRerunMaxIter{} iterations (about \hubRerunHours{} hours) each run also recorded its energy after 200 iterations. Of the
+\hubRerunSameN{} reruns on the same kind of device as the original, \hubRerunSameExact{} reproduce the stored energy to
+the last digit; of the \hubRerunOtherN{} that ran on the other kind of
+device (GPU instead of CPU or the reverse), \hubRerunOtherSame{} agree to better than $10^{-6}$ and the others had
+already left the original path within the first 200 iterations, as round-off differences of order $10^{-13}$ grow along
+an optimizer path. The medians are insensitive to this (Sec.~\ref{sec:hub24}).
 
 \begin{figure*}[t]
 \centering

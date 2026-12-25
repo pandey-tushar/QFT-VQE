@@ -1,0 +1,9 @@
+built 3x4 [pbc_multi] sector engine in 0.3s (per-species dim 924, state 924x924 = 853,776 amplitudes, single-particle gap at half filling 1.0000)
+16:30:15 [1] ||F^dag F - I||max = 4.4e-15
+16:30:15 [2] |<Fermi sea | FFFT|S,S>>| = 1.000000000000 (S = [0, 1, 2, 3, 4, 8]);  |<Fermi sea | FFFT|clustered>>| = 0.000000
+16:30:17 [3] U=0 theta=0 hf       E = -20.000000000005  free-fermion E = -20.000000000000
+16:30:19 [3] U=0 theta=0 sandwich E = -20.000000000004  free-fermion E = -20.000000000000
+16:30:37 [4] max|analytic - finite-difference gradient| = 1.5e-11
+16:30:50 E0(U=0) = -20.000000000000  (14s)
+16:30:50 [5] E0(U=0) - free-fermion E = 0.0e+00
+16:30:50 GATE PASSED

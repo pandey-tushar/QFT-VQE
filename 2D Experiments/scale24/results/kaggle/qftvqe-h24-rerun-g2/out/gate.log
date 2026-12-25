@@ -1,0 +1,14 @@
+built 3x4 [pbc_multi] sector engine in 0.2s (per-species dim 924, state 924x924 = 853,776 amplitudes, single-particle gap at half filling 1.0000)
+16:30:34 torch backend on cuda:0
+16:30:34 [1] ||F^dag F - I||max = 2.9e-15
+16:30:34 [2] |<Fermi sea | FFFT|S,S>>| = 1.000000000000 (S = [0, 1, 2, 3, 4, 8]);  |<Fermi sea | FFFT|clustered>>| = 0.000000
+16:30:35 [3] U=0 theta=0 hf       E = -20.000000000002  free-fermion E = -20.000000000000
+16:30:37 [3] U=0 theta=0 sandwich E = -20.000000000003  free-fermion E = -20.000000000000
+16:30:48 [4] max|analytic - finite-difference gradient| = 1.8e-11
+16:30:58 E0(U=0) = -20.000000000000  (10s)
+16:30:58 [5] E0(U=0) - free-fermion E = -7.1e-15
+16:31:01 [T] torch vs numpy hf       L=2: E -18.134681713410 / -18.134681713410  max diff 1.4e-13
+16:31:06 [T] torch vs numpy random   L=6: E -0.006539008830 / -0.006539008830  max diff 3.3e-16
+16:31:12 [T] torch vs numpy sandwich L=6: E 0.857683841274 / 0.857683841274  max diff 4.3e-14
+16:31:16 [T] torch vs numpy product  L=4: E 0.868255636271 / 0.868255636271  max diff 1.1e-13
+16:31:16 GATE PASSED

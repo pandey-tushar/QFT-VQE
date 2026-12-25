@@ -1,0 +1,12 @@
+built 3x4 [pbc_multi] sector engine in 0.2s (per-species dim 924, state 924x924 = 853,776 amplitudes, single-particle gap at half filling 1.0000)
+16:31:05 E0(U=0) = -20.000000000000  (14s)
+16:31:30 E0(U=1) = -20.148482593392  (25s)
+16:31:56 E0(U=2) = -20.585589248983  (25s)
+16:32:30 E0(U=4) = -22.309003473081  (34s)
+16:33:26 E0(U=8) = -29.833484257498  (56s)
+17:35:01 3x4|U4|neel|L6|s0  rel 1.119e-01  E@200 -19.780943769209  nit 540  conv  3690.1s
+18:04:43 3x4|U2|neel|L6|s1  rel 2.172e-01  E@200 -16.114296086256  nit 269  conv  1776.4s
+18:43:13 3x4|U1|neel|L6|s2  rel 2.450e-01  E@200 -15.206807696483  nit 337  conv  2304.9s
+19:25:47 3x4|U0|neel|L6|s2  rel 2.661e-01  E@200 -14.418277440380  nit 362  conv  2547.8s
+19:44:40 3x4|U8|random|L6|s0  rel 9.986e-01  E@200 nan  nit 167  conv  1127.5s
+20:31:22 3x4|U1|random|L6|s1  rel 9.986e-01  E@200 -0.026911671670  nit 406  conv  2797.3s

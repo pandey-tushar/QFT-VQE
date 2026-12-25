@@ -1,0 +1,14 @@
+built 3x4 [pbc_multi] sector engine in 4.9s (per-species dim 924, state 924x924 = 853,776 amplitudes, single-particle gap at half filling 1.0000)
+16:31:27 torch backend on cuda:0
+16:32:04 E0(U=1) = -20.148482593392  (37s)
+16:32:45 E0(U=2) = -20.585589248983  (41s)
+16:33:34 E0(U=4) = -22.309003473081  (49s)
+16:34:59 E0(U=8) = -29.833484257498  (85s)
+16:46:49 3x4|U8|sandwich|L6|s0  rel 3.124e-01  E@200 -20.513498460212  nit 321  conv  707.9s
+16:58:01 3x4|U8|sandwich|L6|s4  rel 3.661e-01  E@200 -18.898042951648  nit 283  conv  670.1s
+17:22:24 3x4|U4|sandwich|L6|s3  rel 9.722e-02  E@200 -20.133130646151  nit 651  conv  1460.8s
+18:00:18 3x4|U2|sandwich|L6|s1  rel 2.729e-02  E@200 -20.023797737645  nit 1000  CAP  2271.6s
+18:06:24 3x4|U2|sandwich|L4|s0  rel 2.677e-02  E@200 -20.034419791329  nit 216  conv  364.8s
+18:29:37 3x4|U1|sandwich|L6|s1  rel 7.051e-03  E@200 -20.006232868034  nit 626  conv  1391.5s
+18:35:29 3x4|U1|sandwich|L4|s0  rel 6.906e-03  E@200 -20.009337881605  nit 207  conv  349.8s
+19:03:18 3x4|U8|neel|L6|s1  rel 4.006e-02  E@200 -28.561957251514  nit 797  conv  1667.5s
