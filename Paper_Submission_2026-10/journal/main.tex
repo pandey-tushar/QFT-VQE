@@ -22,11 +22,11 @@
 \gen{numbers_cost.tex}
 \gen{numbers_chem.tex}
 \gen{numbers_chem_hf.tex}
+\gen{numbers_hub24.tex}
 
 \begin{document}
 
-\title{Fourier transforms in variational quantum eigensolvers act mainly through the reference state:
-speed, ordering and CNOT-ladder direction up to 100 qubits}
+\title{Fourier transforms in variational quantum eigensolvers act mainly through the reference state}
 
 \author{Oussama Turki}
 \email[Corresponding author: ]{oussama.turki@stud.uni-hannover.de}
@@ -37,34 +37,26 @@ speed, ordering and CNOT-ladder direction up to 100 qubits}
 \date{\today}
 
 \begin{abstract}
-A Fourier transform placed in a variational circuit changes both the basis in which the ansatz acts and the state from
-which it starts. We separate the two effects in noiseless simulations of the variational quantum eigensolver (VQE). On
-a 12-qubit $2\times3$ Fermi--Hubbard lattice, wrapping a Hamiltonian variational ansatz in the fermionic Fourier
-transform at a fixed reference raises the error in all \hubSandCells{} cells with $U>0$ (at $U=0$ both arms are exact),
-whereas using the transform only to prepare the free-fermion reference beats clustered and random references in all 15. The qubit quantum Fourier
-transform maps $\ket{0}^{\otimes n}$ to $\ket{+}^{\otimes n}$, so ``QFT before the ansatz'' is exactly a Hadamard
-start. With state-vector and exact matrix-product-state simulation we follow this start for a hardware-efficient
-ansatz on 11 transverse-field Ising and Kitaev chains of 8 to 100 qubits. After 150 L-BFGS-B iterations it wins every
-seed on 10 of 11 problems at 32--100 qubits (median gains \gainMinBig$\times$ to \gainMaxBig$\times$). Run to stationary
-points (none of the \hessChecked{} Hessians we computed, at 64 and 100 qubits, shows negative curvature), it is mainly a
-speed-up: its pooled median iteration count
-stays between \sixCItHadLo{} and \sixCItHadHi, whereas the normal start needs about \sixCItNormalPerQubit{} iterations per
-qubit. At 64 and 100 qubits the median final errors of the two starts agree in the field-polarized phase and on the
-critical Ising chain, although at 100 qubits a minority of normal-start seeds still end much higher. In the ordered
-phase the better final answer of this two-ladder ansatz belongs to the start aligned with the order: the normal start
-on the Ising chain at $h=0.5$ (\sixCTfBetterHundred$\times$ lower at 100 qubits) and the Hadamard start on its
-Hadamard-rotated Kitaev twin, which has the same spectrum (\sixCKiRatioHundred$\times$ lower). On the Kitaev twin the trapped
-normal-start states contain domain walls, visible in the local order of the final states, and their excess energy is the
-sum of the wall energies; the number of walls grows with the chain. In all \sixCSoonerBig{} cells from 20 to 100 qubits (a threshold read off the data; \sixCSoonerSmall{} of
-\sixCSoonerSmallTotal{} at 8--16 qubits) the start that stops sooner is the one around which the ansatz's CNOT ladder acts
-locally; an exact identity and direct runs at 12 qubits (5 seeds) indicate that reversing the ladder swaps the roles.
-In a pre-registered test on 18 geometries of H$_4$, H$_6$, H$_2$O and N$_2$ (8 and 12 qubits) the predicted ladder
-speed-up was not confirmed. Two pitfalls appeared instead: X gates on the occupied orbitals do not prepare the
-Hartree--Fock state once the ladders act (wrong electron number in \chemHfWrongN{} of \chemHfCells{} cases), and with the
-true Hartree--Fock state and Qiskit's default ladder every run near equilibrium stopped at the Hartree--Fock energy,
-which is a stationary point of that ansatz; at stretched bonds the Hadamard start ended lowest at \chemBestPlusStretch{}
-of \chemStretchGeoms{} geometries. All systems studied are classically solvable at these sizes; we make no
-claim of quantum advantage.
+We show that a Fourier transform placed in a variational quantum eigensolver (VQE) circuit helps mainly through the
+state it prepares, not through the basis it changes. On 12- and 24-qubit Fermi--Hubbard lattices, wrapping a
+Hamiltonian variational ansatz in the fermionic Fourier transform at a fixed reference raises the error in all
+\hubSandCells{} cells with $U>0$ at each size, while using the transform only to prepare the free-fermion reference
+beats clustered and random references in all 15; at strong coupling on 24 qubits a N\'eel-like start, whose reference
+energy is lower, ends lower still. For qubits, the quantum Fourier transform maps $\ket{0}^{\otimes n}$ to
+$\ket{+}^{\otimes n}$, so ``QFT before the ansatz'' is exactly a Hadamard start. We follow this start for a
+hardware-efficient ansatz on 11 transverse-field Ising and Kitaev chains of 8 to 100 qubits with state-vector and exact
+matrix-product-state simulation. After 150 iterations it wins every seed on 10 of 11 problems at 32 to 100 qubits, by
+\gainMinBig$\times$ to \gainMaxBig$\times$ in median error. Run to stationary points it is mainly a speed-up: its median
+iteration count stays between \sixCItHadLo{} and \sixCItHadHi{} at all sizes, while the normal start needs about
+\sixCItNormalPerQubit{} iterations per qubit. In the ordered phase the better final answer belongs to the start aligned
+with the order: the normal start on the Ising chain at $h=0.5$ (\sixCTfBetterHundred$\times$ lower error at 100 qubits)
+and the Hadamard start on its Hadamard-rotated Kitaev twin, which has the same spectrum (\sixCKiRatioHundred$\times$
+lower), where normal-start runs are trapped in states with domain walls. In all \sixCSoonerBig{} cells from 20 to 100
+qubits (\sixCSoonerSmall{} of \sixCSoonerSmallTotal{} at 8 to 16) the faster start is the one around which the ansatz's
+CNOT ladder acts locally. In a pre-registered test on 18
+geometries of H$_4$, H$_6$, H$_2$O and N$_2$ this speed-up did not carry over, and X gates on the occupied orbitals no
+longer prepare the Hartree--Fock state once the ladders act (wrong electron number in \chemHfWrongN{} of \chemHfCells{}
+cases).
 \end{abstract}
 
 \maketitle
@@ -103,11 +95,11 @@ design for variational ansätze \cite{wu2025}, are well studied; for
 example, Ref.~\cite{wang2024eha} reports how a hardware-efficient ansatz and an entanglement-variational one perform from
 $\ket{0}^{\otimes 12}$, $\ket{+}^{\otimes 12}$ and singlet-pair starts on 12-qubit Heisenberg and transverse-field Ising
 chains. A recent benchmark of TFIM VQE in one to three dimensions with EfficientSU2 and Hamiltonian
-variational ansätze reaches 27 spins \cite{tripathi2026}. We do not claim the Hadamard start as a new initialization. Our
-contributions are narrower:
+variational ansätze reaches 27 spins \cite{tripathi2026}. We do not claim the Hadamard start as a new initialization. What is new is the separation of its effect from that
+of the transform, and the rules that follow from it. Our contributions are:
 (i) exact identities showing that the ``QFT-before'' gain of our own 1D benchmark is this start, and that which start is
 favored is set by the direction of the ansatz's CNOT ladder;
-(ii) a separation of reference and basis effects at small scale (12-qubit Hubbard lattice, 1D chains), extending the
+(ii) a separation of reference and basis effects on 12- and 24-qubit Hubbard lattices and on 1D chains, extending the
 matched-reference comparison of Ref.~\cite{choquette2021};
 (iii) a decomposition, from 8 to 100 qubits and at stationary points (with Hessians checked at 64 and 100 qubits), of a
 large fixed-budget gain into an
@@ -315,6 +307,52 @@ $\delta=-0.52$). The FFFT is thus valuable as one way to compile the free-fermio
 also a product of rung orbitals, and a Givens network prepares it as well --- and harmful as a change of frame for an
 ansatz whose interaction is simplest in real space.
 
+\subsection{Hubbard at 24 qubits: the isotropic $3\times4$ lattice}\label{sec:hub24}
+
+\begin{table}[t]
+\caption{\label{tab:hub24}Hubbard $3\times4$ (24 qubits): median final error $\epsilon$ over 5 seeds. FF, clustered,
+random and N\'eel: the real-space HVA without transform, started from these references; sandwich: the FFFT wrapped
+around the HVA on the Fermi sea, as in Fig.~\ref{fig:hubbard}(a). Rows $\epsilon_{\rm ref}$: reference errors (median
+over seeds for the random state). $^{c}$: at least 3 of the 5 runs stopped at the 200-iteration limit.}
+\resizebox{\columnwidth}{!}{\input{../shared/generated/table_hub24.tex}}
+\end{table}
+
+To test whether this separation holds on a larger, isotropic lattice we repeated the state-preparation test and the
+sandwich on the periodic $3\times4$ lattice at half filling (12 sites, 24 qubits, six electrons of each spin). No
+direction has length 2, so every bond has $t=1$; the length-3 direction again makes the lattice non-bipartite. Ansatz,
+optimizer, depths, $U$ values, initialization and seeds are those of the $2\times3$ study (\hubBigRuns{} runs). We
+simulate exactly in the sector of six up and six down electrons, which the HVA cannot leave, and take $E_0$ as the lowest
+energy in that sector (Appendix~\ref{app:small}). On this lattice the FFFT applied to the clustered state is not the
+Fermi sea; the free-fermion reference (FF) is the FFFT applied to the product state that it maps to the six lowest plane
+waves of each spin, which equals the Fermi sea to within $10^{-12}$ in overlap.
+
+Before the first $3\times4$ run we wrote down four predictions; they were not publicly time-stamped before the runs, so
+we do not call this test pre-registered. They were that the FF start has a lower median error than the clustered (P1)
+and the random start (P2) in all 15 $(U,L)$ cells; the sandwich has a higher median error than the FF start in all 12
+cells with $U>0$ (P3); and, descriptively, the advantage of the FF start over the clustered one shrinks with $L$ and with
+$U$ (P4). P1 and P2 hold in all \hubBigPrepCells{} cells and P3 in all \hubBigSandCells, with $\delta=-1$ (P1, P2) and
+$\delta=+1$ (P3) in every one (Table~\ref{tab:hub24}). At $U/t=4$ the FF start reaches \hubBigHfFourTwo{} against
+\hubBigProdFourTwo{} (clustered) at $L=2$ and \hubBigHfFourSix{} against \hubBigProdFourSix{} at $L=6$, while the
+sandwich stays near \hubBigSandFour{} at every depth; at $U/t=8$, $L=6$ the sandwich ends at \hubBigSandEightSix{}
+against \hubBigHfEightSix. P4 holds only in $U$: the ratio of the clustered to the FF median error falls from
+\hubBigRatioOneSix{} at $U/t=1$ to \hubBigRatioEightSix{} at $U/t=8$ ($L=6$), but it grows with depth, from
+\hubBigRatioEightTwo{} at $L=2$ to \hubBigRatioEightSix{} at $L=6$ for $U/t=8$. At $L=6$ all \hubBigSandCapSix{} sandwich
+runs with $U>0$ stopped at the 200-iteration limit (\hubBigHfCapSix{} of \hubBigSixTotal{} FF runs), so at that depth P3
+compares a fixed budget; at $L=2$ and 4, where \hubBigSandCapShallow{} of its \hubBigShallowTotal{} runs reached the
+limit, the sandwich is also worse in every pair. At $U=0$ both Fermi-sea arms start exact (reference error below
+$\hubBigUzeroRefMax$); from the initial angles, \hubBigUzeroOff{} of their \hubBigUzeroTotal{} runs (both sandwich) did
+not return to the exact state.
+
+The N\'eel-like start, which the predictions did not cover, behaves differently from the $2\times3$ lattice. Its
+reference error falls from 1.0 at $U=0$ to \hubBigRefNeelEight{} at $U/t=8$, below the \hubBigRefHfEight{} of the FF
+reference, and at $U/t=8$ it ends lower than the FF start at every depth (\hubBigNeelEightSix{} against
+\hubBigHfEightSix{} at $L=6$ with $\delta=\hubBigNeelDeltaEightSix$; $\delta=\hubBigNeelDeltaEightTwo$ at $L=2$ and
+$\hubBigNeelDeltaEightFour$ at $L=4$), while for $U/t\le4$ the FF start is better in every pair
+(\hubBigNeelWorseCells{} of \hubBigNeelWorseTotal{} cells). On the $2\times3$ lattice the two reference errors were
+equal at $U/t=8$ and the outcome was mixed. At 24 qubits the free-fermion reference is thus the better start up to
+$U/t=4$ in this grid; at $U/t=8$ the N\'eel-like start, whose reference energy is lower, also ends lower, and it is not
+the state the FFFT prepares.
+
 \subsection{1D chains: the reference needs a nearby start}
 
 \begin{table*}[t]
@@ -409,14 +447,14 @@ agree to $\overlapConvMax$ percentage points. All stationary-stop runs use the e
 \begin{tabular}{>{\raggedright}p{1.35cm}>{\raggedright}p{3.35cm}>{\raggedright\arraybackslash}p{3.2cm}}
  & small scale (Sec.~\ref{sec:small}) & large scale (Secs.~\ref{sec:scale}--\ref{sec:robust}) \\
 \hline
-models & Hubbard $2\times3$; TFIM, tight binding, Heisenberg (1D) & TFIM; Kitaev chain ($\Delta=1$, 0.5) \\
-qubits & 12 (Hubbard); 4, 6 (1D) & 8--100 \\
+models & Hubbard $2\times3$, $3\times4$; TFIM, tight binding, Heisenberg (1D) & TFIM; Kitaev chain ($\Delta=1$, 0.5) \\
+qubits & 12, 24 (Hubbard); 4, 6 (1D) & 8--100 \\
 ansatz & HVA (Hubbard); EfficientSU2, two repetitions (1D) & RealAmplitudes, $L=2$ ($L=2$--8 for depth) \\
 ladder & linear, $\mathrm{CNOT}_{1,2}$ first (1D) & linear, $\mathrm{CNOT}_{1,2}$ first \\
 init.\ width & $[-0.5,0.5]$ (Hubbard); $[-0.1,0.1]$ or $[-\pi,\pi]$ (1D) & $\mathcal U(-0.1\pi,0.1\pi)$; controls $\mathcal U(-\pi,\pi)$ \\
 optimizer & L-BFGS-B, $\le200$ (Hubbard) or $\le150$ (1D) iterations & L-BFGS-B, 150 iterations or stationary stop \\
 seeds & 5 & 10 (5 for depth and reversed ladder) \\
-simulator & state vector & state vector; exact MPS \\
+simulator & state vector; exact particle-number sector (24 qubits) & state vector; exact MPS \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -461,6 +499,8 @@ molecule design, predictions A--C (Sec.~\ref{sec:chem}) & before the runs & A no
 compensated HF start (amendment 1) & after validation, before the full set & A: \chemFasterHfComp/18 \\
 PySCF orbitals at 7 stretched geometries (amendment 2) & after the first full set, before the reruns & all checks passed \\
 near-equilibrium split, $\ket{+}$ ladder check, HF gradient and Hessian (Sec.~\ref{sec:chem}) & after the runs & as reported \\
+$3\times4$ Hubbard predictions P1--P4 (Sec.~\ref{sec:hub24}) & written before the runs, committed after them & P1--P3 met in every cell; P4 only in $U$ \\
+N\'eel comparison at $3\times4$ (Sec.~\ref{sec:hub24}) & after the runs & as reported \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -904,8 +944,8 @@ speed and answer of the spin chains thus reappears in chemistry in its starkest 
 \emph{A unified reading.} Wherever reference and frame could be separated, the large gains came from the reference state
 the transform prepares. Changes of frame at a fixed reference had either sign and were smaller or harmful: QFT-after
 lowered the Heisenberg error by 12--24\,\% and raised the TFIM error about 1000-fold relative to QFT-before, and the FFFT
-sandwich raised the Hubbard error in all \hubSandCells{} cells with $U>0$. On the Hubbard lattice the FFFT helped as a compiler of the
-free-fermion reference, which Givens networks also prepare. In 1D, ``QFT before the ansatz'' is a Hadamard layer, so the
+sandwich raised the Hubbard error in all \hubSandCells{} cells with $U>0$ on both the 12- and the 24-qubit lattice. On
+the Hubbard lattices the FFFT helped as a compiler of the free-fermion reference, which Givens networks also prepare. In 1D, ``QFT before the ansatz'' is a Hadamard layer, so the
 transform's two-qubit gates can be dropped. At scale the Hadamard start is above all an optimization speed-up that grew
 with the chain (11 of 11 problems by a rule fixed after the 64- and 100-qubit data; a positive slope on 9 of 11 at 8--32
 qubits): its iteration count to a stationary point stays nearly constant, while that of the normal start grows in
@@ -934,19 +974,22 @@ population of starts. The depth needed to represent critical chains grows with $
 critical cells in particular may change at larger $L$. A stationary point is a local statement about one optimizer path
 per seed. The simulations are noiseless with exact expectation values; shot noise can help gradient-based optimizers
 escape saddle points \cite{liu2022}, so the gap may shrink under finite sampling. Both large-scale models are
-free-fermion chains; the interacting evidence is the 12-qubit Hubbard result and the molecules (8 and 12 qubits, one
+free-fermion chains; the interacting evidence is the 12- and 24-qubit Hubbard results (one ansatz, depth at most 6,
+with the deepest sandwich runs at the iteration limit) and the molecules (8 and 12 qubits, one
 shallow ansatz with a particle-number penalty, minimal basis), and on the Heisenberg and XXZ chains a
-transform before the ansatz gave no reliable gain at 6--8 qubits. Some summaries were chosen after data had been seen
+transform before the ansatz gave no reliable gain at 6--8 qubits. The free-fermion reference is not always the best
+start: at $U/t=8$ on 24 qubits a N\'eel-like product state ends lower. Some summaries were chosen after data had been seen
 (Table~\ref{tab:provenance}). Natural next steps are the reversed ladder at large $n$, a second optimizer such as the
-natural gradient \cite{wierichs2020}, shot noise, interacting chains with MPS, the isotropic $3\times4$ Hubbard lattice,
+natural gradient \cite{wierichs2020}, shot noise, interacting chains with MPS, larger Hubbard lattices,
 and particle-conserving ansätze for molecules.
 
 %=====================================================================
 \section{Conclusions}\label{sec:conclusions}
 \begin{enumerate}
-\item A Fourier transform placed in a VQE circuit helped mainly through the reference state it prepares: on a 12-qubit
-Hubbard lattice as state preparation (better than clustered and random references in 15 of 15 cells), not as a frame at
-a fixed reference (worse in all \hubSandCells{} cells with $U>0$).
+\item A Fourier transform placed in a VQE circuit helped mainly through the reference state it prepares: on 12- and
+24-qubit Hubbard lattices as state preparation (better than clustered and random references in 15 of 15 cells at each
+size), not as a frame at a fixed reference (worse in all \hubSandCells{} cells with $U>0$ at each size). At $U/t=8$ on
+24 qubits a N\'eel-like start with a lower reference energy ended lower than the free-fermion one.
 \item ``QFT before the ansatz'' acting on $\ket{0}^{\otimes n}$ is exactly a Hadamard start, i.e.\ a $\pi/2$ shift of the
 first $\RY$ layer, and costs no two-qubit gates.
 \item At a fixed budget of 150 iterations the Hadamard start wins every seed on 10 of 11 Ising and Kitaev problems at
@@ -978,8 +1021,8 @@ This work received no specific funding; cloud-computing costs were covered by th
 
 \emph{Author contributions.} O.T. conceived the study, carried out the two-dimensional Hubbard experiments, designed and
 ran the large-scale study (8--100 qubits) and the molecular test, wrote the analysis code and wrote the manuscript. T.P.
-developed the original QFT-VQE benchmark framework, contributed to the small-scale benchmarks and reviewed the results and
-the claims. Both authors discussed the results and approved the final manuscript.
+developed the original QFT-VQE benchmark framework, contributed to the small-scale benchmarks, proposed the 24-qubit
+Hubbard test and reviewed the results and the claims. Both authors discussed the results and approved the final manuscript.
 \end{acknowledgments}
 
 \section*{Conflicts of interest}
@@ -1120,6 +1163,21 @@ $10^{-8}$ except ten $L=6$ runs per pairing, most near the iteration limit. Pool
 follows the reference error (Spearman $\rho=0.73$ over the 375 wrapper runs), but this pools arms at very different
 error levels and is subject to the same caveat as the 1D pooled value.
 
+\emph{The 24-qubit simulation.} The HVA conserves the number of electrons of each spin, so on the $3\times4$ lattice we
+store the state as a $924\times924$ matrix $\Psi_{\alpha\beta}$ over the $\binom{12}{6}$ configurations $\alpha$ of the
+up and $\beta$ of the down electrons, instead of $2^{24}$ amplitudes. With all up modes ordered before the down modes the
+hopping acts as $T\Psi+\Psi T^{\mathsf T}$, where $T$ is the hopping operator on the configurations of one spin, Jordan--Wigner
+signs included; $e^{-i\theta H_{\rm hop}}$ is applied in the eigenbasis of $T$, and the interaction is diagonal. A
+Gaussian unitary with single-particle matrix $M$, such as the FFFT, acts on each spin as the matrix of the $6\times6$
+minors of $M$. Energies and gradients are exact (adjoint method), and $E_0$ is the lowest eigenvalue in the sector
+(Lanczos). On the $2\times3$ lattice the same code agrees with the dense 12-qubit simulator in energies, gradients and
+ground energies to $2\times10^{-13}$, and it reproduces \hubGateSame{} of the \hubGateTotal{} stored runs to better than
+$10^{-6}$ (median difference $\hubGateSameMedian$). The others differ where round-off changes the optimizer path, most of
+them at the iteration limit; the two original scripts already differ from each other on 9 of 75 identical runs. The
+result of Sec.~\ref{sec:small} that the sandwich is worse in all 12 cells with $U>0$ is reproduced. The $U>0$ runs used
+PyTorch on Kaggle T4 GPUs, checked against the NumPy code to $2\times10^{-13}$ in each job, and the $U=0$ runs NumPy on a
+CPU, about 19 hours of run time in total.
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{smallscale_fig1_start_vs_final.pdf}
@@ -1154,7 +1212,8 @@ that generate every number, table and figure of this paper from the result files
 \url{https://github.com/pandey-tushar/QFT-VQE}. The designs and decision rules were committed before the corresponding runs, with the
 exceptions of Table~\ref{tab:provenance}. Software: PennyLane 0.38.0 and PennyLane-Lightning (large scale), SciPy 1.13.1,
 NumPy 1.26.4, autograd 1.8.0; PennyLane 0.44.1 for the near-zero-initialization 1D sweep; PennyLane 0.38.0 \texttt{qchem}
-and PySCF 2.14.0 for the molecular Hamiltonians.
+and PySCF 2.14.0 for the molecular Hamiltonians; NumPy 2.1.3, SciPy 1.16.3 and PyTorch (CUDA) for the 24-qubit Hubbard
+runs.
 
 \bibliography{../shared/references}
 
