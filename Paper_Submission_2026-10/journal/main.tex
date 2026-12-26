@@ -335,7 +335,9 @@ $U$ (P4). P1 and P2 hold in all \hubBigPrepCells{} cells and P3 in all \hubBigSa
 $\delta=+1$ (P3) in every one (Table~\ref{tab:hub24}). At $U/t=4$ the FF start reaches \hubBigHfFourTwo{} against
 \hubBigProdFourTwo{} (clustered) at $L=2$ and \hubBigHfFourSix{} against \hubBigProdFourSix{} at $L=6$, while the
 sandwich stays near \hubBigSandFour{} at every depth; at $U/t=8$, $L=6$ the sandwich ends at \hubBigSandEightSix{}
-against \hubBigHfEightSix. P4 holds only in $U$: the ratio of the clustered to the FF median error falls from
+against \hubBigHfEightSix. For $U>0$ the sandwich removes only \hubBigSandRemovedMin--\hubBigSandRemovedMax\,\% of its
+starting error at any depth, while the plain ansatz from the same start removes \hubBigHfRemovedSixMin--\hubBigHfRemovedSixMax\,\%
+at $L=6$ (one minus the median final error over the reference error). P4 holds only in $U$: the ratio of the clustered to the FF median error falls from
 \hubBigRatioOneSix{} at $U/t=1$ to \hubBigRatioEightSix{} at $U/t=8$ ($L=6$), but it grows with depth, from
 \hubBigRatioEightTwo{} at $L=2$ to \hubBigRatioEightSix{} at $L=6$ for $U/t=8$. At $L=6$ all \hubBigSandCapSix{} sandwich
 runs with $U>0$ stopped at the 200-iteration limit (\hubBigHfCapSix{} of \hubBigSixTotal{} FF runs; at $L=2$ and 4,
@@ -1028,7 +1030,7 @@ and analyze the data is available from the same reference (Appendix~\ref{app:dat
 \begin{acknowledgments}
 This work received no specific funding; cloud-computing costs were covered by the authors.
 
-\emph{Author contributions.} O.T. conceived the study, carried out the two-dimensional Hubbard experiments, designed and
+\emph{Author contributions.} Both authors conceived the study. O.T. carried out the two-dimensional Hubbard experiments, designed and
 ran the large-scale study (8--100 qubits) and the molecular test, wrote the analysis code and wrote the manuscript. T.P.
 developed the original QFT-VQE benchmark framework, contributed to the small-scale benchmarks, proposed the 24-qubit
 Hubbard test and reviewed the results and the claims. Both authors discussed the results and approved the final manuscript.

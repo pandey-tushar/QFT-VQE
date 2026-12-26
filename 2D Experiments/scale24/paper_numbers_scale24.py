@@ -105,7 +105,14 @@ def main(outdir):
     gate = pd.read_csv(HERE / "results" / "gate_2x3_rerun.csv")
     same = gate.abs_diff < REPRO_TOL
 
+    # share of the starting (reference) error that the optimization removes: 1 - median final error / reference error
+    removed = lambda a, u, l: 1 - med[a, u, l] / ref[a, u]
+    sand_rm = [removed("sandwich", u, l) for u, l in cells_u]
+    hf_rm6 = [removed("hf", u, 6) for u in US if u > 0]
+
     m = {
+        "hubBigSandRemovedMin": f"{100 * min(sand_rm):.0f}", "hubBigSandRemovedMax": f"{100 * max(sand_rm):.0f}",
+        "hubBigHfRemovedSixMin": f"{100 * min(hf_rm6):.0f}", "hubBigHfRemovedSixMax": f"{100 * max(hf_rm6):.0f}",
         "hubBigRuns": len(df),
         "hubBigCapRuns": int(df.hit_cap.sum()),
         "hubBigPrepCells": prep, "hubBigPrepDeltaCells": prep_d,
